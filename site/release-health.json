@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-29T12:12:40.504Z",
+  "generatedAt": "2026-11-30T14:00:27.226Z",
   "repository": "ttomohisa/wasm-zoo",
   "pagesBase": "https://ttomohisa.github.io/wasm-zoo",
   "packages": [
@@ -343,7 +343,7 @@
       },
       "freshness": {
         "state": "warn",
-        "label": "Update available"
+        "label": "1 minor behind"
       },
       "npm": {
         "package": "@wasm-zoo/libvips",

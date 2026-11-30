@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-29T12:12:25.537Z",
+  "generatedAt": "2026-11-30T14:00:09.322Z",
   "hasUpdates": true,
   "packages": [
     {
@@ -142,18 +142,18 @@
       "pinned": "8.18.7",
       "pinnedRef": "v8.18.7",
       "pinnedReleased": "2026-09-26",
-      "latest": "8.18.8",
-      "latestRef": "v8.18.8",
-      "latestCommit": "e6a50357a4267357b948f8fd48bc6ec19a29ef0f",
-      "latestReleased": "2026-11-27T09:17:18Z",
+      "latest": "8.19.0",
+      "latestRef": "v8.19.0",
+      "latestCommit": "137905684a6826c2a52430a5e513f87f52c524a6",
+      "latestReleased": "2026-11-30T11:41:08Z",
       "updateAvailable": true,
-      "lagDays": 62,
+      "lagDays": 65,
       "gap": {
         "kind": "behind",
-        "label": "Update available",
+        "label": "1 minor behind",
         "versionsBehind": 1
       },
-      "url": "https://github.com/libvips/libvips/releases/tag/v8.18.8",
+      "url": "https://github.com/libvips/libvips/releases/tag/v8.19.0",
       "candidate": {
         "mode": "auto",
         "profiles": [
@@ -161,17 +161,11 @@
           "browser-full"
         ],
         "adapter": {
-          "ready": true,
-          "reason": "adapter and compatibility patch bundle resolved to immutable commits",
+          "ready": false,
+          "reason": "wasm-vips master ed9b78634ff5 targets libvips 8.18.8, not 8.19.0",
           "adapterCommit": "ed9b78634ff5aafcee901d300b527d48d2ad55f5",
           "adapterVersion": "0.0.19",
-          "emsdkVersion": "7.0.1",
-          "emscriptenRef": "7.0.1",
-          "emscriptenCommit": "ac0578743420bcbe9a4f77d0b6599c25f8d43702",
-          "libvipsPatchRef": "wasm-vips-8.18.8",
-          "libvipsPatchCommit": "4be849910ad633fb93c3978736596c2a19f2094f",
-          "emscriptenPatchRef": "wasm-vips-7.0.1",
-          "emscriptenPatchCommit": "358c8a65362149953488886fd400d296ef949f71"
+          "emsdkVersion": "7.0.1"
         }
       }
     },
