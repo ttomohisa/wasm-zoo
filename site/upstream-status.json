@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-30T14:00:09.322Z",
+  "generatedAt": "2026-12-01T21:35:54.866Z",
   "hasUpdates": true,
   "packages": [
     {
@@ -162,10 +162,7 @@
         ],
         "adapter": {
           "ready": false,
-          "reason": "wasm-vips master ed9b78634ff5 targets libvips 8.18.8, not 8.19.0",
-          "adapterCommit": "ed9b78634ff5aafcee901d300b527d48d2ad55f5",
-          "adapterVersion": "0.0.19",
-          "emsdkVersion": "7.0.1"
+          "reason": "wasm-vips build.sh no longer exposes the expected libvips compatibility branch"
         }
       }
     },
