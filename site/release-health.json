@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-05T12:16:19.153Z",
+  "generatedAt": "2026-12-06T12:14:09.980Z",
   "repository": "ttomohisa/wasm-zoo",
   "pagesBase": "https://ttomohisa.github.io/wasm-zoo",
   "packages": [
@@ -516,8 +516,8 @@
         "url": "https://ttomohisa.github.io/wasm-zoo/qpdf-playground/"
       },
       "freshness": {
-        "state": "ok",
-        "label": "Current"
+        "state": "warn",
+        "label": "Update available"
       },
       "npm": {
         "package": "@wasm-zoo/qpdf",
@@ -537,14 +537,14 @@
         "label": "Published 0.1.1"
       },
       "overall": {
-        "state": "ok",
-        "label": "Healthy"
+        "state": "warn",
+        "label": "Upstream review"
       }
     }
   ],
   "summary": {
-    "healthy": 7,
-    "warning": 1,
+    "healthy": 6,
+    "warning": 2,
     "pending": 1,
     "error": 0,
     "supplyChainPublished": 8,

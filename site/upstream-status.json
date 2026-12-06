@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-05T12:16:03.312Z",
+  "generatedAt": "2026-12-06T12:13:52.855Z",
   "hasUpdates": true,
   "packages": [
     {
@@ -231,28 +231,28 @@
       "pinned": "12.4.2",
       "pinnedRef": "v12.4.2",
       "pinnedReleased": "2026-09-27",
-      "latest": "12.4.2",
-      "latestRef": "v12.4.2",
-      "latestCommit": "4eba95899886e851cc41d76886483b347612f2a8",
-      "latestReleased": "2026-09-27T00:01:39Z",
-      "updateAvailable": false,
-      "lagDays": 0,
+      "latest": "12.4.3",
+      "latestRef": "v12.4.3",
+      "latestCommit": "ef1d5e746fff340928cbc8ee4dffe82074abbbc7",
+      "latestReleased": "2026-12-05T13:59:23Z",
+      "updateAvailable": true,
+      "lagDays": 69,
       "gap": {
-        "kind": "current",
-        "label": "Current",
-        "versionsBehind": 0
+        "kind": "behind",
+        "label": "Update available",
+        "versionsBehind": 1
       },
-      "url": "https://github.com/qpdf/qpdf/releases/tag/v12.4.2",
+      "url": "https://github.com/qpdf/qpdf/releases/tag/v12.4.3",
       "candidate": {
         "mode": "auto",
         "profiles": [
           "browser-full"
         ],
         "source": {
-          "releaseTag": "v12.4.2",
-          "assetName": "qpdf-12.4.2.tar.gz",
-          "sourceUrl": "https://github.com/qpdf/qpdf/releases/download/v12.4.2/qpdf-12.4.2.tar.gz",
-          "sourceSha256": "8a58af5b6141319287c1883bec8bd1bd545b7567b7fc5e6ce5d25a1c85f36397"
+          "releaseTag": "v12.4.3",
+          "assetName": "qpdf-12.4.3.tar.gz",
+          "sourceUrl": "https://github.com/qpdf/qpdf/releases/download/v12.4.3/qpdf-12.4.3.tar.gz",
+          "sourceSha256": "c65364f01a47bdbbe3347288fcb47974138192b780827ef815fc677429733563"
         }
       }
     }
