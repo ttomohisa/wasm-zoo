@@ -134,6 +134,7 @@
     }
   ],
   "notes": [
+    "@wasm-zoo/libvips@0.5.4 published from libvips-v0.5.4; Registry SHA-1 fb9cfdaaf29c4ebe43588060d46bd06dc2e34bb8 matches the three-browser-tested staged tarball.",
     "v0.5.4 promotes libvips 8.19.0 with wasm-vips 0.0.20 at exact commit `43f66c1e5a2f1dba561bc1aec558cb79ebf0045e`, Emscripten 7.0.1, and immutable libvips/Emscripten compatibility patch commits after both browser profiles passed the isolated candidate build and smoke tests.",
     "v0.5.3 promotes libvips 8.18.7 with wasm-vips 0.0.18 at exact commit `e32bfc3508f3cd0d59fb0a6ae77fb17eae7306a3`, Emscripten 6.0.10, and immutable libvips/Emscripten compatibility patch commits after both browser profiles passed the isolated candidate build and smoke tests.",
     "@wasm-zoo/libvips@0.5.3 was published through the Trusted Publisher staged-review flow from immutable libvips-v0.5.3 / browser-core; npm Registry dist.shasum f1561fbfae5c7b5d75aba19881bd2d5f4706111a records the reviewed public tarball identity.",
@@ -256,7 +257,7 @@
   "npm": {
     "status": "published",
     "package": "@wasm-zoo/libvips",
-    "version": "0.5.3",
+    "version": "0.5.4",
     "profile": "browser-core",
     "entry": "index.mjs",
     "bundledAssets": true,
@@ -305,24 +306,12 @@
       "image-processing"
     ],
     "source": {
-      "upstreamVersion": "8.18.7",
-      "builderVersion": "0.5.3",
-      "releaseTag": "libvips-v0.5.3",
-      "releaseAsset": "libvips-browser-core-8.18.7-zoo-0.5.3.zip",
-      "commit": "24ad4d042940e6bf99a68871ba886ca8847c9c82"
+      "upstreamVersion": "8.19.0",
+      "builderVersion": "0.5.4",
+      "releaseTag": "libvips-v0.5.4",
+      "releaseAsset": "libvips-browser-core-8.19.0-zoo-0.5.4.zip",
+      "commit": "137905684a6826c2a52430a5e513f87f52c524a6"
     },
-    "registryShasum": "f1561fbfae5c7b5d75aba19881bd2d5f4706111a",
-    "pending": {
-      "version": "0.5.4",
-      "profile": "browser-core",
-      "releaseCommit": "9ae93c629006f780e905ddf82d46968999f069bb",
-      "source": {
-        "upstreamVersion": "8.19.0",
-        "builderVersion": "0.5.4",
-        "releaseTag": "libvips-v0.5.4",
-        "releaseAsset": "libvips-browser-core-8.19.0-zoo-0.5.4.zip",
-        "commit": "137905684a6826c2a52430a5e513f87f52c524a6"
-      }
-    }
+    "registryShasum": "fb9cfdaaf29c4ebe43588060d46bd06dc2e34bb8"
   }
 }
