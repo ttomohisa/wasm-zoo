@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- record @wasm-zoo/qpdf@0.1.2 publication from qpdf-v0.1.2; verified Registry SHA-1 `1c63ab2ef2566c54e993065b3e8c343f5028215b` against the staged tarball;
 - record @wasm-zoo/zstd@0.3.1 publication from zstd-v0.3.1; verified Registry SHA-1 `bc45e6db9961941b9c34a93d731b644fa1ba9f00` against the staged tarball;
 - record @wasm-zoo/imagemagick@0.4.9 publication from imagemagick-v0.4.9; verified Registry SHA-1 `2e5cbfae841dfaed743313e67e7178c39e0b4da4` against the staged tarball;
 
