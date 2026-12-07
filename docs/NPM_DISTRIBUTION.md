@@ -116,7 +116,7 @@ ImageMagick 0.4.6 is published after separate Trusted Publisher staging and main
 | `@wasm-zoo/libvips` | `0.5.3` | libvips 8.18.7 | `0.5.3` | `libvips-v0.5.3` / `browser-core` | published |
 | `@wasm-zoo/ffmpeg` | `0.2.9` | FFmpeg 9.1 | `0.2.9` | `ffmpeg-v0.2.9` / `browser-full` | published |
 | `@wasm-zoo/zstd` | `0.3.0` | Zstandard 1.5.7 | `0.3.0` | `zstd-v0.3.0` / `browser-full` | published |
-| `@wasm-zoo/qpdf` | `0.1.1` | QPDF 12.4.2 | `0.1.1` | `qpdf-v0.1.1` / `browser-full` | published |
+| `@wasm-zoo/qpdf` | `0.1.2` | QPDF 12.4.3 | `0.1.2` | `qpdf-v0.1.2` / `browser-full` | published |
 | `@wasm-zoo/brotli` | `0.1.1` | Brotli 1.2.1 | `0.1.1` | `brotli-v0.1.1` / `browser-full` | published |
 
 The original six packages completed their public Registry + Vite/Chromium gates; Zstandard is the seventh public distribution and QPDF is the eighth. Both manually bootstrapped packages bind live Registry tests to the exact SHA-1 of their reviewed three-browser tarballs. FFmpeg is intentionally pinned to the LGPL `browser-full` profile; the GPL/libx264 profile is not bundled into this package.

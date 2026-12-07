@@ -2294,6 +2294,7 @@
         }
       ],
       "notes": [
+        "@wasm-zoo/qpdf@0.1.2 published from qpdf-v0.1.2; Registry SHA-1 1c63ab2ef2566c54e993065b3e8c343f5028215b matches the three-browser-tested staged tarball.",
         "v0.1.2 promotes QPDF 12.4.3 after the isolated upstream candidate build and browser smoke test passed; the reviewed upstream ref/commit and release metadata move to the candidate-tested exact pins.",
         "v0.1.1 promotes QPDF 12.4.3 after the isolated upstream candidate build and browser smoke test passed; the reviewed upstream ref/commit and release metadata move to the candidate-tested exact pins.",
         "QPDF 12.4.3 is built from the official qpdf-12.4.3.tar.gz release asset and verifies its GitHub-published SHA-256 before extraction.",
@@ -2328,7 +2329,7 @@
       "npm": {
         "status": "published",
         "package": "@wasm-zoo/qpdf",
-        "version": "0.1.1",
+        "version": "0.1.2",
         "profile": "browser-full",
         "entry": "index.mjs",
         "bundledAssets": true,
@@ -2378,25 +2379,13 @@
           "upstream-cli"
         ],
         "source": {
-          "upstreamVersion": "12.4.2",
-          "builderVersion": "0.1.1",
-          "releaseTag": "qpdf-v0.1.1",
-          "releaseAsset": "qpdf-browser-full-12.4.2-zoo-0.1.1.zip",
-          "commit": "4eba95899886e851cc41d76886483b347612f2a8"
+          "upstreamVersion": "12.4.3",
+          "builderVersion": "0.1.2",
+          "releaseTag": "qpdf-v0.1.2",
+          "releaseAsset": "qpdf-browser-full-12.4.3-zoo-0.1.2.zip",
+          "commit": "ef1d5e746fff340928cbc8ee4dffe82074abbbc7"
         },
-        "registryShasum": "53714e9a98edca7fbe775b5028adde7719e86625",
-        "pending": {
-          "version": "0.1.2",
-          "profile": "browser-full",
-          "releaseCommit": "92c0cbcf7cda88fb1fe95e7bbe1f2ae5e4dfe9fa",
-          "source": {
-            "upstreamVersion": "12.4.3",
-            "builderVersion": "0.1.2",
-            "releaseTag": "qpdf-v0.1.2",
-            "releaseAsset": "qpdf-browser-full-12.4.3-zoo-0.1.2.zip",
-            "commit": "ef1d5e746fff340928cbc8ee4dffe82074abbbc7"
-          }
-        }
+        "registryShasum": "1c63ab2ef2566c54e993065b3e8c343f5028215b"
       }
     }
   ]
