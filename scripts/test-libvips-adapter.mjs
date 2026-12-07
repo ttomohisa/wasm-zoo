@@ -64,3 +64,26 @@ test("resolver waits when adapter has not caught up", async () => {
   assert.equal(result.ready, false);
   assert.match(result.reason, /targets libvips 8\.18\.6, not 8\.19\.0/);
 });
+
+test("resolver freezes the literal compatibility branch used by the adapter", async () => {
+  const literalBuild = buildSh.replace("wasm-vips-$VERSION_VIPS.patch", "wasm-vips-8.19.patch");
+  const githubJson = async (url) => {
+    if (url.endsWith("/commits/master")) return { sha: "a".repeat(40) };
+    if (url.includes("/contents/build.sh?")) return file(literalBuild);
+    if (url.includes("/contents/Dockerfile?")) return file(dockerfile);
+    if (url.includes("/contents/meson.build?")) return file(mesonBuild);
+    if (url.includes("emscripten-core/emscripten/commits/6.0.10")) return { sha: "b".repeat(40) };
+    if (url.includes("kleisauke/libvips/commits/wasm-vips-8.19")) return { sha: "c".repeat(40) };
+    if (url.includes("kleisauke/emscripten/commits/wasm-vips-6.0.10")) return { sha: "d".repeat(40) };
+    throw new Error("unexpected URL: " + url);
+  };
+  const result = await resolveLibvipsAdapterBundle("8.19.0", githubJson);
+  assert.equal(result.ready, true);
+  assert.equal(result.libvipsPatchRef, "wasm-vips-8.19");
+  assert.equal(result.libvipsPatchCommit, "c".repeat(40));
+});
+
+test("rejects a literal compatibility branch for a different libvips series", () => {
+  const incompatible = buildSh.replace("wasm-vips-$VERSION_VIPS.patch", "wasm-vips-8.18.patch");
+  assert.throws(() => parseLibvipsAdapterRecipe({ buildSh: incompatible, dockerfile, mesonBuild }), /compatibility branch/);
+});

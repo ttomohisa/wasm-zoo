@@ -13,6 +13,14 @@ function assignment(text, key) {
   return match?.[1] || null;
 }
 
+function libvipsPatchRef(buildSh, version) {
+  if (String(buildSh).includes("kleisauke:wasm-vips-$VERSION_VIPS.patch")) return `wasm-vips-${version}`;
+  const match = String(buildSh).match(/kleisauke:(wasm-vips-\d+\.\d+(?:\.\d+)?)\.patch/);
+  const majorMinor = version.split(".").slice(0, 2).join(".");
+  if (match && (match[1] === `wasm-vips-${majorMinor}` || match[1] === `wasm-vips-${version}`)) return match[1];
+  throw new Error("wasm-vips build.sh no longer exposes the expected libvips compatibility branch");
+}
+
 export function parseLibvipsAdapterRecipe({ buildSh, dockerfile, mesonBuild }) {
   const libvipsVersion = assignment(buildSh, "VERSION_VIPS");
   const emsdkVersion = String(dockerfile).match(/^FROM\s+(?:docker\.io\/)?emscripten\/emsdk:(\d+\.\d+\.\d+)\s*$/m)?.[1] || null;
@@ -23,9 +31,7 @@ export function parseLibvipsAdapterRecipe({ buildSh, dockerfile, mesonBuild }) {
   if (!SEMVER3.test(emsdkVersion || "")) throw new Error("wasm-vips Dockerfile does not pin an exact emsdk image");
   if (!SEMVER3.test(adapterVersion || "")) throw new Error("wasm-vips meson.build does not declare an exact adapter version");
   if (!minimumLibvipsVersion) throw new Error("wasm-vips meson.build does not declare the libvips dependency floor");
-  if (!String(buildSh).includes("kleisauke:wasm-vips-$VERSION_VIPS.patch")) {
-    throw new Error("wasm-vips build.sh no longer exposes the expected libvips compatibility branch");
-  }
+  libvipsPatchRef(buildSh, libvipsVersion);
   if (!String(dockerfile).includes(`kleisauke:wasm-vips-${emsdkVersion}.patch`)) {
     throw new Error("wasm-vips Dockerfile no longer exposes the expected Emscripten compatibility branch");
   }
@@ -64,11 +70,11 @@ export async function resolveLibvipsAdapterBundle(version, githubJson) {
       };
     }
 
-    const libvipsPatchRef = `wasm-vips-${version}`;
+    const patchRef = libvipsPatchRef(decodeGithubFile(buildFile, "wasm-vips/build.sh"), version);
     const emscriptenPatchRef = `wasm-vips-${recipe.emsdkVersion}`;
     const [emscripten, libvipsPatch, emscriptenPatch] = await Promise.all([
       githubJson(`https://api.github.com/repos/emscripten-core/emscripten/commits/${encodeURIComponent(recipe.emsdkVersion)}`),
-      githubJson(`https://api.github.com/repos/kleisauke/libvips/commits/${encodeURIComponent(libvipsPatchRef)}`),
+      githubJson(`https://api.github.com/repos/kleisauke/libvips/commits/${encodeURIComponent(patchRef)}`),
       githubJson(`https://api.github.com/repos/kleisauke/emscripten/commits/${encodeURIComponent(emscriptenPatchRef)}`)
     ]);
     for (const [label, sha] of [
@@ -87,7 +93,7 @@ export async function resolveLibvipsAdapterBundle(version, githubJson) {
       emsdkVersion: recipe.emsdkVersion,
       emscriptenRef: recipe.emsdkVersion,
       emscriptenCommit: emscripten.sha,
-      libvipsPatchRef,
+      libvipsPatchRef: patchRef,
       libvipsPatchCommit: libvipsPatch.sha,
       emscriptenPatchRef,
       emscriptenPatchCommit: emscriptenPatch.sha
