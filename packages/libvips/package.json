@@ -7,9 +7,9 @@
   "status": "available",
   "order": 30,
   "upstream": {
-    "version": "8.18.7",
-    "ref": "v8.18.7",
-    "released": "2026-09-26",
+    "version": "8.18.8",
+    "ref": "v8.18.8",
+    "released": "2026-11-27",
     "homepage": "https://www.libvips.org/",
     "repository": "https://github.com/libvips/libvips",
     "license": "LGPL-2.1-or-later"
@@ -24,8 +24,8 @@
     ]
   },
   "zoo": {
-    "builderVersion": "0.5.3",
-    "toolchain": "Emscripten 6.0.10",
+    "builderVersion": "0.5.4",
+    "toolchain": "Emscripten 7.0.1",
     "buildModel": "upstream-library-pinned-browser-adapter",
     "reproducible": true,
     "sourceBundle": true,
@@ -49,7 +49,7 @@
       "arbitraryCli": false,
       "network": false,
       "features": [
-        "upstream libvips 8.18.7 library",
+        "upstream libvips 8.18.8 library",
         "pinned wasm-vips Embind browser adapter",
         "JPEG / PNG / WebP raster processing",
         "resize / thumbnail / colourspace / composite / convolution operations",
@@ -64,7 +64,7 @@
       "output": "Smaller generic libvips JavaScript API for JPEG/PNG/WebP Browser-Kitty-style image workflows",
       "binaryLicense": "LGPL-2.1-or-later plus linked third-party licenses",
       "size": "Loaded from the published release manifest",
-      "releaseAsset": "libvips-browser-core-8.18.7-zoo-0.5.3.zip",
+      "releaseAsset": "libvips-browser-core-8.18.8-zoo-0.5.4.zip",
       "playground": true,
       "playgroundPath": "./libvips-playground/"
     },
@@ -80,7 +80,7 @@
       "arbitraryCli": false,
       "network": false,
       "features": [
-        "upstream libvips 8.18.7 library",
+        "upstream libvips 8.18.8 library",
         "pinned wasm-vips Embind browser adapter",
         "JPEG / PNG / WebP / TIFF / GIF raster processing",
         "resize / thumbnail / colourspace / composite / convolution operations",
@@ -94,7 +94,7 @@
       "output": "Generic libvips JavaScript API with JPEG/PNG/WebP plus TIFF/GIF support",
       "binaryLicense": "LGPL-2.1-or-later plus linked third-party licenses",
       "size": "Loaded from the published release manifest",
-      "releaseAsset": "libvips-browser-full-8.18.7-zoo-0.5.3.zip",
+      "releaseAsset": "libvips-browser-full-8.18.8-zoo-0.5.4.zip",
       "playground": true,
       "playgroundPath": "./libvips-playground/"
     }
@@ -119,21 +119,22 @@
   "comparison": [
     {
       "name": "Upstream native",
-      "version": "8.18.7",
+      "version": "8.18.8",
       "note": "Native builds can enable additional loaders, platform integrations and filesystem-backed workflows."
     },
     {
       "name": "WASM Zoo",
-      "version": "8.18.7",
+      "version": "8.18.8",
       "note": "Exact upstream libvips release exposed through a pinned browser adapter with a deliberately reduced optional delegate set."
     },
     {
       "name": "wasm-vips adapter",
-      "version": "0.0.18 / pinned commit",
+      "version": "0.0.19 / pinned commit",
       "note": "Used as the browser binding/build adapter only; WASM Zoo pins and packages the corresponding upstream libvips version itself."
     }
   ],
   "notes": [
+    "v0.5.4 promotes libvips 8.18.8 with wasm-vips 0.0.19 at exact commit `ed9b78634ff5aafcee901d300b527d48d2ad55f5`, Emscripten 7.0.1, and immutable libvips/Emscripten compatibility patch commits after both browser profiles passed the isolated candidate build and smoke tests.",
     "v0.5.3 promotes libvips 8.18.7 with wasm-vips 0.0.18 at exact commit `e32bfc3508f3cd0d59fb0a6ae77fb17eae7306a3`, Emscripten 6.0.10, and immutable libvips/Emscripten compatibility patch commits after both browser profiles passed the isolated candidate build and smoke tests.",
     "@wasm-zoo/libvips@0.5.3 was published through the Trusted Publisher staged-review flow from immutable libvips-v0.5.3 / browser-core; npm Registry dist.shasum f1561fbfae5c7b5d75aba19881bd2d5f4706111a records the reviewed public tarball identity.",
     "Stable libvips candidates are automatic only after the watcher proves that the pinned wasm-vips master commit targets the same libvips release, resolves its Emscripten version, and converts both wasm-vips compatibility branches into immutable commit pins; otherwise the watcher leaves the candidate pending for a later retry.",
@@ -146,18 +147,18 @@
     "Release archives include the exact build recipe, source bundle and third-party license notices needed to audit the statically linked browser artifact."
   ],
   "release": {
-    "tag": "libvips-v0.5.3",
-    "page": "https://github.com/ttomohisa/wasm-zoo/releases/tag/libvips-v0.5.3",
-    "downloadBase": "https://github.com/ttomohisa/wasm-zoo/releases/download/libvips-v0.5.3/",
-    "sourceAsset": "libvips-sources-8.18.7-zoo-0.5.3.tar.gz",
+    "tag": "libvips-v0.5.4",
+    "page": "https://github.com/ttomohisa/wasm-zoo/releases/tag/libvips-v0.5.4",
+    "downloadBase": "https://github.com/ttomohisa/wasm-zoo/releases/download/libvips-v0.5.4/",
+    "sourceAsset": "libvips-sources-8.18.8-zoo-0.5.4.tar.gz",
     "checksumsAsset": "SHA256SUMS.txt"
   },
   "referenceWasm": {
     "name": "wasm-vips",
-    "packageVersion": "0.0.18",
-    "upstreamVersion": "8.18.7",
+    "packageVersion": "0.0.19",
+    "upstreamVersion": "8.18.8",
     "repository": "https://github.com/kleisauke/wasm-vips",
-    "checkedAt": "2026-09-28",
+    "checkedAt": "2026-12-07",
     "note": "WASM Zoo uses a pinned wasm-vips adapter commit but independently pins and packages the upstream libvips release."
   },
   "capabilityMatrix": [

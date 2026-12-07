@@ -79,7 +79,7 @@ All eight packages retain review-only automatic candidate contracts. libvips rem
 | FFmpeg | 9.1 | 0.2.9 | `browser-full`, `browser-full-gpl` | yes | `@wasm-zoo/ffmpeg@0.2.9` |
 | libarchive | 3.8.11 | 0.3.3 | `browser-full` | yes | `@wasm-zoo/libarchive@0.3.3` |
 | ImageMagick | 7.1.2-37 | 0.4.9 | `browser-full` | yes | `@wasm-zoo/imagemagick@0.4.9` |
-| libvips | 8.18.7 | 0.5.3 | `browser-core`, `browser-full` | yes | `@wasm-zoo/libvips@0.5.3` |
+| libvips | 8.18.8 | 0.5.4 | `browser-core`, `browser-full` | yes | `@wasm-zoo/libvips@0.5.3` |
 | Ghostscript | 10.08.0 | 0.7.2 | `browser-full` | yes | `@wasm-zoo/ghostscript@0.7.2` |
 | jq | 1.8.2 | 0.9.0 | `browser-full` | yes | `@wasm-zoo/jq@0.9.1` |
 | QPDF | 12.4.3 | 0.1.2 | `browser-full` | yes | `@wasm-zoo/qpdf@0.1.2` |
@@ -418,11 +418,11 @@ const result = await image.exec([
 });
 ```
 
-## libvips 8.18.7
+## libvips 8.18.8
 
 WASM Zoo v0.5.0 introduced libvips as the fourth available package. Unlike FFmpeg, libarchive and ImageMagick, libvips is published as a **library API** rather than a synthetic command-line wrapper.
 
-Both profiles use the pinned `wasm-vips` browser adapter while keeping libvips itself at the exact upstream `v8.18.7` release. The 0.5.3 promotion also moves the reviewed toolchain to Emscripten 6.0.10 and pins the matching libvips/Emscripten compatibility-patch heads. **`browser-core` is the recommended small profile** for Browser-Kitty-style work: JPEG/PNG/WebP plus the normal resize, thumbnail, colourspace, composite and convolution APIs. It removes TIFF, GIF, imagequant/quantizr and legacy PPM/Analyze/Radiance loaders. `browser-full` keeps JPEG/PNG/WebP/TIFF/GIF and imagequant. AVIF/HEIC, JPEG XL, SVG/resvg and UltraHDR remain disabled in both profiles.
+Both profiles use the pinned `wasm-vips` browser adapter while keeping libvips itself at the exact upstream `v8.18.8` release. The 0.5.3 promotion also moves the reviewed toolchain to Emscripten 7.0.1 and pins the matching libvips/Emscripten compatibility-patch heads. **`browser-core` is the recommended small profile** for Browser-Kitty-style work: JPEG/PNG/WebP plus the normal resize, thumbnail, colourspace, composite and convolution APIs. It removes TIFF, GIF, imagequant/quantizr and legacy PPM/Analyze/Radiance loaders. `browser-full` keeps JPEG/PNG/WebP/TIFF/GIF and imagequant. AVIF/HEIC, JPEG XL, SVG/resvg and UltraHDR remain disabled in both profiles.
 
 libvips retains its pthread + WebAssembly SIMD execution model. Therefore both browser profiles require **SharedArrayBuffer and cross-origin isolation (COOP/COEP)**.
 
@@ -450,15 +450,15 @@ Linux/macOS:
 Release tag after the real build passes:
 
 ```text
-git tag -a libvips-v0.5.3 -m "WASM Zoo libvips v0.5.3"
-git push origin libvips-v0.5.3
+git tag -a libvips-v0.5.4 -m "WASM Zoo libvips v0.5.4"
+git push origin libvips-v0.5.4
 ```
 
 ### libvips browser API
 
 ```js
 const vips = await WasmZooLibvips.loadHosted({
-  baseUrl: "/assets/libvips/8.18.7/browser-core/"
+  baseUrl: "/assets/libvips/8.18.8/browser-core/"
 });
 
 const input = vips.Image.newFromBuffer(new Uint8Array(await file.arrayBuffer()));
