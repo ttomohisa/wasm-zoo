@@ -311,6 +311,18 @@
       "releaseAsset": "libvips-browser-core-8.18.7-zoo-0.5.3.zip",
       "commit": "24ad4d042940e6bf99a68871ba886ca8847c9c82"
     },
-    "registryShasum": "f1561fbfae5c7b5d75aba19881bd2d5f4706111a"
+    "registryShasum": "f1561fbfae5c7b5d75aba19881bd2d5f4706111a",
+    "pending": {
+      "version": "0.5.4",
+      "profile": "browser-core",
+      "releaseCommit": "9ae93c629006f780e905ddf82d46968999f069bb",
+      "source": {
+        "upstreamVersion": "8.19.0",
+        "builderVersion": "0.5.4",
+        "releaseTag": "libvips-v0.5.4",
+        "releaseAsset": "libvips-browser-core-8.19.0-zoo-0.5.4.zip",
+        "commit": "137905684a6826c2a52430a5e513f87f52c524a6"
+      }
+    }
   }
 }
