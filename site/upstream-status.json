@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-06T12:13:52.855Z",
+  "generatedAt": "2026-12-07T13:51:53.881Z",
   "hasUpdates": true,
   "packages": [
     {
@@ -37,18 +37,18 @@
       "pinned": "7.1.2-36",
       "pinnedRef": "7.1.2-36",
       "pinnedReleased": "2026-11-16",
-      "latest": "7.1.2-36",
-      "latestRef": "7.1.2-36",
-      "latestCommit": "dcec873ede2912a1b045a50fd54cd138ee5f3fa4",
-      "latestReleased": "2026-11-16T19:07:26Z",
-      "updateAvailable": false,
-      "lagDays": 0,
+      "latest": "7.1.2-37",
+      "latestRef": "7.1.2-37",
+      "latestCommit": "7f2697b5372ddd9ee47a8ee9ddedfa996090b07f",
+      "latestReleased": "2026-12-06T21:22:23Z",
+      "updateAvailable": true,
+      "lagDays": 20,
       "gap": {
-        "kind": "current",
-        "label": "Current",
-        "versionsBehind": 0
+        "kind": "behind",
+        "label": "Update available",
+        "versionsBehind": 1
       },
-      "url": "https://github.com/ImageMagick/ImageMagick/releases/tag/7.1.2-36",
+      "url": "https://github.com/ImageMagick/ImageMagick/releases/tag/7.1.2-37",
       "candidate": {
         "mode": "auto",
         "profiles": [

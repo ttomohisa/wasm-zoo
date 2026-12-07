@@ -7,9 +7,9 @@
   "status": "available",
   "order": 15,
   "upstream": {
-    "version": "7.1.2-36",
-    "ref": "7.1.2-36",
-    "released": "2026-11-16",
+    "version": "7.1.2-37",
+    "ref": "7.1.2-37",
+    "released": "2026-12-06",
     "homepage": "https://imagemagick.org/",
     "repository": "https://github.com/ImageMagick/ImageMagick",
     "license": "ImageMagick License"
@@ -23,7 +23,7 @@
     ]
   },
   "zoo": {
-    "builderVersion": "0.4.8",
+    "builderVersion": "0.4.9",
     "toolchain": "Emscripten 6.0.6",
     "buildModel": "upstream-cli-full",
     "reproducible": true,
@@ -66,7 +66,7 @@
       "output": "Generic upstream magick CLI; input and output paths are chosen by CLI arguments",
       "binaryLicense": "ImageMagick License",
       "size": "Loaded from the published release manifest",
-      "releaseAsset": "imagemagick-browser-full-7.1.2-36-zoo-0.4.8.zip",
+      "releaseAsset": "imagemagick-browser-full-7.1.2-37-zoo-0.4.9.zip",
       "playground": true,
       "playgroundPath": "./imagemagick-playground/"
     }
@@ -88,16 +88,17 @@
   "comparison": [
     {
       "name": "Upstream native",
-      "version": "7.1.2-36",
+      "version": "7.1.2-37",
       "note": "Feature set depends on optional delegate libraries and platform integration available in the native build."
     },
     {
       "name": "WASM Zoo",
-      "version": "7.1.2-36",
+      "version": "7.1.2-37",
       "note": "Upstream magick CLI with browser filesystem constraints and PNG/JPEG-focused delegate set."
     }
   ],
   "notes": [
+    "v0.4.9 promotes ImageMagick 7.1.2-37 after the isolated upstream candidate build and browser smoke test passed; the reviewed upstream ref/commit and release metadata move to the candidate-tested exact pins.",
     "@wasm-zoo/imagemagick@0.4.8 published from imagemagick-v0.4.8; Registry SHA-1 b02543dd6b0b747c64a12bf6a8dbef98ba8d28bb matches the three-browser-tested staged tarball.",
     "v0.4.8 promotes ImageMagick 7.1.2-36 after the isolated upstream candidate build and browser smoke test passed; the reviewed upstream ref/commit and release metadata move to the candidate-tested exact pins.",
     "@wasm-zoo/imagemagick@0.4.7 published from imagemagick-v0.4.7; Registry SHA-1 ebb9f06b3e4a3a23cd145660feb305ca2a979fe9 matches the three-browser-tested staged tarball.",
@@ -121,10 +122,10 @@
     "The browser-full builder applies a narrowly scoped source patch for zero-configuration mode: the one-time anonymous pixel-cache mmap decision is initialized to disabled. With an empty built-in policy and no working Emscripten mmap this preserves the effective behavior while avoiding ImageMagick's policy/semaphore initialization cycle during first pixel-cache open."
   ],
   "release": {
-    "tag": "imagemagick-v0.4.8",
-    "page": "https://github.com/ttomohisa/wasm-zoo/releases/tag/imagemagick-v0.4.8",
-    "downloadBase": "https://github.com/ttomohisa/wasm-zoo/releases/download/imagemagick-v0.4.8/",
-    "sourceAsset": "imagemagick-sources-7.1.2-36-zoo-0.4.8.tar.gz",
+    "tag": "imagemagick-v0.4.9",
+    "page": "https://github.com/ttomohisa/wasm-zoo/releases/tag/imagemagick-v0.4.9",
+    "downloadBase": "https://github.com/ttomohisa/wasm-zoo/releases/download/imagemagick-v0.4.9/",
+    "sourceAsset": "imagemagick-sources-7.1.2-37-zoo-0.4.9.tar.gz",
     "checksumsAsset": "SHA256SUMS.txt"
   },
   "referenceWasm": {
