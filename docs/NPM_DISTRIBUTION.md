@@ -111,12 +111,12 @@ ImageMagick 0.4.6 is published after separate Trusted Publisher staging and main
 | --- | ---: | ---: | ---: | --- | --- |
 | `@wasm-zoo/jq` | `0.9.1` | jq 1.8.2 | `0.9.0` | `jq-v0.9.0` | published |
 | `@wasm-zoo/libarchive` | `0.3.3` | libarchive 3.8.11 | `0.3.3` | `libarchive-v0.3.3` / `browser-full` | published |
-| `@wasm-zoo/imagemagick` | `0.4.8` | ImageMagick 7.1.2-36 | `0.4.8` | `imagemagick-v0.4.8` / `browser-full` | published |
+| `@wasm-zoo/imagemagick` | `0.4.9` | ImageMagick 7.1.2-37 | `0.4.9` | `imagemagick-v0.4.9` / `browser-full` | published |
 | `@wasm-zoo/ghostscript` | `0.7.2` | Ghostscript 10.08.0 | `0.7.2` | `ghostscript-v0.7.2` | published |
 | `@wasm-zoo/libvips` | `0.5.3` | libvips 8.18.7 | `0.5.3` | `libvips-v0.5.3` / `browser-core` | published |
 | `@wasm-zoo/ffmpeg` | `0.2.9` | FFmpeg 9.1 | `0.2.9` | `ffmpeg-v0.2.9` / `browser-full` | published |
-| `@wasm-zoo/zstd` | `0.3.0` | Zstandard 1.5.7 | `0.3.0` | `zstd-v0.3.0` / `browser-full` | published |
 | `@wasm-zoo/qpdf` | `0.1.2` | QPDF 12.4.3 | `0.1.2` | `qpdf-v0.1.2` / `browser-full` | published |
+| `@wasm-zoo/zstd` | `0.3.1` | Zstandard 1.6.0 | `0.3.1` | `zstd-v0.3.1` / `browser-full` | published |
 | `@wasm-zoo/brotli` | `0.1.1` | Brotli 1.2.1 | `0.1.1` | `brotli-v0.1.1` / `browser-full` | published |
 
 The original six packages completed their public Registry + Vite/Chromium gates; Zstandard is the seventh public distribution and QPDF is the eighth. Both manually bootstrapped packages bind live Registry tests to the exact SHA-1 of their reviewed three-browser tarballs. FFmpeg is intentionally pinned to the LGPL `browser-full` profile; the GPL/libx264 profile is not bundled into this package.

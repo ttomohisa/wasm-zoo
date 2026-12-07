@@ -63,12 +63,12 @@ jobs:
           node scripts/prepare-npm-package.mjs --slug zstd --input npm-zstd/input --output npm-zstd/package
           node scripts/check-npm-distribution.mjs
           npm pack ./npm-zstd/package --json --ignore-scripts --pack-destination npm-zstd/artifacts | tee npm-zstd/pack.json
-          test -s npm-zstd/artifacts/wasm-zoo-zstd-0.3.0.tgz
+          test -s "npm-zstd/artifacts/wasm-zoo-zstd-$(node -p "require('./packages/zstd/package.json').npm.version").tgz"
       - uses: actions/upload-artifact@v7
         with:
-          name: reviewed-zstd-npm-0.3.0-${{ github.sha }}
+          name: reviewed-zstd-npm-${{ github.sha }}
           path: |
-            npm-zstd/artifacts/wasm-zoo-zstd-0.3.0.tgz
+            npm-zstd/artifacts/*.tgz
             npm-zstd/pack.json
           retention-days: 30
           if-no-files-found: error
@@ -92,7 +92,7 @@ jobs:
         run: npm install --global npm@12.0.2
       - uses: actions/download-artifact@v7
         with:
-          name: reviewed-zstd-npm-0.3.0-${{ github.sha }}
+          name: reviewed-zstd-npm-${{ github.sha }}
           path: npm-zstd
       - name: Run real immutable-release CLI through Vite production build and browser
         shell: bash
@@ -100,7 +100,7 @@ jobs:
           WASM_ZOO_PLAYWRIGHT_WITH_DEPS: '1'
         run: |
           set -euo pipefail
-          export WASM_ZOO_NPM_PACKAGE_SPEC="$PWD/npm-zstd/artifacts/wasm-zoo-zstd-0.3.0.tgz"
+          export WASM_ZOO_NPM_PACKAGE_SPEC="$PWD/npm-zstd/artifacts/wasm-zoo-zstd-$(node -p "require('./packages/zstd/package.json').npm.version").tgz"
           test -s "$WASM_ZOO_NPM_PACKAGE_SPEC"
           node scripts/smoke-npm-package.mjs --slug zstd --browser '${{ matrix.browser }}' \
             --result-json 'npm-zstd/compat-${{ matrix.browser }}.json'

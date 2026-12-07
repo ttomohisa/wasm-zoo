@@ -410,6 +410,7 @@
         }
       ],
       "notes": [
+        "@wasm-zoo/imagemagick@0.4.9 published from imagemagick-v0.4.9; Registry SHA-1 2e5cbfae841dfaed743313e67e7178c39e0b4da4 matches the three-browser-tested staged tarball.",
         "v0.4.9 promotes ImageMagick 7.1.2-37 after the isolated upstream candidate build and browser smoke test passed; the reviewed upstream ref/commit and release metadata move to the candidate-tested exact pins.",
         "@wasm-zoo/imagemagick@0.4.8 published from imagemagick-v0.4.8; Registry SHA-1 b02543dd6b0b747c64a12bf6a8dbef98ba8d28bb matches the three-browser-tested staged tarball.",
         "v0.4.8 promotes ImageMagick 7.1.2-36 after the isolated upstream candidate build and browser smoke test passed; the reviewed upstream ref/commit and release metadata move to the candidate-tested exact pins.",
@@ -525,7 +526,7 @@
       "npm": {
         "status": "published",
         "package": "@wasm-zoo/imagemagick",
-        "version": "0.4.8",
+        "version": "0.4.9",
         "profile": "browser-full",
         "entry": "index.mjs",
         "bundledAssets": true,
@@ -571,25 +572,13 @@
           "conversion"
         ],
         "source": {
-          "upstreamVersion": "7.1.2-36",
-          "builderVersion": "0.4.8",
-          "releaseTag": "imagemagick-v0.4.8",
-          "releaseAsset": "imagemagick-browser-full-7.1.2-36-zoo-0.4.8.zip",
-          "commit": "dcec873ede2912a1b045a50fd54cd138ee5f3fa4"
+          "upstreamVersion": "7.1.2-37",
+          "builderVersion": "0.4.9",
+          "releaseTag": "imagemagick-v0.4.9",
+          "releaseAsset": "imagemagick-browser-full-7.1.2-37-zoo-0.4.9.zip",
+          "commit": "7f2697b5372ddd9ee47a8ee9ddedfa996090b07f"
         },
-        "registryShasum": "b02543dd6b0b747c64a12bf6a8dbef98ba8d28bb",
-        "pending": {
-          "version": "0.4.9",
-          "profile": "browser-full",
-          "releaseCommit": "1eb2ec877c4d8a1b0401b47f43e6100424593ec2",
-          "source": {
-            "upstreamVersion": "7.1.2-37",
-            "builderVersion": "0.4.9",
-            "releaseTag": "imagemagick-v0.4.9",
-            "releaseAsset": "imagemagick-browser-full-7.1.2-37-zoo-0.4.9.zip",
-            "commit": "7f2697b5372ddd9ee47a8ee9ddedfa996090b07f"
-          }
-        }
+        "registryShasum": "2e5cbfae841dfaed743313e67e7178c39e0b4da4"
       }
     },
     {
@@ -1197,6 +1186,7 @@
         }
       ],
       "notes": [
+        "@wasm-zoo/zstd@0.3.1 published from zstd-v0.3.1; Registry SHA-1 bc45e6db9961941b9c34a93d731b644fa1ba9f00 matches the three-browser-tested staged tarball.",
         "v0.3.1 promotes Zstandard 1.6.0 after the isolated upstream candidate build and browser smoke test passed; the reviewed upstream ref/commit and release metadata move to the candidate-tested exact pins.",
         "Published GitHub Release zstd-v0.3.1 contains both browser profiles, exact corresponding official source/build recipe, SHA-256 checksums, standalone in-toto/SLSA provenance and CycloneDX 1.6 SBOMs.",
         "browser-core and browser-full both passed real Chromium operation tests; browser-full also passed bidirectional native zstd frame interoperability before publication.",
@@ -1314,7 +1304,7 @@
       "npm": {
         "status": "published",
         "package": "@wasm-zoo/zstd",
-        "version": "0.3.0",
+        "version": "0.3.1",
         "profile": "browser-full",
         "entry": "index.mjs",
         "bundledAssets": true,
@@ -1360,25 +1350,13 @@
           "upstream-cli"
         ],
         "source": {
-          "upstreamVersion": "1.5.7",
-          "builderVersion": "0.3.0",
-          "releaseTag": "zstd-v0.3.0",
-          "releaseAsset": "zstd-browser-full-1.5.7-zoo-0.3.0.zip",
-          "commit": "f8745da6ff1ad1e7bab384bd1f9d742439278e99"
+          "upstreamVersion": "1.6.0",
+          "builderVersion": "0.3.1",
+          "releaseTag": "zstd-v0.3.1",
+          "releaseAsset": "zstd-browser-full-1.6.0-zoo-0.3.1.zip",
+          "commit": "916e8e70b33317d469a41ee837e47317807815c8"
         },
-        "registryShasum": "29add1aaf6ab0c3e9a3d538166a51a3f70cefa99",
-        "pending": {
-          "version": "0.3.1",
-          "profile": "browser-full",
-          "releaseCommit": "1eb2ec877c4d8a1b0401b47f43e6100424593ec2",
-          "source": {
-            "upstreamVersion": "1.6.0",
-            "builderVersion": "0.3.1",
-            "releaseTag": "zstd-v0.3.1",
-            "releaseAsset": "zstd-browser-full-1.6.0-zoo-0.3.1.zip",
-            "commit": "916e8e70b33317d469a41ee837e47317807815c8"
-          }
-        }
+        "registryShasum": "bc45e6db9961941b9c34a93d731b644fa1ba9f00"
       }
     },
     {

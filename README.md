@@ -78,12 +78,12 @@ All eight packages retain review-only automatic candidate contracts. libvips rem
 | --- | --- | --- | --- | --- | --- |
 | FFmpeg | 9.1 | 0.2.9 | `browser-full`, `browser-full-gpl` | yes | `@wasm-zoo/ffmpeg@0.2.9` |
 | libarchive | 3.8.11 | 0.3.3 | `browser-full` | yes | `@wasm-zoo/libarchive@0.3.3` |
-| ImageMagick | 7.1.2-37 | 0.4.9 | `browser-full` | yes | `@wasm-zoo/imagemagick@0.4.8` |
+| ImageMagick | 7.1.2-37 | 0.4.9 | `browser-full` | yes | `@wasm-zoo/imagemagick@0.4.9` |
 | libvips | 8.18.7 | 0.5.3 | `browser-core`, `browser-full` | yes | `@wasm-zoo/libvips@0.5.3` |
 | Ghostscript | 10.08.0 | 0.7.2 | `browser-full` | yes | `@wasm-zoo/ghostscript@0.7.2` |
 | jq | 1.8.2 | 0.9.0 | `browser-full` | yes | `@wasm-zoo/jq@0.9.1` |
-| Zstandard | 1.6.0 | 0.3.1 | `browser-core`, `browser-full` | yes | `@wasm-zoo/zstd@0.3.0` |
 | QPDF | 12.4.3 | 0.1.2 | `browser-full` | yes | `@wasm-zoo/qpdf@0.1.2` |
+| Zstandard | 1.6.0 | 0.3.1 | `browser-core`, `browser-full` | yes | `@wasm-zoo/zstd@0.3.1` |
 | Brotli | 1.2.1 | 0.1.1 | `browser-full` | yes | `@wasm-zoo/brotli@0.1.1` |
 
 ImageMagick npm 0.4.6 is published after separate Trusted Publisher staging and maintainer 2FA approval. Its Registry SHA-1 matches the reviewed immutable-Release-derived tarball.
