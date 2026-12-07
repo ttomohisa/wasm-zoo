@@ -50,11 +50,12 @@ python3 - <<'PY'
 from pathlib import Path
 p = Path('/src/wasm-vips/build.sh')
 s = p.read_text()
-old = 'curl -Ls https://github.com/libvips/libvips/compare/v$VERSION_VIPS...kleisauke:wasm-vips-$VERSION_VIPS.patch | patch -p1'
-new = 'patch -p1 < /opt/libvips-wasm.patch'
-if old not in s:
-    raise SystemExit('Expected wasm-vips libvips patch command was not found')
-p.write_text(s.replace(old, new))
+import re
+pattern = r'curl -Ls https://github\.com/libvips/libvips/compare/v\$VERSION_VIPS\.\.\.kleisauke:wasm-vips-(?:\$VERSION_VIPS|\d+\.\d+(?:\.\d+)?)\.patch \| patch -p1'
+s, count = re.subn(pattern, 'patch -p1 < /opt/libvips-wasm.patch', s)
+if count != 1:
+    raise SystemExit('Expected exactly one wasm-vips libvips patch command')
+p.write_text(s)
 PY
 
 # browser-core keeps JPEG/PNG/WebP but removes format/delegate code that is not
