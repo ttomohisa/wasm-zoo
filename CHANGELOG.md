@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- record @wasm-zoo/libvips@0.5.4 publication from libvips-v0.5.4; verified Registry SHA-1 `fb9cfdaaf29c4ebe43588060d46bd06dc2e34bb8` against the staged tarball;
+
 - promote libvips 8.19.0 to builder 0.5.4 after the isolated upstream candidate build and browser smoke test passed, moving the reviewed source pin to exact commit `137905684a6826c2a52430a5e513f87f52c524a6`;
 
 - record @wasm-zoo/qpdf@0.1.2 publication from qpdf-v0.1.2; verified Registry SHA-1 `1c63ab2ef2566c54e993065b3e8c343f5028215b` against the staged tarball;
