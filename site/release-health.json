@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-07T13:52:12.080Z",
+  "generatedAt": "2026-12-08T14:41:02.970Z",
   "repository": "ttomohisa/wasm-zoo",
   "pagesBase": "https://ttomohisa.github.io/wasm-zoo",
   "packages": [
@@ -67,12 +67,12 @@
     {
       "slug": "imagemagick",
       "name": "ImageMagick",
-      "tag": "imagemagick-v0.4.8",
+      "tag": "imagemagick-v0.4.9",
       "release": {
         "state": "ok",
         "label": "Assets present",
-        "url": "https://github.com/ttomohisa/wasm-zoo/releases/tag/imagemagick-v0.4.8",
-        "publishedAt": "2026-11-19T12:53:11Z",
+        "url": "https://github.com/ttomohisa/wasm-zoo/releases/tag/imagemagick-v0.4.9",
+        "publishedAt": "2026-12-07T16:31:20Z",
         "assetCount": 6,
         "missingAssets": []
       },
@@ -88,8 +88,8 @@
       "buildGate": {
         "state": "ok",
         "label": "Passed",
-        "url": "https://github.com/ttomohisa/wasm-zoo/actions/runs/44527378536",
-        "runId": 44527378536
+        "url": "https://github.com/ttomohisa/wasm-zoo/actions/runs/47866745359",
+        "runId": 47866745359
       },
       "playground": {
         "state": "ok",
@@ -97,29 +97,29 @@
         "url": "https://ttomohisa.github.io/wasm-zoo/imagemagick-playground/"
       },
       "freshness": {
-        "state": "warn",
-        "label": "Update available"
+        "state": "ok",
+        "label": "Current"
       },
       "npm": {
         "package": "@wasm-zoo/imagemagick",
-        "expectedVersion": "0.4.8",
-        "registryVersion": "0.4.8",
-        "registryLatest": "0.4.8",
-        "registryShasum": "b02543dd6b0b747c64a12bf6a8dbef98ba8d28bb",
-        "recordedShasum": "b02543dd6b0b747c64a12bf6a8dbef98ba8d28bb",
+        "expectedVersion": "0.4.9",
+        "registryVersion": "0.4.9",
+        "registryLatest": "0.4.9",
+        "registryShasum": "2e5cbfae841dfaed743313e67e7178c39e0b4da4",
+        "recordedShasum": "2e5cbfae841dfaed743313e67e7178c39e0b4da4",
         "shasumMatch": true,
-        "sourceReleaseTag": "imagemagick-v0.4.8",
-        "sourceReleaseAsset": "imagemagick-browser-full-7.1.2-36-zoo-0.4.8.zip",
-        "packageReleaseTag": "imagemagick-v0.4.8",
+        "sourceReleaseTag": "imagemagick-v0.4.9",
+        "sourceReleaseAsset": "imagemagick-browser-full-7.1.2-37-zoo-0.4.9.zip",
+        "packageReleaseTag": "imagemagick-v0.4.9",
         "sourceCurrent": true,
         "intentionalPin": false,
         "updatePending": false,
         "state": "ok",
-        "label": "Published 0.4.8"
+        "label": "Published 0.4.9"
       },
       "overall": {
-        "state": "warn",
-        "label": "Upstream review"
+        "state": "ok",
+        "label": "Healthy"
       }
     },
     {
@@ -243,37 +243,29 @@
       "name": "Zstandard",
       "tag": "zstd-v0.3.1",
       "release": {
-        "state": "pending",
-        "label": "Reviewed tag pending",
+        "state": "ok",
+        "label": "Assets present",
         "url": "https://github.com/ttomohisa/wasm-zoo/releases/tag/zstd-v0.3.1",
-        "publishedAt": null,
-        "assetCount": 0,
-        "missingAssets": [
-          "zstd-browser-core-1.6.0-zoo-0.3.1.zip",
-          "zstd-browser-full-1.6.0-zoo-0.3.1.zip",
-          "zstd-sources-1.6.0-zoo-0.3.1.tar.gz",
-          "SHA256SUMS.txt"
-        ]
+        "publishedAt": "2026-12-07T16:29:21Z",
+        "assetCount": 10,
+        "missingAssets": []
       },
       "supplyChain": {
-        "state": "pending",
-        "label": "Publishes with reviewed package release",
+        "state": "ok",
+        "label": "Provenance + SBOM published",
         "expected": [
           "provenance-browser-core.json",
           "sbom-browser-core.cdx.json",
           "provenance-browser-full.json",
           "sbom-browser-full.cdx.json"
         ],
-        "missing": [
-          "provenance-browser-core.json",
-          "sbom-browser-core.cdx.json",
-          "provenance-browser-full.json",
-          "sbom-browser-full.cdx.json"
-        ]
+        "missing": []
       },
       "buildGate": {
-        "state": "pending",
-        "label": "Reviewed tag not created"
+        "state": "ok",
+        "label": "Passed",
+        "url": "https://github.com/ttomohisa/wasm-zoo/actions/runs/47866672202",
+        "runId": 47866672202
       },
       "playground": {
         "state": "ok",
@@ -286,36 +278,35 @@
       },
       "npm": {
         "package": "@wasm-zoo/zstd",
-        "expectedVersion": "0.3.0",
-        "registryVersion": "0.3.0",
-        "registryLatest": "0.3.0",
-        "registryShasum": "29add1aaf6ab0c3e9a3d538166a51a3f70cefa99",
-        "recordedShasum": "29add1aaf6ab0c3e9a3d538166a51a3f70cefa99",
+        "expectedVersion": "0.3.1",
+        "registryVersion": "0.3.1",
+        "registryLatest": "0.3.1",
+        "registryShasum": "bc45e6db9961941b9c34a93d731b644fa1ba9f00",
+        "recordedShasum": "bc45e6db9961941b9c34a93d731b644fa1ba9f00",
         "shasumMatch": true,
-        "sourceReleaseTag": "zstd-v0.3.0",
-        "sourceReleaseAsset": "zstd-browser-full-1.5.7-zoo-0.3.0.zip",
+        "sourceReleaseTag": "zstd-v0.3.1",
+        "sourceReleaseAsset": "zstd-browser-full-1.6.0-zoo-0.3.1.zip",
         "packageReleaseTag": "zstd-v0.3.1",
-        "sourceCurrent": false,
-        "intentionalPin": true,
-        "updatePending": true,
-        "state": "warn",
-        "label": "Pinned to zstd-v0.3.0",
-        "review": "separate-npm-review"
+        "sourceCurrent": true,
+        "intentionalPin": false,
+        "updatePending": false,
+        "state": "ok",
+        "label": "Published 0.3.1"
       },
       "overall": {
-        "state": "pending",
-        "label": "In progress"
+        "state": "ok",
+        "label": "Healthy"
       }
     },
     {
       "slug": "libvips",
       "name": "libvips",
-      "tag": "libvips-v0.5.3",
+      "tag": "libvips-v0.5.4",
       "release": {
         "state": "ok",
         "label": "Assets present",
-        "url": "https://github.com/ttomohisa/wasm-zoo/releases/tag/libvips-v0.5.3",
-        "publishedAt": "2026-09-28T16:30:53Z",
+        "url": "https://github.com/ttomohisa/wasm-zoo/releases/tag/libvips-v0.5.4",
+        "publishedAt": "2026-12-07T18:39:02Z",
         "assetCount": 12,
         "missingAssets": []
       },
@@ -333,8 +324,8 @@
       "buildGate": {
         "state": "ok",
         "label": "Passed",
-        "url": "https://github.com/ttomohisa/wasm-zoo/actions/runs/36449772266",
-        "runId": 36449772266
+        "url": "https://github.com/ttomohisa/wasm-zoo/actions/runs/47889488222",
+        "runId": 47889488222
       },
       "playground": {
         "state": "ok",
@@ -342,29 +333,29 @@
         "url": "https://ttomohisa.github.io/wasm-zoo/libvips-playground/"
       },
       "freshness": {
-        "state": "warn",
-        "label": "1 minor behind"
+        "state": "ok",
+        "label": "Current"
       },
       "npm": {
         "package": "@wasm-zoo/libvips",
-        "expectedVersion": "0.5.3",
-        "registryVersion": "0.5.3",
-        "registryLatest": "0.5.3",
-        "registryShasum": "f1561fbfae5c7b5d75aba19881bd2d5f4706111a",
-        "recordedShasum": "f1561fbfae5c7b5d75aba19881bd2d5f4706111a",
+        "expectedVersion": "0.5.4",
+        "registryVersion": "0.5.4",
+        "registryLatest": "0.5.4",
+        "registryShasum": "fb9cfdaaf29c4ebe43588060d46bd06dc2e34bb8",
+        "recordedShasum": "fb9cfdaaf29c4ebe43588060d46bd06dc2e34bb8",
         "shasumMatch": true,
-        "sourceReleaseTag": "libvips-v0.5.3",
-        "sourceReleaseAsset": "libvips-browser-core-8.18.7-zoo-0.5.3.zip",
-        "packageReleaseTag": "libvips-v0.5.3",
+        "sourceReleaseTag": "libvips-v0.5.4",
+        "sourceReleaseAsset": "libvips-browser-core-8.19.0-zoo-0.5.4.zip",
+        "packageReleaseTag": "libvips-v0.5.4",
         "sourceCurrent": true,
         "intentionalPin": false,
         "updatePending": false,
         "state": "ok",
-        "label": "Published 0.5.3"
+        "label": "Published 0.5.4"
       },
       "overall": {
-        "state": "warn",
-        "label": "Upstream review"
+        "state": "ok",
+        "label": "Healthy"
       }
     },
     {
@@ -486,12 +477,12 @@
     {
       "slug": "qpdf",
       "name": "QPDF",
-      "tag": "qpdf-v0.1.1",
+      "tag": "qpdf-v0.1.2",
       "release": {
         "state": "ok",
         "label": "Assets present",
-        "url": "https://github.com/ttomohisa/wasm-zoo/releases/tag/qpdf-v0.1.1",
-        "publishedAt": "2026-09-28T16:26:27Z",
+        "url": "https://github.com/ttomohisa/wasm-zoo/releases/tag/qpdf-v0.1.2",
+        "publishedAt": "2026-12-07T16:39:46Z",
         "assetCount": 6,
         "missingAssets": []
       },
@@ -507,8 +498,8 @@
       "buildGate": {
         "state": "ok",
         "label": "Passed",
-        "url": "https://github.com/ttomohisa/wasm-zoo/actions/runs/36450663013",
-        "runId": 36450663013
+        "url": "https://github.com/ttomohisa/wasm-zoo/actions/runs/47868666963",
+        "runId": 47868666963
       },
       "playground": {
         "state": "ok",
@@ -516,42 +507,42 @@
         "url": "https://ttomohisa.github.io/wasm-zoo/qpdf-playground/"
       },
       "freshness": {
-        "state": "warn",
-        "label": "Update available"
+        "state": "ok",
+        "label": "Current"
       },
       "npm": {
         "package": "@wasm-zoo/qpdf",
-        "expectedVersion": "0.1.1",
-        "registryVersion": "0.1.1",
-        "registryLatest": "0.1.1",
-        "registryShasum": "53714e9a98edca7fbe775b5028adde7719e86625",
-        "recordedShasum": "53714e9a98edca7fbe775b5028adde7719e86625",
+        "expectedVersion": "0.1.2",
+        "registryVersion": "0.1.2",
+        "registryLatest": "0.1.2",
+        "registryShasum": "1c63ab2ef2566c54e993065b3e8c343f5028215b",
+        "recordedShasum": "1c63ab2ef2566c54e993065b3e8c343f5028215b",
         "shasumMatch": true,
-        "sourceReleaseTag": "qpdf-v0.1.1",
-        "sourceReleaseAsset": "qpdf-browser-full-12.4.2-zoo-0.1.1.zip",
-        "packageReleaseTag": "qpdf-v0.1.1",
+        "sourceReleaseTag": "qpdf-v0.1.2",
+        "sourceReleaseAsset": "qpdf-browser-full-12.4.3-zoo-0.1.2.zip",
+        "packageReleaseTag": "qpdf-v0.1.2",
         "sourceCurrent": true,
         "intentionalPin": false,
         "updatePending": false,
         "state": "ok",
-        "label": "Published 0.1.1"
+        "label": "Published 0.1.2"
       },
       "overall": {
-        "state": "warn",
-        "label": "Upstream review"
+        "state": "ok",
+        "label": "Healthy"
       }
     }
   ],
   "summary": {
-    "healthy": 5,
-    "warning": 3,
-    "pending": 1,
+    "healthy": 9,
+    "warning": 0,
+    "pending": 0,
     "error": 0,
-    "supplyChainPublished": 8,
+    "supplyChainPublished": 9,
     "npmTotal": 9,
-    "npmAligned": 8,
-    "npmFollowUp": 1,
-    "npmPinned": 1,
+    "npmAligned": 9,
+    "npmFollowUp": 0,
+    "npmPinned": 0,
     "npmErrors": 0,
     "total": 9
   }

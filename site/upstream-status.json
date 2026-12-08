@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-07T13:51:53.881Z",
-  "hasUpdates": true,
+  "generatedAt": "2026-12-08T14:40:46.087Z",
+  "hasUpdates": false,
   "packages": [
     {
       "slug": "ffmpeg",
@@ -34,19 +34,19 @@
       "slug": "imagemagick",
       "name": "ImageMagick",
       "status": "ok",
-      "pinned": "7.1.2-36",
-      "pinnedRef": "7.1.2-36",
-      "pinnedReleased": "2026-11-16",
+      "pinned": "7.1.2-37",
+      "pinnedRef": "7.1.2-37",
+      "pinnedReleased": "2026-12-06",
       "latest": "7.1.2-37",
       "latestRef": "7.1.2-37",
       "latestCommit": "7f2697b5372ddd9ee47a8ee9ddedfa996090b07f",
       "latestReleased": "2026-12-06T21:22:23Z",
-      "updateAvailable": true,
-      "lagDays": 20,
+      "updateAvailable": false,
+      "lagDays": 0,
       "gap": {
-        "kind": "behind",
-        "label": "Update available",
-        "versionsBehind": 1
+        "kind": "current",
+        "label": "Current",
+        "versionsBehind": 0
       },
       "url": "https://github.com/ImageMagick/ImageMagick/releases/tag/7.1.2-37",
       "candidate": {
@@ -139,19 +139,19 @@
       "slug": "libvips",
       "name": "libvips",
       "status": "ok",
-      "pinned": "8.18.7",
-      "pinnedRef": "v8.18.7",
-      "pinnedReleased": "2026-09-26",
+      "pinned": "8.19.0",
+      "pinnedRef": "v8.19.0",
+      "pinnedReleased": "2026-11-30",
       "latest": "8.19.0",
       "latestRef": "v8.19.0",
       "latestCommit": "137905684a6826c2a52430a5e513f87f52c524a6",
       "latestReleased": "2026-11-30T11:41:08Z",
-      "updateAvailable": true,
-      "lagDays": 65,
+      "updateAvailable": false,
+      "lagDays": 0,
       "gap": {
-        "kind": "behind",
-        "label": "1 minor behind",
-        "versionsBehind": 1
+        "kind": "current",
+        "label": "Current",
+        "versionsBehind": 0
       },
       "url": "https://github.com/libvips/libvips/releases/tag/v8.19.0",
       "candidate": {
@@ -159,11 +159,7 @@
         "profiles": [
           "browser-core",
           "browser-full"
-        ],
-        "adapter": {
-          "ready": false,
-          "reason": "wasm-vips build.sh no longer exposes the expected libvips compatibility branch"
-        }
+        ]
       }
     },
     {
@@ -228,19 +224,19 @@
       "slug": "qpdf",
       "name": "QPDF",
       "status": "ok",
-      "pinned": "12.4.2",
-      "pinnedRef": "v12.4.2",
-      "pinnedReleased": "2026-09-27",
+      "pinned": "12.4.3",
+      "pinnedRef": "v12.4.3",
+      "pinnedReleased": "2026-12-05",
       "latest": "12.4.3",
       "latestRef": "v12.4.3",
       "latestCommit": "ef1d5e746fff340928cbc8ee4dffe82074abbbc7",
       "latestReleased": "2026-12-05T13:59:23Z",
-      "updateAvailable": true,
-      "lagDays": 69,
+      "updateAvailable": false,
+      "lagDays": 0,
       "gap": {
-        "kind": "behind",
-        "label": "Update available",
-        "versionsBehind": 1
+        "kind": "current",
+        "label": "Current",
+        "versionsBehind": 0
       },
       "url": "https://github.com/qpdf/qpdf/releases/tag/v12.4.3",
       "candidate": {
