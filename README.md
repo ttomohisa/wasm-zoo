@@ -80,7 +80,7 @@ All eight packages retain review-only automatic candidate contracts. libvips rem
 | libarchive | 3.8.11 | 0.3.3 | `browser-full` | yes | `@wasm-zoo/libarchive@0.3.3` |
 | ImageMagick | 7.1.2-37 | 0.4.9 | `browser-full` | yes | `@wasm-zoo/imagemagick@0.4.9` |
 | libvips | 8.19.0 | 0.5.4 | `browser-core`, `browser-full` | yes | `@wasm-zoo/libvips@0.5.4` |
-| Ghostscript | 10.08.0 | 0.7.2 | `browser-full` | yes | `@wasm-zoo/ghostscript@0.7.2` |
+| Ghostscript | 10.08.1 | 0.7.3 | `browser-full` | yes | `@wasm-zoo/ghostscript@0.7.2` |
 | jq | 1.8.2 | 0.9.0 | `browser-full` | yes | `@wasm-zoo/jq@0.9.1` |
 | QPDF | 12.4.3 | 0.1.2 | `browser-full` | yes | `@wasm-zoo/qpdf@0.1.2` |
 | Zstandard | 1.6.0 | 0.3.1 | `browser-core`, `browser-full` | yes | `@wasm-zoo/zstd@0.3.1` |
@@ -505,9 +505,9 @@ console.log(result.stdout);
 jq.dispose();
 ```
 
-## Ghostscript 10.08.0
+## Ghostscript 10.08.1
 
-WASM Zoo v0.7.0 adds Ghostscript as the fifth available package. The build uses the official `ghostscript-10.08.0.tar.xz` release archive, verifies its pinned SHA-256 before extraction, and records the corresponding `gs10.08.0` source branch commit for provenance. The browser artifact exposes the upstream `gs` CLI rather than a reduced custom API.
+WASM Zoo v0.7.0 adds Ghostscript as the fifth available package. The build uses the official `ghostscript-10.08.1.tar.xz` release archive, verifies its pinned SHA-256 before extraction, and records the corresponding `gs10.08.1` source branch commit for provenance. The browser artifact exposes the upstream `gs` CLI rather than a reduced custom API.
 
 The first `browser-full` profile is deliberately single-threaded and uses an isolated Worker plus Emscripten MEMFS. It keeps PostScript/PDF interpretation, `pdfwrite`, and BMP/JPEG/PNG/PS/TIFF file-output driver groups while disabling desktop-only CUPS, D-Bus, GTK/X11, fontconfig, libpaper, libidn, pdftoraster and IJS integrations. GhostPCL and GhostXPS remain separate from this Ghostscript `gs` artifact.
 
@@ -528,15 +528,15 @@ On bash:
 Release tag:
 
 ```bash
-git tag -a ghostscript-v0.7.2 -m "WASM Zoo Ghostscript v0.7.2"
-git push origin ghostscript-v0.7.2
+git tag -a ghostscript-v0.7.3 -m "WASM Zoo Ghostscript v0.7.3"
+git push origin ghostscript-v0.7.3
 ```
 
 ### Ghostscript browser API
 
 ```js
 const gs = WasmZooGhostscript.loadHosted({
-  baseUrl: "/assets/ghostscript/10.08.0/browser-full/"
+  baseUrl: "/assets/ghostscript/10.08.1/browser-full/"
 });
 
 try {
