@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T14:40:46.087Z",
-  "hasUpdates": false,
+  "generatedAt": "2026-12-09T17:01:25.174Z",
+  "hasUpdates": true,
   "packages": [
     {
       "slug": "ffmpeg",
@@ -195,28 +195,28 @@
       "pinned": "10.08.0",
       "pinnedRef": "gs10.08.0",
       "pinnedReleased": "2026-09-08",
-      "latest": "10.08.0",
-      "latestRef": "gs10.08.0",
-      "latestCommit": "4d175558193ad50d6fbc329fe28dbb48af626126",
-      "latestReleased": "2026-09-08T12:29:24Z",
-      "updateAvailable": false,
-      "lagDays": 0,
+      "latest": "10.08.1",
+      "latestRef": "gs10.08.1",
+      "latestCommit": "d473babc54891f4048a063c4d5a5893fb61d9562",
+      "latestReleased": "2026-12-09T13:25:18Z",
+      "updateAvailable": true,
+      "lagDays": 92,
       "gap": {
-        "kind": "current",
-        "label": "Current",
-        "versionsBehind": 0
+        "kind": "behind",
+        "label": "Update available",
+        "versionsBehind": 1
       },
-      "url": "https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/tag/gs10080",
+      "url": "https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/tag/gs10081",
       "candidate": {
         "mode": "auto",
         "profiles": [
           "browser-full"
         ],
         "source": {
-          "releaseTag": "gs10080",
-          "assetName": "ghostscript-10.08.0.tar.xz",
-          "sourceUrl": "https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10080/ghostscript-10.08.0.tar.xz",
-          "sourceSha256": "c20492bc8ebb96c87fa2e52a0926e1cda8cde95d66145e018ac713fed5da38cf"
+          "releaseTag": "gs10081",
+          "assetName": "ghostscript-10.08.1.tar.xz",
+          "sourceUrl": "https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10081/ghostscript-10.08.1.tar.xz",
+          "sourceSha256": "d0fd005b1c4bdefdc7f4810c944854475579cd0d64dfdb4aca45203d8744eca8"
         }
       }
     },
