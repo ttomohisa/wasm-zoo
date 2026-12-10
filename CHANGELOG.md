@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- promote Ghostscript 10.08.1 to builder 0.7.3 after the isolated upstream candidate build and browser smoke test passed, moving the reviewed source pin to exact commit `d473babc54891f4048a063c4d5a5893fb61d9562`;
+
 - record @wasm-zoo/libvips@0.5.4 publication from libvips-v0.5.4; verified Registry SHA-1 `fb9cfdaaf29c4ebe43588060d46bd06dc2e34bb8` against the staged tarball;
 
 - promote libvips 8.19.0 to builder 0.5.4 after the isolated upstream candidate build and browser smoke test passed, moving the reviewed source pin to exact commit `137905684a6826c2a52430a5e513f87f52c524a6`;
