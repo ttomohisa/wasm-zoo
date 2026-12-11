@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-10T18:34:56.589Z",
-  "hasUpdates": true,
+  "generatedAt": "2026-12-11T19:52:06.449Z",
+  "hasUpdates": false,
   "packages": [
     {
       "slug": "ffmpeg",
@@ -192,19 +192,19 @@
       "slug": "ghostscript",
       "name": "Ghostscript",
       "status": "ok",
-      "pinned": "10.08.0",
-      "pinnedRef": "gs10.08.0",
-      "pinnedReleased": "2026-09-08",
+      "pinned": "10.08.1",
+      "pinnedRef": "gs10.08.1",
+      "pinnedReleased": "2026-12-09",
       "latest": "10.08.1",
       "latestRef": "gs10.08.1",
       "latestCommit": "d473babc54891f4048a063c4d5a5893fb61d9562",
       "latestReleased": "2026-12-09T13:25:18Z",
-      "updateAvailable": true,
-      "lagDays": 92,
+      "updateAvailable": false,
+      "lagDays": 0,
       "gap": {
-        "kind": "behind",
-        "label": "Update available",
-        "versionsBehind": 1
+        "kind": "current",
+        "label": "Current",
+        "versionsBehind": 0
       },
       "url": "https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/tag/gs10081",
       "candidate": {
