@@ -80,7 +80,7 @@ All eight packages retain review-only automatic candidate contracts. libvips rem
 | libarchive | 3.8.11 | 0.3.3 | `browser-full` | yes | `@wasm-zoo/libarchive@0.3.3` |
 | ImageMagick | 7.1.2-37 | 0.4.9 | `browser-full` | yes | `@wasm-zoo/imagemagick@0.4.9` |
 | libvips | 8.19.0 | 0.5.4 | `browser-core`, `browser-full` | yes | `@wasm-zoo/libvips@0.5.4` |
-| Ghostscript | 10.08.1 | 0.7.3 | `browser-full` | yes | `@wasm-zoo/ghostscript@0.7.2` |
+| Ghostscript | 10.08.1 | 0.7.3 | `browser-full` | yes | `@wasm-zoo/ghostscript@0.7.3` |
 | jq | 1.8.2 | 0.9.0 | `browser-full` | yes | `@wasm-zoo/jq@0.9.1` |
 | QPDF | 12.4.3 | 0.1.2 | `browser-full` | yes | `@wasm-zoo/qpdf@0.1.2` |
 | Zstandard | 1.6.0 | 0.3.1 | `browser-core`, `browser-full` | yes | `@wasm-zoo/zstd@0.3.1` |
