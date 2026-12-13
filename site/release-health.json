@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-12T18:35:16.495Z",
+  "generatedAt": "2026-12-13T18:02:54.029Z",
   "repository": "ttomohisa/wasm-zoo",
   "pagesBase": "https://ttomohisa.github.io/wasm-zoo",
   "packages": [
@@ -421,32 +421,27 @@
       "name": "Ghostscript",
       "tag": "ghostscript-v0.7.3",
       "release": {
-        "state": "pending",
-        "label": "Reviewed tag pending",
+        "state": "ok",
+        "label": "Assets present",
         "url": "https://github.com/ttomohisa/wasm-zoo/releases/tag/ghostscript-v0.7.3",
-        "publishedAt": null,
-        "assetCount": 0,
-        "missingAssets": [
-          "ghostscript-browser-full-10.08.1-zoo-0.7.3.zip",
-          "ghostscript-sources-10.08.1-zoo-0.7.3.tar.gz",
-          "SHA256SUMS.txt"
-        ]
+        "publishedAt": "2026-12-13T16:34:06Z",
+        "assetCount": 5,
+        "missingAssets": []
       },
       "supplyChain": {
-        "state": "pending",
-        "label": "Publishes with reviewed package release",
+        "state": "ok",
+        "label": "Provenance + SBOM published",
         "expected": [
           "provenance-browser-full.json",
           "sbom-browser-full.cdx.json"
         ],
-        "missing": [
-          "provenance-browser-full.json",
-          "sbom-browser-full.cdx.json"
-        ]
+        "missing": []
       },
       "buildGate": {
-        "state": "pending",
-        "label": "Reviewed tag not created"
+        "state": "ok",
+        "label": "Passed",
+        "url": "https://github.com/ttomohisa/wasm-zoo/actions/runs/49134281194",
+        "runId": 49134281194
       },
       "playground": {
         "state": "ok",
@@ -459,25 +454,24 @@
       },
       "npm": {
         "package": "@wasm-zoo/ghostscript",
-        "expectedVersion": "0.7.2",
-        "registryVersion": "0.7.2",
-        "registryLatest": "0.7.2",
-        "registryShasum": "d342c45d82ede42880a4ecb8a5c5162bce9c71c7",
-        "recordedShasum": null,
-        "shasumMatch": null,
-        "sourceReleaseTag": "ghostscript-v0.7.2",
-        "sourceReleaseAsset": "ghostscript-browser-full-10.08.0-zoo-0.7.2.zip",
+        "expectedVersion": "0.7.3",
+        "registryVersion": "0.7.3",
+        "registryLatest": "0.7.3",
+        "registryShasum": "49bce50f300f91e2e8e6e9f63e5db8f091033f12",
+        "recordedShasum": "49bce50f300f91e2e8e6e9f63e5db8f091033f12",
+        "shasumMatch": true,
+        "sourceReleaseTag": "ghostscript-v0.7.3",
+        "sourceReleaseAsset": "ghostscript-browser-full-10.08.1-zoo-0.7.3.zip",
         "packageReleaseTag": "ghostscript-v0.7.3",
-        "sourceCurrent": false,
-        "intentionalPin": true,
-        "updatePending": true,
-        "state": "warn",
-        "label": "Pinned to ghostscript-v0.7.2",
-        "review": "separate-npm-review"
+        "sourceCurrent": true,
+        "intentionalPin": false,
+        "updatePending": false,
+        "state": "ok",
+        "label": "Published 0.7.3"
       },
       "overall": {
-        "state": "pending",
-        "label": "In progress"
+        "state": "ok",
+        "label": "Healthy"
       }
     },
     {
@@ -540,15 +534,15 @@
     }
   ],
   "summary": {
-    "healthy": 8,
+    "healthy": 9,
     "warning": 0,
-    "pending": 1,
+    "pending": 0,
     "error": 0,
-    "supplyChainPublished": 8,
+    "supplyChainPublished": 9,
     "npmTotal": 9,
-    "npmAligned": 8,
-    "npmFollowUp": 1,
-    "npmPinned": 1,
+    "npmAligned": 9,
+    "npmFollowUp": 0,
+    "npmPinned": 0,
     "npmErrors": 0,
     "total": 9
   }
