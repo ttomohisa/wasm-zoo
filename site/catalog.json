@@ -2138,6 +2138,18 @@
           "releaseTag": "ghostscript-v0.7.2",
           "releaseAsset": "ghostscript-browser-full-10.08.0-zoo-0.7.2.zip",
           "commit": "4d175558193ad50d6fbc329fe28dbb48af626126"
+        },
+        "pending": {
+          "version": "0.7.3",
+          "profile": "browser-full",
+          "releaseCommit": "802941257838649ce7f30b6d61e4ec686ba7ca35",
+          "source": {
+            "upstreamVersion": "10.08.1",
+            "builderVersion": "0.7.3",
+            "releaseTag": "ghostscript-v0.7.3",
+            "releaseAsset": "ghostscript-browser-full-10.08.1-zoo-0.7.3.zip",
+            "commit": "d473babc54891f4048a063c4d5a5893fb61d9562"
+          }
         }
       }
     },
