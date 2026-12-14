@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-13T18:02:39.628Z",
-  "hasUpdates": false,
+  "generatedAt": "2026-12-14T19:42:09.173Z",
+  "hasUpdates": true,
   "packages": [
     {
       "slug": "ffmpeg",
@@ -37,18 +37,18 @@
       "pinned": "7.1.2-37",
       "pinnedRef": "7.1.2-37",
       "pinnedReleased": "2026-12-06",
-      "latest": "7.1.2-37",
-      "latestRef": "7.1.2-37",
-      "latestCommit": "7f2697b5372ddd9ee47a8ee9ddedfa996090b07f",
-      "latestReleased": "2026-12-06T21:22:23Z",
-      "updateAvailable": false,
-      "lagDays": 0,
+      "latest": "7.1.2-38",
+      "latestRef": "7.1.2-38",
+      "latestCommit": "66f4398441a0cdc08324962a98b0c472f7df0cee",
+      "latestReleased": "2026-12-13T19:03:57Z",
+      "updateAvailable": true,
+      "lagDays": 7,
       "gap": {
-        "kind": "current",
-        "label": "Current",
-        "versionsBehind": 0
+        "kind": "behind",
+        "label": "Update available",
+        "versionsBehind": 1
       },
-      "url": "https://github.com/ImageMagick/ImageMagick/releases/tag/7.1.2-37",
+      "url": "https://github.com/ImageMagick/ImageMagick/releases/tag/7.1.2-38",
       "candidate": {
         "mode": "auto",
         "profiles": [
