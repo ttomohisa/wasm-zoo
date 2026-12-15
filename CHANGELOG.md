@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- promote ImageMagick 7.1.2-38 to builder 0.4.10 after the isolated upstream candidate build and browser smoke test passed, moving the reviewed source pin to exact commit `66f4398441a0cdc08324962a98b0c472f7df0cee`;
+
 - record @wasm-zoo/ghostscript@0.7.3 publication from ghostscript-v0.7.3; verified Registry SHA-1 `49bce50f300f91e2e8e6e9f63e5db8f091033f12` against the staged tarball;
 
 - promote Ghostscript 10.08.1 to builder 0.7.3 after the isolated upstream candidate build and browser smoke test passed, moving the reviewed source pin to exact commit `d473babc54891f4048a063c4d5a5893fb61d9562`;
