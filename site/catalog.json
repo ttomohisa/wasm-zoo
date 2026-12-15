@@ -410,6 +410,7 @@
         }
       ],
       "notes": [
+        "@wasm-zoo/imagemagick@0.4.10 published from imagemagick-v0.4.10; Registry SHA-1 d66fc81edc08ee92f164ca2d14de775a8ad35087 matches the three-browser-tested staged tarball.",
         "v0.4.10 promotes ImageMagick 7.1.2-38 after the isolated upstream candidate build and browser smoke test passed; the reviewed upstream ref/commit and release metadata move to the candidate-tested exact pins.",
         "@wasm-zoo/imagemagick@0.4.9 published from imagemagick-v0.4.9; Registry SHA-1 2e5cbfae841dfaed743313e67e7178c39e0b4da4 matches the three-browser-tested staged tarball.",
         "v0.4.9 promotes ImageMagick 7.1.2-37 after the isolated upstream candidate build and browser smoke test passed; the reviewed upstream ref/commit and release metadata move to the candidate-tested exact pins.",
@@ -527,7 +528,7 @@
       "npm": {
         "status": "published",
         "package": "@wasm-zoo/imagemagick",
-        "version": "0.4.9",
+        "version": "0.4.10",
         "profile": "browser-full",
         "entry": "index.mjs",
         "bundledAssets": true,
@@ -573,25 +574,13 @@
           "conversion"
         ],
         "source": {
-          "upstreamVersion": "7.1.2-37",
-          "builderVersion": "0.4.9",
-          "releaseTag": "imagemagick-v0.4.9",
-          "releaseAsset": "imagemagick-browser-full-7.1.2-37-zoo-0.4.9.zip",
-          "commit": "7f2697b5372ddd9ee47a8ee9ddedfa996090b07f"
+          "upstreamVersion": "7.1.2-38",
+          "builderVersion": "0.4.10",
+          "releaseTag": "imagemagick-v0.4.10",
+          "releaseAsset": "imagemagick-browser-full-7.1.2-38-zoo-0.4.10.zip",
+          "commit": "66f4398441a0cdc08324962a98b0c472f7df0cee"
         },
-        "registryShasum": "2e5cbfae841dfaed743313e67e7178c39e0b4da4",
-        "pending": {
-          "version": "0.4.10",
-          "profile": "browser-full",
-          "releaseCommit": "9c9a84970f80774eceb6e224f443730df6fba07c",
-          "source": {
-            "upstreamVersion": "7.1.2-38",
-            "builderVersion": "0.4.10",
-            "releaseTag": "imagemagick-v0.4.10",
-            "releaseAsset": "imagemagick-browser-full-7.1.2-38-zoo-0.4.10.zip",
-            "commit": "66f4398441a0cdc08324962a98b0c472f7df0cee"
-          }
-        }
+        "registryShasum": "d66fc81edc08ee92f164ca2d14de775a8ad35087"
       }
     },
     {
