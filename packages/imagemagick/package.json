@@ -267,6 +267,18 @@
       "releaseAsset": "imagemagick-browser-full-7.1.2-37-zoo-0.4.9.zip",
       "commit": "7f2697b5372ddd9ee47a8ee9ddedfa996090b07f"
     },
-    "registryShasum": "2e5cbfae841dfaed743313e67e7178c39e0b4da4"
+    "registryShasum": "2e5cbfae841dfaed743313e67e7178c39e0b4da4",
+    "pending": {
+      "version": "0.4.10",
+      "profile": "browser-full",
+      "releaseCommit": "9c9a84970f80774eceb6e224f443730df6fba07c",
+      "source": {
+        "upstreamVersion": "7.1.2-38",
+        "builderVersion": "0.4.10",
+        "releaseTag": "imagemagick-v0.4.10",
+        "releaseAsset": "imagemagick-browser-full-7.1.2-38-zoo-0.4.10.zip",
+        "commit": "66f4398441a0cdc08324962a98b0c472f7df0cee"
+      }
+    }
   }
 }
