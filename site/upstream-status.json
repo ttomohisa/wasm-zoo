@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-20T09:34:53.246Z",
-  "hasUpdates": false,
+  "generatedAt": "2026-12-21T10:54:44.170Z",
+  "hasUpdates": true,
   "packages": [
     {
       "slug": "ffmpeg",
@@ -227,28 +227,28 @@
       "pinned": "12.4.3",
       "pinnedRef": "v12.4.3",
       "pinnedReleased": "2026-12-05",
-      "latest": "12.4.3",
-      "latestRef": "v12.4.3",
-      "latestCommit": "ef1d5e746fff340928cbc8ee4dffe82074abbbc7",
-      "latestReleased": "2026-12-05T13:59:23Z",
-      "updateAvailable": false,
-      "lagDays": 0,
+      "latest": "12.4.4",
+      "latestRef": "v12.4.4",
+      "latestCommit": "007cd91a12f33407b403da68f8610afaf9eefca5",
+      "latestReleased": "2026-12-20T23:36:39Z",
+      "updateAvailable": true,
+      "lagDays": 15,
       "gap": {
-        "kind": "current",
-        "label": "Current",
-        "versionsBehind": 0
+        "kind": "behind",
+        "label": "Update available",
+        "versionsBehind": 1
       },
-      "url": "https://github.com/qpdf/qpdf/releases/tag/v12.4.3",
+      "url": "https://github.com/qpdf/qpdf/releases/tag/v12.4.4",
       "candidate": {
         "mode": "auto",
         "profiles": [
           "browser-full"
         ],
         "source": {
-          "releaseTag": "v12.4.3",
-          "assetName": "qpdf-12.4.3.tar.gz",
-          "sourceUrl": "https://github.com/qpdf/qpdf/releases/download/v12.4.3/qpdf-12.4.3.tar.gz",
-          "sourceSha256": "c65364f01a47bdbbe3347288fcb47974138192b780827ef815fc677429733563"
+          "releaseTag": "v12.4.4",
+          "assetName": "qpdf-12.4.4.tar.gz",
+          "sourceUrl": "https://github.com/qpdf/qpdf/releases/download/v12.4.4/qpdf-12.4.4.tar.gz",
+          "sourceSha256": "a01a144904e591f075ffb9e9e559efb52996279badd88ac46d662d3bbc5e36ef"
         }
       }
     }
