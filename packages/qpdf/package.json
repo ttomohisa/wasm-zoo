@@ -139,6 +139,7 @@
     }
   ],
   "notes": [
+    "@wasm-zoo/qpdf@0.2.0 published from qpdf-v0.1.3; Registry SHA-1 02f9b999612f93db0358d0a714f263514963009a matches the three-browser-tested staged tarball.",
     "@wasm-zoo/qpdf@0.1.3 published from qpdf-v0.1.3; Registry SHA-1 1556f9481ea8f9d954d66b459aa0d62d5eac8121 matches the three-browser-tested staged tarball.",
     "v0.1.3 promotes QPDF 12.4.4 after the isolated upstream candidate build and browser smoke test passed; the reviewed upstream ref/commit and release metadata move to the candidate-tested exact pins.",
     "@wasm-zoo/qpdf@0.1.2 published from qpdf-v0.1.2; Registry SHA-1 1c63ab2ef2566c54e993065b3e8c343f5028215b matches the three-browser-tested staged tarball.",
@@ -176,8 +177,7 @@
   "npm": {
     "status": "published",
     "package": "@wasm-zoo/qpdf",
-    "version": "0.1.3",
-    "nextVersion": "0.2.0",
+    "version": "0.2.0",
     "types": true,
     "profile": "browser-full",
     "entry": "index.mjs",
@@ -239,18 +239,6 @@
       "releaseAsset": "qpdf-browser-full-12.4.4-zoo-0.1.3.zip",
       "commit": "007cd91a12f33407b403da68f8610afaf9eefca5"
     },
-    "registryShasum": "1556f9481ea8f9d954d66b459aa0d62d5eac8121",
-    "pending": {
-      "version": "0.2.0",
-      "profile": "browser-full",
-      "releaseCommit": "55018a809fef4f52e85d2117d9bb0dc936f714bc",
-      "source": {
-        "upstreamVersion": "12.4.4",
-        "builderVersion": "0.1.3",
-        "releaseTag": "qpdf-v0.1.3",
-        "releaseAsset": "qpdf-browser-full-12.4.4-zoo-0.1.3.zip",
-        "commit": "007cd91a12f33407b403da68f8610afaf9eefca5"
-      }
-    }
+    "registryShasum": "02f9b999612f93db0358d0a714f263514963009a"
   }
 }
