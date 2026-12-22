@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- record @wasm-zoo/qpdf@0.3.0 publication from qpdf-v0.1.3; verified Registry SHA-1 `f4ce1baec53670e011c39b20f65c7c3e77174375` against the staged tarball;
+
 - Prepare `@wasm-zoo/qpdf@0.3.0` with typed functions for merging, splitting, extracting, repairing, encrypting, decrypting, linearizing, counting pages and checking PDFs. The same operations are available on the loaded runtime.
 
 - record @wasm-zoo/qpdf@0.2.0 publication from qpdf-v0.1.3; verified Registry SHA-1 `02f9b999612f93db0358d0a714f263514963009a` against the staged tarball;
