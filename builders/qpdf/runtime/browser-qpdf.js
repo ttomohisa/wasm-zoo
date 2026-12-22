@@ -1,6 +1,8 @@
 /* WASM Zoo QPDF browser runtime. Upstream qpdf CLI wrapper. */
 (() => {
   "use strict";
+  // Client components can also be evaluated while rendering on the server.
+  if (typeof window === "undefined") return;
   const WORKER_SOURCE = String.raw`
     "use strict";
     let fatalPosted = false;
@@ -36,13 +38,26 @@
         let exitCode = 0;
         try { const value = core.callMain(args); if (typeof value === "number") exitCode = value; }
         catch (error) { if (typeof error?.status === "number") exitCode = error.status; else throw error; }
-        if (exitCode !== 0) { const detail = recentLogs.length ? "\nRecent CLI output:\n" + recentLogs.slice(-50).join("\n") : ""; throw new Error("qpdf CLI exited with code " + exitCode + detail); }
         const resultFiles = collectRequestedFiles(); const transfer = resultFiles.map((file) => file.data);
-        self.postMessage({ type: "done", exitCode, stdout: stdoutLines.join("\n") + (stdoutLines.length ? "\n" : ""), stderr: stderrLines.join("\n") + (stderrLines.length ? "\n" : ""), files: resultFiles }, transfer);
+        // A rewrite can produce a valid PDF with warnings. Preserve the raw
+        // status as well, since --requires-password gives 3 a different meaning.
+        const failed = exitCode !== 0 && exitCode !== 3;
+        const detail = failed && recentLogs.length ? "\nRecent CLI output:\n" + recentLogs.slice(-50).join("\n") : "";
+        self.postMessage({
+          type: "done", exitCode, files: resultFiles,
+          error: failed ? "qpdf CLI exited with code " + exitCode + detail : null,
+          stdout: stdoutLines.join("\n") + (stdoutLines.length ? "\n" : ""),
+          stderr: stderrLines.join("\n") + (stderrLines.length ? "\n" : "")
+        }, transfer);
       } catch (error) { postFatal(error, "qpdf worker failed.", collectRequestedFiles()); }
     };
   `;
-  const toArrayBuffer = async (value) => { if (value instanceof ArrayBuffer) return value.slice(0); if (ArrayBuffer.isView(value)) return value.buffer.slice(value.byteOffset, value.byteOffset + value.byteLength); if (value instanceof Blob) return value.arrayBuffer(); throw new TypeError("Input data must be Blob, File, ArrayBuffer, or TypedArray."); };
+  const toArrayBuffer = async (value) => {
+    if (value instanceof ArrayBuffer) return value.slice(0);
+    if (ArrayBuffer.isView(value)) return new Uint8Array(value.buffer, value.byteOffset, value.byteLength).slice().buffer;
+    if (value instanceof Blob) return value.arrayBuffer();
+    throw new TypeError("Input data must be Blob, File, ArrayBuffer, or TypedArray.");
+  };
   const assertSupported = () => { if (typeof Worker === "undefined" || typeof WebAssembly === "undefined") throw new Error("WASM Zoo QPDF browser-full requires Web Workers and WebAssembly support."); };
   const createOuterWorker = () => { const url = URL.createObjectURL(new Blob([WORKER_SOURCE], { type: "text/javascript" })); const worker = new Worker(url); setTimeout(() => URL.revokeObjectURL(url), 0); return worker; };
   class QpdfRunner {
@@ -66,7 +81,15 @@
         const rejectOnce = (error) => { if (settled) return; settled = true; finish(); reject(error); };
         if (Number.isFinite(timeoutMs) && timeoutMs > 0) timer = setTimeout(() => { const error = new Error(`qpdf CLI timed out after ${timeoutMs} ms`); error.name = "TimeoutError"; rejectOnce(error); }, timeoutMs);
         worker.onmessage = (event) => { const message = event.data; if (message?.type === "log") { onLog({ stream: message.stream, message: message.message }); return; }
-          if (message?.type === "done") { resolveOnce({ exitCode: message.exitCode, stdout: message.stdout || "", stderr: message.stderr || "", files: message.files.map((file) => ({ name: file.name, data: new Uint8Array(file.data) })) }); return; }
+          if (message?.type === "done") {
+            const result = {
+              exitCode: message.exitCode, stdout: message.stdout, stderr: message.stderr,
+              files: message.files.map((file) => ({ name: file.name, data: new Uint8Array(file.data) }))
+            };
+            if (message.error) rejectOnce(Object.assign(new Error(message.error), result));
+            else resolveOnce(result);
+            return;
+          }
           if (message?.type === "error") { const error = new Error(message.message || "qpdf worker failed."); error.name = message.name || "Error"; error.stack = message.stack || error.stack; error.files = Array.isArray(message.files) ? message.files.map((file) => ({ name: file.name, data: new Uint8Array(file.data) })) : []; rejectOnce(error); }
         };
         worker.onerror = (event) => rejectOnce(event.error instanceof Error ? event.error : new Error(event.message || "qpdf worker failed."));

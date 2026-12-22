@@ -49,6 +49,20 @@ test('a release already used by the public npm identity produces no change', () 
   assert.deepEqual(planNpmUpdate(pkg, { releaseTag: pkg.release.tag, releaseCommit: sha, sourceCommit: sha, registry: registry() }), pkg);
 });
 
+test('a wrapper-only minor update reuses the release without changing the public identity', () => {
+  const pkg = fixture();
+  pkg.npm.source.releaseTag = pkg.release.tag;
+  pkg.npm.nextVersion = '0.5.0';
+  const opts = { releaseTag: pkg.release.tag, releaseCommit: sha, sourceCommit: sha, registry: registry() };
+  const prepared = planNpmUpdate(pkg, opts);
+  assert.equal(prepared.npm.version, '0.4.6');
+  assert.equal(prepared.npm.pending.version, '0.5.0');
+  assert.equal(prepared.npm.pending.source.releaseTag, pkg.release.tag);
+  assert.equal(activatePendingNpm(prepared).npm.nextVersion, undefined);
+  opts.registry.versions['0.5.0'] = {};
+  assert.throws(() => planNpmUpdate(pkg, opts), /advance/);
+});
+
 test('only a local packaging copy activates pending metadata', () => {
   const pkg = prepared(); const active = activatePendingNpm(pkg);
   assert.equal(active.npm.version, '0.4.7');

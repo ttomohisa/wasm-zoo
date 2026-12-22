@@ -125,6 +125,29 @@ try {
     throw new Error("QPDF npm did not expose its reviewed browser-full CLI and emitted assets");
   }
   const base = makeQpdfOnePagePdf();
+  // Keep Registry smoke compatible with the published 0.1.x wrapper.
+  if (!${JSON.stringify(version.startsWith("0.1."))}) {
+    const damaged = new TextDecoder().decode(base).replace("1 0 obj", "%1234\\n1 0 obj");
+    const lines = [];
+    const repaired = await qpdf.exec(["/damaged.pdf", "/fixed.pdf"], {
+      files: [{ name: "/damaged.pdf", data: new Blob([damaged]) }],
+      outputs: ["/fixed.pdf"],
+      onStderr: line => lines.push(line),
+      timeoutMs: 30000
+    });
+    if (repaired.exitCode !== 3 || !repaired.stderr.includes("WARNING") ||
+        !lines.some(line => line.includes("WARNING")) || !repaired.files[0]?.data.length) {
+      throw new Error("QPDF did not preserve warnings and repaired output");
+    }
+    const checked = await qpdf.exec(["--check", "/fixed.pdf"], { files: repaired.files, timeoutMs: 30000 });
+    if (checked.exitCode !== 0) throw new Error("Repaired PDF failed validation");
+    const failure = await qpdf.exec(["--check", "/missing.pdf"], { timeoutMs: 30000 })
+      .then(() => null, error => error);
+    if (failure?.exitCode !== 2 || !failure.stderr.includes("missing.pdf") ||
+        failure.stdout !== "" || !Array.isArray(failure.files)) {
+      throw new Error("QPDF did not reject a missing input with diagnostics");
+    }
+  }
   await qpdf.exec(["--check", "/input.pdf"], {
     files: [{ name: "/input.pdf", data: base }],
     timeoutMs: 30000
@@ -283,7 +306,8 @@ const fixture = fixtures[slug];
 if (!fixture) throw new Error(`No published npm smoke fixture for ${slug}`);
 
 function run(args, options = {}) {
-  const result = spawnSync(npmCommand, args, {
+  const cli = process.env.npm_execpath;
+  const result = spawnSync(cli ? process.execPath : npmCommand, cli ? [cli, ...args] : args, {
     encoding: "utf8",
     stdio: options.capture ? "pipe" : "inherit",
     cwd: options.cwd,
@@ -400,7 +424,7 @@ const localCanary = Boolean(localPackageSpec) && npmMeta?.status === "canary";
 if (zoo.status !== "available" || (npmMeta?.status !== "published" && !localCanary)) {
   throw new Error(`${slug} is not an available published distribution or explicit local canary tarball`);
 }
-const version = npmMeta?.version;
+const version = localPackageSpec && args.preview === "true" ? npmMeta.nextVersion ?? npmMeta.version : npmMeta?.version;
 const packageName = npmMeta?.package;
 if (!version || !packageName) throw new Error(`packages/${slug}/package.json is missing npm package/version`);
 const packageSpec = localPackageSpec || `${packageName}@${version}`;

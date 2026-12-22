@@ -143,6 +143,16 @@ try {
     need(install.status === 0, `${slug} npm install tarball verification failed: ${install.stderr || install.stdout}`);
     if (install.status === 0) {
       const installed = path.join(installDir, "node_modules", ...npm.package.split("/"));
+      if (slug === "qpdf") {
+        need(pkg.types === "./index.d.mts", "QPDF must include TypeScript declarations");
+        for (const file of ["index.d.mts", "wasm-zoo.d.mts"]) {
+          const reviewed = await fs.readFile(path.join(root, "builders", slug, "runtime", file), "utf8");
+          need(await fs.readFile(path.join(installed, file), "utf8") === reviewed, `QPDF must ship ${file}`);
+        }
+        const readme = await fs.readFile(path.join(installed, "README.md"), "utf8");
+        need(readme.includes(`QPDF ${npmSource.upstreamVersion}`) && readme.includes(npmSource.releaseTag)
+          && readme.includes("Next.js") && readme.includes("exitCode"), "QPDF README must match the pinned Release and explain browser usage");
+      }
       for (const rel of [...new Set([npm.entry, "wasm-zoo.mjs", classic, "manifest.json", "features.json", "provenance.json", "sbom.cdx.json", "LICENSE", "README.md", ...(npm.packageFiles?.required || []), ...npm.runtime.assets.flatMap((asset) => [asset.coreJs, asset.wasm])])]) {
         const stat = await fs.stat(path.join(installed, rel)).catch(() => null);
         need(stat?.isFile(), `${slug} installed npm package must include ${rel}`);
