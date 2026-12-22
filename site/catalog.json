@@ -2325,6 +2325,7 @@
         "status": "published",
         "package": "@wasm-zoo/qpdf",
         "version": "0.2.0",
+        "nextVersion": "0.3.0",
         "types": true,
         "profile": "browser-full",
         "entry": "index.mjs",
@@ -2333,6 +2334,17 @@
         "runtime": {
           "classicScript": "browser-qpdf.js",
           "consumerScript": "wasm-zoo.mjs",
+          "operations": [
+            "merge",
+            "split",
+            "extract",
+            "repair",
+            "encrypt",
+            "decrypt",
+            "linearize",
+            "pageCount",
+            "check"
+          ],
           "assetMode": "single",
           "assets": [
             {
@@ -2372,6 +2384,8 @@
           "pdf",
           "pdf-repair",
           "merge-pdf",
+          "split-pdf",
+          "extract-pdf-pages",
           "typescript",
           "web-worker",
           "linearize",

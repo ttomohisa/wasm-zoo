@@ -31,6 +31,43 @@ if (selectedBrowser === "chromium" && onUnsupported === "record") {
 }
 const resultPath = args["result-json"] ? path.resolve(args["result-json"]) : null;
 
+// Serialized into the browser fixture for packages with the 0.3.0 API.
+async function testPdfOperations(api, qpdf, makePdf) {
+  const assert = (ok, label) => { if (!ok) throw new Error("QPDF operations: " + label); };
+  async function widths(data) {
+    const result = await qpdf.exec(["--json", "/test.pdf"], { files: [{ name: "/test.pdf", data }] });
+    const { pages, qpdf: [, objects] } = JSON.parse(result.stdout);
+    return pages.map(page => objects["obj:" + page.object].value["/MediaBox"][2]).join(",");
+  }
+  const first = makePdf(201);
+  const second = makePdf(202);
+  const joined = await api.merge([new File([first], "a.pdf"), new File([second], "a.pdf"), first.buffer]);
+  assert(await widths(joined) === "201,202,201", "input order and repeated names");
+  assert(await api.default.pageCount(joined) === 3, "page count");
+  const selected = await api.extract(joined, { pages: "2,1-2" });
+  assert(await widths(selected) === "202,201,202", "range and duplicate pages");
+  const reversed = await qpdf.extract(joined, { pages: [2, 1] });
+  assert(await widths(reversed) === "202,201", "page list");
+  const groups = await api.split(joined, { pagesPerFile: 2 });
+  assert(groups.length === 2 && await widths(groups[0]) === "201,202" &&
+    await widths(groups[1]) === "201", "split groups and remainder");
+  const pages = await qpdf.split(joined);
+  assert(pages.length === 3 && await widths(pages[1]) === "202", "single-page split");
+  const damaged = new TextDecoder().decode(first).replace("1 0 obj", "%1234\n1 0 obj");
+  const repaired = await api.repair(new Blob([damaged]));
+  assert(repaired.warnings.some(line => line.includes("WARNING")) &&
+    (await api.check(repaired.data)).exitCode === 0, "repair warnings and validation");
+  const linear = await api.linearize(joined);
+  assert(new TextDecoder().decode(linear.slice(0, 512)).includes("/Linearized"), "linearization");
+  const password = "@日本語 --test";
+  const encrypted = await api.encrypt(linear, { password, bits: 256 });
+  const missing = await qpdf.pageCount(encrypted).then(() => null, error => error);
+  const wrong = await api.decrypt(encrypted, { password: "wrong" }).then(() => null, error => error);
+  assert(missing?.exitCode === 2 && wrong?.exitCode === 2, "password enforcement");
+  const decrypted = await api.decrypt(encrypted, { password });
+  assert(await widths(decrypted) === "201,202,201", "password round trip");
+}
+
 const fixtures = {
   brotli: {
     expectedWasmCount: 1,
@@ -95,9 +132,11 @@ try {
     resultKey: "__WASM_ZOO_NPM_SMOKE__",
     browserTimeoutMs: 90000,
     main(packageName) {
-      return `import { load, assets } from ${JSON.stringify(packageName)};
+      const highLevel = !/^0\.[12]\./.test(version);
+      return `import * as api from ${JSON.stringify(packageName)};
+const { load, assets } = api;
 
-function makeQpdfOnePagePdf() {
+function makeQpdfOnePagePdf(width = 200) {
   const parts = ["%PDF-1.4\\n"];
   const offsets = [0];
   const add = (id, body) => {
@@ -106,7 +145,7 @@ function makeQpdfOnePagePdf() {
   };
   add(1, "<< /Type /Catalog /Pages 2 0 R >>");
   add(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
-  add(3, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Resources << >> /Contents 4 0 R >>");
+  add(3, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + width + " 200] /Resources << >> /Contents 4 0 R >>");
   add(4, "<< /Length 0 >>\\nstream\\n\\nendstream");
   const xref = parts.join("").length;
   parts.push("xref\\n0 5\\n0000000000 65535 f \\n");
@@ -125,6 +164,7 @@ try {
     throw new Error("QPDF npm did not expose its reviewed browser-full CLI and emitted assets");
   }
   const base = makeQpdfOnePagePdf();
+  ${highLevel ? `await (${testPdfOperations.toString()})(api, qpdf, makeQpdfOnePagePdf);` : ""}
   // Keep Registry smoke compatible with the published 0.1.x wrapper.
   if (!${JSON.stringify(version.startsWith("0.1."))}) {
     const damaged = new TextDecoder().decode(base).replace("1 0 obj", "%1234\\n1 0 obj");
@@ -179,7 +219,7 @@ try {
   });
   window.__WASM_ZOO_NPM_SMOKE__ = {
     ok: true,
-    detail: "QPDF check/linearize/AES-256 encrypt/decrypt " + base.length + " -> " + decryptedPdf.length + " bytes",
+    detail: "QPDF ${highLevel ? "high-level operations and " : ""}check/linearize/AES-256 encrypt/decrypt " + base.length + " -> " + decryptedPdf.length + " bytes",
     assets
   };
   status.textContent = "PASS";

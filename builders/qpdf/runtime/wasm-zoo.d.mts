@@ -17,14 +17,17 @@ export interface QpdfLoadOptions {
   wasmUrl?: string | URL;
 }
 
+export type PdfSource = Blob | ArrayBuffer | ArrayBufferView;
+export type PdfBytes = Uint8Array<ArrayBuffer>;
+
 export interface QpdfInput {
   name: string;
-  data: Blob | ArrayBuffer | ArrayBufferView;
+  data: PdfSource;
 }
 
 export interface QpdfOutput {
   name: string;
-  data: Uint8Array<ArrayBuffer>;
+  data: PdfBytes;
 }
 
 export interface QpdfExecOptions {
@@ -49,7 +52,47 @@ export interface QpdfResult {
 /** CLI failures carry diagnostics. Loading and worker errors may be plain Errors. */
 export interface QpdfExitError extends Error, QpdfResult {}
 
-export interface QpdfRuntime {
+export type PdfOptions = Pick<QpdfExecOptions, "timeoutMs" | "onLog" | "onStdout" | "onStderr">;
+
+export interface SplitOptions extends PdfOptions {
+  /** Number of consecutive pages in each output. Defaults to one. */
+  pagesPerFile?: number;
+}
+
+export interface ExtractOptions extends PdfOptions {
+  /** A QPDF range such as "1-3,5,z" or an ordered list of one-based page numbers. */
+  pages: string | readonly number[];
+}
+
+export interface EncryptOptions extends PdfOptions {
+  password: string;
+  /** Generated randomly and discarded if omitted. */
+  ownerPassword?: string;
+  bits?: 256;
+}
+
+export interface DecryptOptions extends PdfOptions {
+  password: string;
+}
+
+export interface RepairResult {
+  data: PdfBytes;
+  warnings: string[];
+}
+
+export interface QpdfOperations {
+  merge(inputs: readonly PdfSource[], options?: PdfOptions): Promise<PdfBytes>;
+  split(input: PdfSource, options?: SplitOptions): Promise<PdfBytes[]>;
+  extract(input: PdfSource, options: ExtractOptions): Promise<PdfBytes>;
+  repair(input: PdfSource, options?: PdfOptions): Promise<RepairResult>;
+  encrypt(input: PdfSource, options: EncryptOptions): Promise<PdfBytes>;
+  decrypt(input: PdfSource, options: DecryptOptions): Promise<PdfBytes>;
+  linearize(input: PdfSource, options?: PdfOptions): Promise<PdfBytes>;
+  pageCount(input: PdfSource, options?: PdfOptions): Promise<number>;
+  check(input: PdfSource, options?: PdfOptions): Promise<QpdfResult>;
+}
+
+export interface QpdfRuntime extends QpdfOperations {
   readonly apiVersion: 1;
   readonly package: "qpdf";
   readonly kind: "cli";
