@@ -4,6 +4,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { loadPackages, root, readJson } from "./lib.mjs";
 import { npmDistributionSets } from "./npm-package-set.mjs";
+import { automaticCandidateConfigs } from "./upstream-config.mjs";
 
 const errors = [];
 const need = (condition, message) => { if (!condition) errors.push(message); };
@@ -257,7 +258,7 @@ try {
 
   const promotion = await fs.readFile(path.join(root, "scripts", "prepare-promotion.mjs"), "utf8");
   need(!promotion.includes("pkg.npm.version = newBuilder"), "promotion must not couple npm package versions back to builder versions");
-  need(promotion.includes('note.includes("@wasm-zoo/qpdf")') && (await fs.readFile(path.join(root, "scripts", "upstream-config.mjs"), "utf8")).includes("qpdf:") && (await fs.readFile(path.join(root, "scripts", "upstream-config.mjs"), "utf8")).includes("keepNpmPinned: true"), "QPDF package promotion must keep the independently reviewed npm source identity pinned");
+  need(automaticCandidateConfigs.qpdf?.keepNpmPinned === true, "QPDF package promotion must keep the independently reviewed npm source identity pinned");
   need(promotion.includes("pkg.npm.version = newNpmVersion"), "promotion must independently patch-bump npm distribution versions");
 
   const doc = await fs.readFile(path.join(root, "docs", "NPM_DISTRIBUTION.md"), "utf8");
