@@ -2,17 +2,17 @@
 
 QPDF is the first package added through the WASM Zoo v0.17 Package Onboarding Contract.
 
-It compiles the **upstream QPDF 12.4.3 CLI** to browser WebAssembly from the official GitHub Release source archive. The archive SHA-256, the signed release tag's peeled commit and the Emscripten toolchain are pinned independently.
+It compiles the **upstream QPDF 12.4.4 CLI** to browser WebAssembly from the official GitHub Release source archive. The archive SHA-256, the signed release tag's peeled commit and the Emscripten toolchain are pinned independently.
 
-Current status: **available** with reviewed package release `qpdf-v0.1.2`. Stable upstream GitHub Releases are eligible for exact source-archive candidate builds and review-only promotion PRs; npm publication remains disabled pending a separate review.
+Current status: **available** with reviewed package release `qpdf-v0.1.3`. Stable upstream GitHub Releases are eligible for exact source-archive candidate builds and review-only promotion PRs; npm publication follows a separate review and approval.
 
 ## Reviewed pins
 
-- QPDF: 12.4.3 / `v12.4.3`
-- exact QPDF commit: `ef1d5e746fff340928cbc8ee4dffe82074abbbc7`
-- official source archive SHA-256: `c65364f01a47bdbbe3347288fcb47974138192b780827ef815fc677429733563`
+- QPDF: 12.4.4 / `v12.4.4`
+- exact QPDF commit: `007cd91a12f33407b403da68f8610afaf9eefca5`
+- official source archive SHA-256: `a01a144904e591f075ffb9e9e559efb52996279badd88ac46d662d3bbc5e36ef`
 - Emscripten: 6.0.8 / exact commit `aeb67926e7de656da38bc807d83050af93578758`
-- Zoo builder: 0.1.1
+- Zoo builder: 0.1.3
 - Emscripten port zlib: 1.3.2, pinned source SHA-512
 - Emscripten port libjpeg: 9f, pinned source SHA-512
 
@@ -32,7 +32,7 @@ or:
 ./build.sh browser-full
 ```
 
-A successful build runs a real Chromium smoke test: version, structural validation of a deterministic one-page PDF fixture, linearization, AES-256 encryption/decryption, and final validation. It then emits the normal Zoo provenance and CycloneDX metadata. Package publication remains human-triggered: only a reviewed `qpdf-v0.1.2` tag starts the release workflow. The Release workflow publishes binary/source/provenance/SBOM/checksum assets and then asks Pages to stage the published artifact for the Playground.
+A successful build runs a real Chromium smoke test: version, structural validation of a deterministic one-page PDF fixture, linearization, AES-256 encryption/decryption, and final validation. It then emits the normal Zoo provenance and CycloneDX metadata. Package publication remains human-triggered: only a reviewed `qpdf-v0.1.3` tag starts the release workflow. The Release workflow publishes binary/source/provenance/SBOM/checksum assets and then asks Pages to stage the published artifact for the Playground.
 
 ## Release rehearsal
 

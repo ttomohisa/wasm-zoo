@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- promote QPDF 12.4.4 to builder 0.1.3 after the isolated upstream candidate build and browser smoke test passed, moving the reviewed source pin to exact commit `007cd91a12f33407b403da68f8610afaf9eefca5`;
+
 - record @wasm-zoo/imagemagick@0.4.10 publication from imagemagick-v0.4.10; verified Registry SHA-1 `d66fc81edc08ee92f164ca2d14de775a8ad35087` against the staged tarball;
 
 - promote ImageMagick 7.1.2-38 to builder 0.4.10 after the isolated upstream candidate build and browser smoke test passed, moving the reviewed source pin to exact commit `66f4398441a0cdc08324962a98b0c472f7df0cee`;
