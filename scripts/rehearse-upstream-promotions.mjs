@@ -208,6 +208,17 @@ async function validateRehearsal(worktree, slug, before, config, expected, nextV
   }
 
   if (slug === "qpdf") {
+    const history = (before.notes || []).filter((note) => /^v\d+\.\d+\.\d+ (?:promotes|released) QPDF /.test(note) || note.includes("@wasm-zoo/qpdf"));
+    if (!history.length) throw new Error("qpdf: no historical release notes to verify");
+    for (const note of history) {
+      if (!after.notes.includes(note)) throw new Error(`qpdf: historical release note changed: ${note}`);
+    }
+    if (!(after.notes || []).some((note) => note.startsWith(`QPDF ${nextVersion} is built from the official qpdf-${nextVersion}.tar.gz`))) {
+      throw new Error("qpdf: current source archive note did not follow the promoted version");
+    }
+    if (!(after.notes || []).some((note) => note.startsWith(`The reviewed v${nextVersion} annotated tag peels to exact upstream commit ${commit}`))) {
+      throw new Error("qpdf: current tag and commit note did not follow the promoted version");
+    }
     if (after.release?.sourceAsset !== `qpdf-sources-${nextVersion}-zoo-${expectedBuilder}.tar.gz`) {
       throw new Error("qpdf: corresponding-source asset did not follow the promoted version/builder");
     }

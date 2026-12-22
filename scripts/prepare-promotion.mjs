@@ -219,7 +219,9 @@ if (values.slug === "ghostscript") {
 
 if (values.slug === "qpdf") {
   pkg.notes = (pkg.notes || []).map((note) => {
-    if (note.includes("@wasm-zoo/qpdf")) return note;
+    const currentSource = note.startsWith(`QPDF ${oldVersion} is built from the official qpdf-${oldVersion}.tar.gz`);
+    const currentTag = note.startsWith(`The reviewed v${oldVersion} annotated tag peels to exact upstream commit `);
+    if (!currentSource && !currentTag) return note;
     let next = note.replaceAll(oldVersion, values.version);
     if (oldEnv.QPDF_COMMIT) next = next.replaceAll(oldEnv.QPDF_COMMIT, values.commit);
     if (oldEnv.QPDF_SOURCE_SHA256 && values["source-sha256"]) next = next.replaceAll(oldEnv.QPDF_SOURCE_SHA256, values["source-sha256"]);
