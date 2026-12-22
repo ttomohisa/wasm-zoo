@@ -7,6 +7,7 @@ on:
     paths:
       - "packages/qpdf/**"
       - "builders/qpdf/runtime/**"
+      - "builders/qpdf/tests/next/**"
       - "scripts/prepare-npm-package.mjs"
       - "scripts/check-npm-distribution.mjs"
       - "scripts/smoke-npm-package.mjs"
@@ -17,6 +18,7 @@ on:
     paths:
       - "packages/qpdf/**"
       - "builders/qpdf/runtime/**"
+      - "builders/qpdf/tests/next/**"
       - "scripts/prepare-npm-package.mjs"
       - "scripts/check-npm-distribution.mjs"
       - "scripts/smoke-npm-package.mjs"
@@ -64,7 +66,7 @@ jobs:
           node scripts/verify-npm-qpdf-release.mjs --input npm-qpdf/input --versions-file npm-qpdf/source-versions.env
       - name: Prepare reviewed npm overlay, synthetic npm contracts and tarball
         run: |
-          node scripts/prepare-npm-package.mjs --slug qpdf --input npm-qpdf/input --output npm-qpdf/package
+          node scripts/prepare-npm-package.mjs --slug qpdf --preview true --input npm-qpdf/input --output npm-qpdf/package
           node scripts/check-npm-distribution.mjs
           npm pack ./npm-qpdf/package --json --ignore-scripts --pack-destination npm-qpdf/artifacts | tee npm-qpdf/pack.json
           mapfile -t tarballs < <(find npm-qpdf/artifacts -maxdepth 1 -type f -name 'wasm-zoo-qpdf-*.tgz' -print)
@@ -110,8 +112,20 @@ jobs:
           test "${#tarballs[@]}" -eq 1
           export WASM_ZOO_NPM_PACKAGE_SPEC="${tarballs[0]}"
           test -s "$WASM_ZOO_NPM_PACKAGE_SPEC"
-          node scripts/smoke-npm-package.mjs --slug qpdf --browser '${{ matrix.browser }}' \
+          node scripts/smoke-npm-package.mjs --slug qpdf --preview true --browser '${{ matrix.browser }}' \
             --result-json 'npm-qpdf/compat-${{ matrix.browser }}.json'
+      - name: Check types and run the same tarball in Next.js production
+        if: matrix.browser == 'chromium'
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          set -euo pipefail
+          mapfile -t tarballs < <(find "$PWD/npm-qpdf" -type f -name 'wasm-zoo-qpdf-*.tgz' -print)
+          test "${#tarballs[@]}" -eq 1
+          cp -R builders/qpdf/tests/next "$RUNNER_TEMP/qpdf-next"
+          cd "$RUNNER_TEMP/qpdf-next"
+          npm install --no-save --ignore-scripts --no-audit --no-fund "${tarballs[0]}"
+          npm test
       - uses: actions/upload-artifact@v7
         if: ${{ always() }}
         with:

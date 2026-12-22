@@ -10,13 +10,16 @@ export const packageInfo = Object.freeze({
   tool: "qpdf",
   defaultProfile: "browser-full",
   classicScript: "browser-qpdf.js",
-  requires: Object.freeze(["WebAssembly", "Web Worker"])
+  requires: Object.freeze(["browser document", "WebAssembly", "Web Worker"])
 });
 
 let classicPromise = null;
 
-function resolveBaseUrl(value) {
-  const url = new URL(value || "./", import.meta.url);
+function resolveBaseUrl(value, moduleUrl = import.meta.url) {
+  // Only the static core URLs in index.mjs should become bundler assets.
+  // Turbopack emits root-relative assets and a file: module URL even on HTTP.
+  const base = moduleUrl.startsWith("file:") ? document.baseURI : moduleUrl;
+  const url = new URL(value || "./", base);
   if (!url.pathname.endsWith("/")) url.pathname += "/";
   return url;
 }
@@ -40,7 +43,9 @@ async function ensureLegacy(baseUrl) {
   return classicPromise;
 }
 
-export function isSupported() { return (typeof Worker !== "undefined" && typeof WebAssembly !== "undefined"); }
+export function isSupported() {
+  return typeof document !== "undefined" && typeof Worker !== "undefined" && typeof WebAssembly !== "undefined";
+}
 
 function joined(lines) { return lines.length ? lines.join("\n") + "\n" : ""; }
 

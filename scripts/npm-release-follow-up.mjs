@@ -32,13 +32,18 @@ export function planNpmUpdate(pkg, { releaseTag, releaseCommit, sourceCommit, re
     requireValue(p.source.releaseTag === releaseTag && p.releaseCommit === releaseCommit && p.source.commit === sourceCommit, 'Another npm publication is already pending');
     return structuredClone(pkg);
   }
-  if ((pkg.npm.source?.releaseTag || pkg.release.tag) === releaseTag) return structuredClone(pkg);
+  // A reviewed wrapper-only update can reuse the current binary Release.
+  const target = pkg.npm.nextVersion;
+  if (target === undefined && (pkg.npm.source?.releaseTag || pkg.release.tag) === releaseTag) return structuredClone(pkg);
   const versions = [pkg.npm.version, ...Object.keys(registry.versions)].filter(x => stable.test(x)).sort(compare);
+  if (target !== undefined) {
+    requireValue(stable.test(target) && compare(target, versions.at(-1)) > 0, 'Next npm version must advance the latest stable version');
+  }
   const [major, minor, patch] = versions.at(-1).split('.').map(Number);
   const profile = pkg.profiles.find(x => x.id === pkg.npm.profile);
   const result = structuredClone(pkg);
   result.npm.pending = {
-    version: `${major}.${minor}.${patch + 1}`, profile: pkg.npm.profile, releaseCommit,
+    version: target ?? `${major}.${minor}.${patch + 1}`, profile: pkg.npm.profile, releaseCommit,
     source: { upstreamVersion: pkg.upstream.version, builderVersion: pkg.zoo.builderVersion,
       releaseTag, releaseAsset: profile?.releaseAsset, commit: sourceCommit }
   };
@@ -51,6 +56,7 @@ export function activatePendingNpm(pkg) {
   const result = structuredClone(pkg);
   Object.assign(result.npm, { version: p.version, profile: p.profile, source: structuredClone(p.source) });
   delete result.npm.registryShasum;
+  delete result.npm.nextVersion;
   delete result.npm.pending;
   return result;
 }

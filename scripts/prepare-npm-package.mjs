@@ -13,6 +13,7 @@ for (const key of ["slug", "input", "output"]) if (!args[key]) throw new Error(`
 
 const pkg = await readJson(path.join(root, "packages", args.slug, "package.json"));
 const npm = pkg.npm;
+if (args.preview === "true" && npm?.nextVersion) npm.version = npm.nextVersion;
 if (!npm?.package || !npm?.version || !npm?.profile || !npm?.runtime) {
   throw new Error(`${args.slug} does not declare a complete npm distribution contract`);
 }
@@ -82,6 +83,11 @@ await fs.copyFile(path.join(root, "builders", args.slug, "runtime", classicScrip
 // public npm export stable at ./wasm-zoo.mjs.
 const consumerScript = runtime.consumerScript || "wasm-zoo.mjs";
 await fs.copyFile(path.join(root, "builders", args.slug, "runtime", consumerScript), path.join(output, "wasm-zoo.mjs"));
+// Adjacent .d.mts files resolve for both .mjs exports under NodeNext and bundler.
+const declarations = npm.types ? ["index.d.mts", "wasm-zoo.d.mts"] : [];
+for (const file of declarations) {
+  await fs.copyFile(path.join(root, "builders", args.slug, "runtime", file), path.join(output, file));
+}
 if (runtime.workerScript) {
   // Worker must accompany the current reviewed wrapper; the original
   // upstream CLI binary, manifest, provenance and SBOM remain immutable.
@@ -176,7 +182,11 @@ await fs.writeFile(path.join(output, "LICENSE"), license);
 const docs = npm.docs || {};
 const example = docs.example || `import { load } from "${npm.package}";\nconst runtime = await load();`;
 const emitted = assets.flatMap((asset) => [asset.coreJs, asset.wasm]).map((file) => `\`${file}\``).join(", ");
-const readme = `# ${npm.package}\n\n` +
+const readme = docs.readmeTemplate
+  ? (await fs.readFile(path.join(root, "packages", args.slug, "README.npm.md"), "utf8"))
+      .replaceAll("{{upstreamVersion}}", sourceUpstreamVersion)
+      .replaceAll("{{releaseTag}}", sourceReleaseTag)
+  : `# ${npm.package}\n\n` +
   `${docs.description || `Unofficial WASM Zoo distribution of ${pkg.name} for browsers.`} ` +
   `This package is backed by ${pkg.name} ${sourceUpstreamVersion}, Zoo builder ${sourceBuilderVersion}, and the reviewed ${profile} Release asset.\n\n` +
   `## Install\n\n\`\`\`bash\nnpm install ${npm.package}\n\`\`\`\n\n` +
@@ -209,6 +219,7 @@ for (const rel of [...requiredDirs, ...optionalDirs]) {
 const files = [...new Set([
   npm.entry || "index.mjs",
   "wasm-zoo.mjs",
+  ...declarations,
   ...copied,
   ...copiedDirs,
   "LICENSE",
@@ -222,6 +233,7 @@ const npmPackage = {
   version: npm.version,
   description: `${pkg.name} ${sourceUpstreamVersion} compiled for browser WebAssembly by WASM Zoo, with Consumer API v1 and bundled runtime assets.`,
   type: "module",
+  ...(npm.types ? { types: "./index.d.mts" } : {}),
   exports: exportsMap,
   files,
   sideEffects,
@@ -237,7 +249,7 @@ const npmPackage = {
     upstreamVersion: sourceUpstreamVersion,
     builderVersion: sourceBuilderVersion,
     npmVersion: npm.version,
-    distributionOverlay: [classicScript, "wasm-zoo.mjs", npm.entry || "index.mjs"],
+    distributionOverlay: [classicScript, "wasm-zoo.mjs", npm.entry || "index.mjs", ...declarations],
     runtimeAssetMode: runtime.assetMode,
     profile,
     releaseTag: sourceReleaseTag,

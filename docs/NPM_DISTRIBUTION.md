@@ -79,6 +79,17 @@ An npm package is not a second native/WebAssembly build. `scripts/prepare-npm-pa
 
 Historical GitHub Release assets are never rewritten. npm-only wrapper/package corrections use an independent npm distribution version while retaining the exact upstream version, Zoo builder version and immutable Release identity in package metadata.
 
+### QPDF 0.2.0 wrapper preview
+
+The QPDF manifest uses `npm.nextVersion` for the wrapper update while `npm.version` and `npm.registryShasum` identify the published package. To pack a local preview from the verified, extracted `qpdf-v0.1.3` browser-full ZIP, run
+
+```sh
+node scripts/prepare-npm-package.mjs --slug qpdf --preview true --input npm-qpdf/input --output npm-qpdf/package
+npm pack ./npm-qpdf/package --ignore-scripts
+```
+
+The QPDF canary runs the preview through Vite in three browsers and checks the TypeScript definitions and Next.js production builds in Chromium. Registry checks still use the published version. The existing npm follow-up preparation step accepts a reviewed `nextVersion` above every stable Registry version even when the binary tag is unchanged. Activation consumes that field in the packaging copy. Only publication reconciliation updates the public version and hash.
+
 ## QPDF Phase 4A: immutable Release npm canary (completed)
 
 The QPDF canary downloads **all** assets from the reviewed `qpdf-v0.1.0` GitHub Release, verifies `SHA256SUMS.txt`, validates the extracted browser-full identity (QPDF 12.4.1, exact source commit, Zoo builder 0.1.0, Emscripten 6.0.8, provenance/SBOM and bundled QPDF/zlib/libjpeg notices), and only then generates the npm tarball.
