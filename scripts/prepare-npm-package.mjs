@@ -132,9 +132,25 @@ function generateEntry() {
       ] : []),
       "  });",
       "}",
-      "",
-      "export default Object.freeze({ API_VERSION, packageInfo, isSupported, distributionProfile, assets, load });"
+      ""
     );
+    const operations = runtime.operations ?? [];
+    if (operations.length) {
+      if (!operations.every(name => /^[a-z][a-zA-Z0-9]*$/.test(name))) throw new Error("Invalid npm operation name");
+      lines.push(
+        "function oneShot(method) {",
+        "  return async (...args) => {",
+        "    const runtime = await load();",
+        "    try { return await runtime[method](...args); }",
+        "    finally { runtime.dispose(); }",
+        "  };",
+        "}",
+        ...operations.map(name => `export const ${name} = oneShot(${JSON.stringify(name)});`),
+        ""
+      );
+    }
+    const exports = ["API_VERSION", "packageInfo", "isSupported", "distributionProfile", "assets", "load", ...operations];
+    lines.push(`export default Object.freeze({ ${exports.join(", ")} });`);
   } else {
     lines.push(
       'import { API_VERSION, TOOLS, packageInfo, isSupported, load as loadSelfHosted } from "./wasm-zoo.mjs";',

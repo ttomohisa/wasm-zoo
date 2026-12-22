@@ -49,9 +49,125 @@ export function isSupported() {
 
 function joined(lines) { return lines.length ? lines.join("\n") + "\n" : ""; }
 
+const inputPath = "/input.pdf";
+const outputPath = "/output.pdf";
+
+function pdfInput(data, name = inputPath) {
+  if (!(data instanceof Blob || data instanceof ArrayBuffer || ArrayBuffer.isView(data))) {
+    throw new TypeError("Expected a PDF as a File, Blob, ArrayBuffer or typed array.");
+  }
+  return { name, data };
+}
+
+function pdfBytes(file) {
+  if (!file?.data?.byteLength) throw new Error("QPDF produced no PDF output.");
+  return file.data;
+}
+
+function pageRange(pages) {
+  if (Array.isArray(pages)) {
+    if (!pages.length) throw new RangeError("Select at least one page.");
+    for (const page of pages) {
+      if (!Number.isSafeInteger(page) || page < 1) throw new RangeError("Page numbers must be positive integers.");
+    }
+    return pages.join(",");
+  }
+  if (typeof pages !== "string" || !pages.trim() || pages.includes("\0")) {
+    throw new TypeError("Provide a QPDF page range or an array of page numbers.");
+  }
+  // QPDF validates the range grammar and bounds. Pass it as an option value.
+  return pages.trim();
+}
+
+function passwordValue(value, name, allowEmpty = false) {
+  if (typeof value !== "string" || (!allowEmpty && !value.length) || value.includes("\0")) {
+    throw new TypeError("Invalid " + name + ".");
+  }
+  if (!allowEmpty && new TextEncoder().encode(value).length > 127) {
+    throw new RangeError(name + " exceeds 127 UTF-8 bytes.");
+  }
+  return value;
+}
+
+function createOperations(exec) {
+  // Only forward execution controls. File paths and CLI arguments stay internal.
+  function run(args, files, options, output = {}) {
+    const { timeoutMs, onLog, onStdout, onStderr } = options;
+    return exec(args, { files, ...output, timeoutMs, onLog, onStdout, onStderr });
+  }
+
+  async function write(args, files, options) {
+    const result = await run([...args, outputPath], files, options, { outputs: [outputPath] });
+    return { data: pdfBytes(result.files[0]), stderr: result.stderr };
+  }
+
+  return {
+    async merge(inputs, options = {}) {
+      if (!Array.isArray(inputs) || !inputs.length) throw new TypeError("merge requires at least one PDF.");
+      const files = Array.from(inputs, (data, i) => pdfInput(data, "/source-" + i + ".pdf"));
+      const args = ["--empty", "--pages", ...files.map(file => file.name), "--"];
+      return (await write(args, files, options)).data;
+    },
+
+    async split(input, options = {}) {
+      const { pagesPerFile = 1 } = options;
+      if (!Number.isSafeInteger(pagesPerFile) || pagesPerFile < 1 || pagesPerFile > 2147483647) {
+        throw new RangeError("pagesPerFile must be a positive 32-bit integer.");
+      }
+      const result = await run([inputPath, "--split-pages=" + pagesPerFile, "/parts/%d.pdf"],
+        [pdfInput(input)], options, { dirs: ["/parts"], collectDirs: ["/parts"] });
+      if (!result.files.length) throw new Error("QPDF produced no split pages.");
+      // QPDF names each file by the first page or the inclusive page range.
+      const firstPage = file => parseInt(file.name.slice("/parts/".length), 10);
+      return result.files.sort((a, b) => firstPage(a) - firstPage(b)).map(pdfBytes);
+    },
+
+    async extract(input, options = {}) {
+      const args = [inputPath, "--pages", ".", "--range=" + pageRange(options.pages), "--"];
+      return (await write(args, [pdfInput(input)], options)).data;
+    },
+
+    async repair(input, options = {}) {
+      const { data, stderr } = await write([inputPath], [pdfInput(input)], options);
+      return { data, warnings: stderr.split(/\r?\n/).filter(Boolean) };
+    },
+
+    async encrypt(input, options = {}) {
+      const { bits = 256, ownerPassword } = options;
+      if (bits !== 256) throw new RangeError("encrypt supports only 256-bit AES.");
+      const password = passwordValue(options.password, "password");
+      const owner = ownerPassword === undefined
+        ? Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, "0")).join("")
+        : passwordValue(ownerPassword, "ownerPassword");
+      if (owner === password) throw new RangeError("Use a distinct ownerPassword.");
+      const args = [inputPath, "--encrypt", "--user-password=" + password, "--owner-password=" + owner, "--bits=256", "--"];
+      return (await write(args, [pdfInput(input)], options)).data;
+    },
+
+    async decrypt(input, options = {}) {
+      const password = passwordValue(options.password, "password", true);
+      return (await write(["--password=" + password, "--decrypt", inputPath], [pdfInput(input)], options)).data;
+    },
+
+    async linearize(input, options = {}) {
+      return (await write([inputPath, "--linearize"], [pdfInput(input)], options)).data;
+    },
+
+    async pageCount(input, options = {}) {
+      const { stdout } = await run(["--show-npages", inputPath], [pdfInput(input)], options);
+      if (!/^\d+$/.test(stdout.trim())) throw new Error("QPDF returned an invalid page count.");
+      return Number(stdout);
+    },
+
+    async check(input, options = {}) {
+      return run(["--check", inputPath], [pdfInput(input)], options);
+    }
+  };
+}
+
 function createRuntime(runner, profile) {
   let disposed = false;
-  return Object.freeze({
+  const runtime = {
     apiVersion: API_VERSION,
     package: packageInfo.package,
     kind: packageInfo.kind,
@@ -87,7 +203,8 @@ function createRuntime(runner, profile) {
       disposed = true;
       if (typeof runner.dispose === "function") runner.dispose();
     }
-  });
+  };
+  return Object.freeze({ ...runtime, ...createOperations(runtime.exec) });
 }
 
 export async function load(options = {}) {

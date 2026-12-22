@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Prepare `@wasm-zoo/qpdf@0.3.0` with typed functions for merging, splitting, extracting, repairing, encrypting, decrypting, linearizing, counting pages and checking PDFs. The same operations are available on the loaded runtime.
+
 - record @wasm-zoo/qpdf@0.2.0 publication from qpdf-v0.1.3; verified Registry SHA-1 `02f9b999612f93db0358d0a714f263514963009a` against the staged tarball;
 
 - Prepare `@wasm-zoo/qpdf@0.2.0` with TypeScript declarations, Next.js support and a new npm guide. QPDF exit code 3 now resolves with output files and diagnostics. Other nonzero statuses reject with the CLI result attached to the error.

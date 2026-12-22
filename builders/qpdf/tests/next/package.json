@@ -1,7 +1,7 @@
 {
   "private": true,
   "scripts": {
-    "test": "tsc --noEmit && tsc --noEmit --strict --target ES2022 --module NodeNext types.mts && next build --turbopack && node smoke.mjs && next build --webpack && node smoke.mjs"
+    "test": "node --test operations.test.mjs && tsc --noEmit && tsc --noEmit --strict --target ES2022 --module NodeNext types.mts && next build --turbopack && node smoke.mjs && next build --webpack && node smoke.mjs"
   },
   "dependencies": {
     "next": "16.5.3",

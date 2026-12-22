@@ -79,7 +79,9 @@ An npm package is not a second native/WebAssembly build. `scripts/prepare-npm-pa
 
 Historical GitHub Release assets are never rewritten. npm-only wrapper/package corrections use an independent npm distribution version while retaining the exact upstream version, Zoo builder version and immutable Release identity in package metadata.
 
-### QPDF 0.2.0 wrapper preview
+### QPDF wrapper preview
+
+The 0.3.0 preview adds one-shot PDF operations to the bundler entry. Both entries expose the same methods on the runtime returned by `load()`. The adapter implements the methods using the existing CLI wrapper. The package generator uses `npm.runtime.operations` to export one-shot functions that release their runtime after each call.
 
 The QPDF manifest uses `npm.nextVersion` for the wrapper update while `npm.version` and `npm.registryShasum` identify the published package. To pack a local preview from the verified, extracted `qpdf-v0.1.3` browser-full ZIP, run
 
