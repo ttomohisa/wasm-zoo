@@ -126,7 +126,7 @@ ImageMagick 0.4.6 is published after separate Trusted Publisher staging and main
 | `@wasm-zoo/ghostscript` | `0.7.3` | Ghostscript 10.08.1 | `0.7.3` | `ghostscript-v0.7.3` / `browser-full` | published |
 | `@wasm-zoo/libvips` | `0.5.4` | libvips 8.19.0 | `0.5.4` | `libvips-v0.5.4` / `browser-core` | published |
 | `@wasm-zoo/ffmpeg` | `0.2.9` | FFmpeg 9.1 | `0.2.9` | `ffmpeg-v0.2.9` / `browser-full` | published |
-| `@wasm-zoo/qpdf` | `0.1.3` | QPDF 12.4.4 | `0.1.3` | `qpdf-v0.1.3` / `browser-full` | published |
+| `@wasm-zoo/qpdf` | `0.2.0` | QPDF 12.4.4 | `0.1.3` | `qpdf-v0.1.3` / `browser-full` | published |
 | `@wasm-zoo/zstd` | `0.3.1` | Zstandard 1.6.0 | `0.3.1` | `zstd-v0.3.1` / `browser-full` | published |
 | `@wasm-zoo/brotli` | `0.1.1` | Brotli 1.2.1 | `0.1.1` | `brotli-v0.1.1` / `browser-full` | published |
 
