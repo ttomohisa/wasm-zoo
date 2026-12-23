@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- record @wasm-zoo/qpdf@1.0.0 publication from qpdf-v1.0.0; verified Registry SHA-1 `3f46de46070004eca2200688f117455200665ce5` against the staged tarball;
+
 - Release QPDF builder 1.0.0 with read-only WORKERFS inputs, reusable workers, Node.js support, typed errors and a [migration guide](packages/qpdf/MIGRATION.md). See the [browser comparison](builders/qpdf/docs/BENCHMARKS.md) for measured performance.
 
 - record @wasm-zoo/qpdf@0.3.0 publication from qpdf-v0.1.3; verified Registry SHA-1 `f4ce1baec53670e011c39b20f65c7c3e77174375` against the staged tarball;
