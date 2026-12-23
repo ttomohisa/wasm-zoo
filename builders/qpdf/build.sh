@@ -4,6 +4,9 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROFILE="${1:-browser-full}"
 # shellcheck disable=SC1091
 source "$ROOT/versions.env"
+if [[ "${2:-}" == "--development" ]]; then
+  BUILDER_VERSION="$(node -p 'require(process.argv[1]).npm.development.version' "$ROOT/../../packages/qpdf/package.json")"
+fi
 [[ -s "$ROOT/profiles/$PROFILE/profile.env" ]] || { echo "Unknown profile: $PROFILE" >&2; exit 1; }
 node --check "$ROOT/scripts/smoke-test.mjs"
 node --check "$ROOT/runtime/browser-qpdf.js"

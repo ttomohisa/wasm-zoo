@@ -32,7 +32,7 @@ if (selectedBrowser === "chromium" && onUnsupported === "record") {
 const resultPath = args["result-json"] ? path.resolve(args["result-json"]) : null;
 
 // Serialized into the browser fixture for packages with the 0.3.0 API.
-async function testPdfOperations(api, qpdf, makePdf) {
+async function testPdfOperations(api, qpdf, makePdf, workerFs) {
   const assert = (ok, label) => { if (!ok) throw new Error("QPDF operations: " + label); };
   async function widths(data) {
     const result = await qpdf.exec(["--json", "/test.pdf"], { files: [{ name: "/test.pdf", data }] });
@@ -41,6 +41,14 @@ async function testPdfOperations(api, qpdf, makePdf) {
   }
   const first = makePdf(201);
   const second = makePdf(202);
+  if (workerFs) {
+    const inputs = [];
+    const mounted = await api.merge([new File([first], "a.pdf"), new Blob([second]), first], {
+      inputMode: "workerfs", onInput: input => inputs.push(input.mode)
+    });
+    assert(inputs.join() === "workerfs,workerfs,memfs", "mixed filesystem modes");
+    assert(await widths(mounted) === "201,202,201", "WORKERFS and MEMFS merge");
+  }
   const joined = await api.merge([new File([first], "a.pdf"), new File([second], "a.pdf"), first.buffer]);
   assert(await widths(joined) === "201,202,201", "input order and repeated names");
   assert(await api.default.pageCount(joined) === 3, "page count");
@@ -164,7 +172,7 @@ try {
     throw new Error("QPDF npm did not expose its reviewed browser-full CLI and emitted assets");
   }
   const base = makeQpdfOnePagePdf();
-  ${highLevel ? `await (${testPdfOperations.toString()})(api, qpdf, makeQpdfOnePagePdf);` : ""}
+  ${highLevel ? `await (${testPdfOperations.toString()})(api, qpdf, makeQpdfOnePagePdf, ${development});` : ""}
   // Keep Registry smoke compatible with the published 0.1.x wrapper.
   if (!${JSON.stringify(version.startsWith("0.1."))}) {
     const damaged = new TextDecoder().decode(base).replace("1 0 obj", "%1234\\n1 0 obj");
@@ -464,7 +472,10 @@ const localCanary = Boolean(localPackageSpec) && npmMeta?.status === "canary";
 if (zoo.status !== "available" || (npmMeta?.status !== "published" && !localCanary)) {
   throw new Error(`${slug} is not an available published distribution or explicit local canary tarball`);
 }
-const version = localPackageSpec && args.preview === "true" ? npmMeta.nextVersion ?? npmMeta.version : npmMeta?.version;
+const development = args.development === "true";
+if (development && (!localPackageSpec || !npmMeta.development?.version)) throw new Error("Development smoke requires a local development tarball");
+const version = development ? npmMeta.development.version :
+  localPackageSpec && args.preview === "true" ? npmMeta.nextVersion ?? npmMeta.version : npmMeta?.version;
 const packageName = npmMeta?.package;
 if (!version || !packageName) throw new Error(`packages/${slug}/package.json is missing npm package/version`);
 const packageSpec = localPackageSpec || `${packageName}@${version}`;
@@ -532,6 +543,7 @@ try {
 
   const installed = await readJson(path.join(temp, "node_modules", ...packageName.split("/"), "package.json"));
   if (installed.version !== version) throw new Error(`Registry package version mismatch: expected ${version}, installed ${installed.version}`);
+  if (development && installed.private !== true) throw new Error("Development builds must be private");
 
   phase = "build";
   console.log(`[npm-smoke:${slug}] building production Vite bundle`);

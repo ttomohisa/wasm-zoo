@@ -95,6 +95,13 @@ async function main() {
   for (const name of required) {
     if (!fs.existsSync(path.join(dist, name))) throw new Error(`Missing smoke input: ${name}`);
   }
+  const manifest = JSON.parse(await fsp.readFile(path.join(dist, "manifest.json"), "utf8"));
+  if (!manifest.runtime.workerFs) throw new Error("Expected a WORKERFS-enabled build");
+  for (const [name, limit] of [["qpdf-core.wasm", 1550000], ["qpdf-core.wasm.gz", 560000]]) {
+    const { size } = await fsp.stat(path.join(dist, name));
+    if (size > limit) throw new Error(`${name} exceeds size budget: ${size} > ${limit} bytes`);
+    console.log(`[OK] ${name}: ${size} / ${limit} bytes`);
+  }
 
   const browser = resolveBrowser();
   if (!browser) throw new Error("Chromium browser not found. Set QPDF_WASM_BROWSER to Chrome/Edge executable.");

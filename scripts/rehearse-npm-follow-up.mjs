@@ -17,6 +17,7 @@ try {
     // Model an independent publication in this fixture, even on a preparation PR.
     // The real pending update remains untouched in the source repository.
     delete pkg.npm.pending;
+    if (pkg.npm.deferUntil) pkg.npm.nextVersion ??= pkg.npm.deferUntil;
     const pins = await readEnv(path.join(root, 'builders', pkg.slug, 'versions.env'));
     // Simulate a just-completed package Release whose public npm still points at
     // an older Release, without changing the repository's actual reviewed pins.

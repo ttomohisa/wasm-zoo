@@ -22,13 +22,16 @@ LIBDIR="$SYSROOT/lib/wasm32-emscripten"
 [[ -s "$LIBDIR/libz.a" ]] || { echo "[ERROR] Emscripten zlib port missing" >&2; exit 1; }
 [[ -s "$LIBDIR/libjpeg.a" ]] || { echo "[ERROR] Emscripten libjpeg port missing" >&2; exit 1; }
 
-COMMON_FLAGS="-O2 -fwasm-exceptions"
-LINK_FLAGS="-O2 -fwasm-exceptions -sDYNAMIC_EXECUTION=0 -sMODULARIZE=1 -sEXPORT_NAME=createQpdfCore -sENVIRONMENT=web,worker -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=33554432 -sMAXIMUM_MEMORY=536870912 -sSTACK_SIZE=2097152 -sINVOKE_RUN=0 -sEXIT_RUNTIME=0 -sFORCE_FILESYSTEM=1 -sINCOMING_MODULE_JS_API=wasmBinary,locateFile,print,printErr,thisProgram -sEXPORTED_RUNTIME_METHODS=FS,callMain"
+# Set Release flags explicitly: CMake otherwise appends -O3 after CMAKE_*_FLAGS.
+COMMON_FLAGS="-Oz -flto -fwasm-exceptions"
+MAXIMUM_MEMORY=2147483648
+LINK_FLAGS="$COMMON_FLAGS -lworkerfs.js -sDYNAMIC_EXECUTION=0 -sMODULARIZE=1 -sEXPORT_NAME=createQpdfCore -sENVIRONMENT=web,worker,node -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=33554432 -sMAXIMUM_MEMORY=$MAXIMUM_MEMORY -sSTACK_SIZE=2097152 -sINVOKE_RUN=0 -sEXIT_RUNTIME=0 -sFORCE_FILESYSTEM=1 -sINCOMING_MODULE_JS_API=wasmBinary,locateFile,print,printErr,thisProgram,instantiateWasm -sEXPORTED_RUNTIME_METHODS=FS,callMain,WORKERFS"
 emcmake cmake -S /src/qpdf -B /src/qpdf/build-wasm \
   -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DBUILD_STATIC_LIBS=ON -DBUILD_DOC=OFF -DINSTALL_EXAMPLES=OFF \
   -DINSTALL_PKGCONFIG=OFF -DINSTALL_CMAKE_PACKAGE=OFF -DUSE_IMPLICIT_CRYPTO=OFF -DREQUIRE_CRYPTO_NATIVE=ON \
   -DPKG_CONFIG_EXECUTABLE=/usr/bin/false -DZLIB_H_PATH="$SYSROOT/include" -DZLIB_LIB_PATH="$LIBDIR/libz.a" \
   -DLIBJPEG_H_PATH="$SYSROOT/include" -DLIBJPEG_LIB_PATH="$LIBDIR/libjpeg.a" \
+  -DCMAKE_C_FLAGS_RELEASE="-DNDEBUG" -DCMAKE_CXX_FLAGS_RELEASE="-DNDEBUG" \
   -DCMAKE_C_FLAGS="$COMMON_FLAGS" -DCMAKE_CXX_FLAGS="$COMMON_FLAGS" -DCMAKE_EXE_LINKER_FLAGS="$LINK_FLAGS"
 cmake --build /src/qpdf/build-wasm --target qpdf -j"$(nproc)"
 
@@ -47,8 +50,10 @@ cat > /out/features.json <<EOF_JSON
   "profile": "$PROFILE",
   "tools": ["qpdf"],
   "features": {"upstreamCli": true, "pdfCheck": true, "linearization": true, "nativeCrypto": true, "encryption": true, "decryption": true, "wasmExceptions": true, "pthreads": false, "simd": false, "network": false},
-  "filesystem": "Emscripten MEMFS",
-  "runtimeTested": ["qpdf --version", "one-page PDF fixture check", "linearize", "AES-256 encrypt/decrypt"],
+  "filesystem": "Emscripten MEMFS + WORKERFS",
+  "workerFs": true,
+  "node": true,
+  "runtimeTested": ["qpdf --version", "one-page PDF fixture check", "linearize", "AES-256 encrypt/decrypt", "WORKERFS 600 MiB page count", "mixed inputs", "MEMFS replace-input"],
   "notes": ["Built from the official QPDF release archive after SHA-256 verification.", "QPDF itself is unpatched; browser adaptation is supplied through Emscripten flags and the thin Zoo runtime.", "QPDF native crypto is used without OpenSSL or GnuTLS.", "The initial canary is single-threaded and requires no SharedArrayBuffer."]
 }
 EOF_JSON
@@ -63,7 +68,7 @@ cat <<EOF_JSON
   "profileLabel": "$PROFILE_DISPLAY_NAME",
   "upstream": {"name": "QPDF", "version": "$QPDF_VERSION", "ref": "$QPDF_REF", "commit": "$QPDF_COMMIT", "sourceUrl": "$QPDF_SOURCE_URL", "sourceSha256": "$QPDF_SOURCE_SHA256"},
   "toolchain": {"name": "Emscripten", "version": "$EMSDK_VERSION", "commit": "$EMSCRIPTEN_COMMIT"},
-  "runtime": {"threads": false, "threadBackend": "none", "simd": false, "sharedArrayBuffer": false, "crossOriginIsolation": false, "worker": true, "network": false, "filesystem": "MEMFS", "initialMemory": 33554432, "maximumMemory": 536870912, "memoryGrowth": true, "stackSize": 2097152, "wasmExceptions": true},
+  "runtime": {"threads": false, "threadBackend": "none", "simd": false, "sharedArrayBuffer": false, "crossOriginIsolation": false, "worker": true, "workerFs": true, "node": true, "network": false, "filesystem": "MEMFS + WORKERFS", "initialMemory": 33554432, "maximumMemory": $MAXIMUM_MEMORY, "memoryGrowth": true, "stackSize": 2097152, "wasmExceptions": true},
   "build": {"builderVersion": "$BUILDER_VERSION", "binaryLicense": "$PROFILE_BINARY_LICENSE", "cryptoProvider": "native", "externalLibraries": ["zlib $ZLIB_VERSION (Emscripten 6.0.8 port)", "libjpeg $LIBJPEG_VERSION (Emscripten 6.0.8 port)"], "tools": ["qpdf"]},
   "files": {
 EOF_JSON
@@ -90,12 +95,15 @@ Official source SHA-256: $QPDF_SOURCE_SHA256
 Emscripten version: $EMSDK_VERSION
 Emscripten commit: $EMSCRIPTEN_COMMIT
 
-Browser target:
+Browser and Node.js targets:
 - original upstream qpdf CLI
 - QPDF built-in native crypto; no OpenSSL/GnuTLS
 - Emscripten zlib $ZLIB_VERSION + libjpeg $LIBJPEG_VERSION ports
 - wasm-native exceptions
-- single-threaded outer Worker + MEMFS
+- single-threaded core in a Web Worker or Node.js worker thread
+- browser WORKERFS inputs and portable MEMFS inputs/outputs
+- size optimization: -Oz -flto
+- growing Wasm heap: 33554432 to $MAXIMUM_MEMORY bytes
 - no SharedArrayBuffer, native host filesystem or Zoo-provided network access
 EOF_TXT
 cp /src/qpdf/LICENSE.txt /out/LICENSE-QPDF.txt

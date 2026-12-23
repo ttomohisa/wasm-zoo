@@ -31,7 +31,7 @@
     }
   },
   "zoo": {
-    "builderVersion": "0.1.3",
+    "builderVersion": "1.0.0",
     "toolchain": "Emscripten 6.0.8",
     "buildModel": "official-source-upstream-cli-native-crypto",
     "reproducible": true,
@@ -52,7 +52,7 @@
       "simd": false,
       "sharedArrayBuffer": false,
       "worker": true,
-      "workerFs": false,
+      "workerFs": true,
       "arbitraryCli": true,
       "network": false,
       "features": [
@@ -60,7 +60,7 @@
         "PDF structural validation with --check",
         "PDF linearization",
         "PDF encryption and decryption through QPDF native crypto",
-        "Emscripten MEMFS",
+        "MEMFS and read-only WORKERFS inputs",
         "WebAssembly native exceptions",
         "machine-readable build inventory"
       ],
@@ -68,10 +68,10 @@
         "zlib 1.3.2 (Emscripten 6.0.8 port)",
         "libjpeg 9f (Emscripten 6.0.8 port)"
       ],
-      "output": "Generic upstream qpdf CLI; PDF inputs and outputs are staged in browser MEMFS",
+      "output": "QPDF CLI with in-memory outputs and on-demand reads from large browser files",
       "binaryLicense": "Apache-2.0 with zlib/libjpeg third-party notices",
       "size": "Loaded from the published release manifest",
-      "releaseAsset": "qpdf-browser-full-12.4.4-zoo-0.1.3.zip",
+      "releaseAsset": "qpdf-browser-full-12.4.4-zoo-1.0.0.zip",
       "playground": true,
       "playgroundPath": "./qpdf-playground/"
     }
@@ -85,7 +85,7 @@
     {
       "name": "WASM Zoo",
       "version": "12.4.4",
-      "note": "Current upstream QPDF CLI built from the exact official release source archive for isolated Worker/MEMFS browser execution."
+      "note": "Upstream QPDF compiled to WebAssembly with an isolated filesystem per invocation."
     }
   ],
   "capabilityMatrix": [
@@ -127,7 +127,7 @@
       "profiles": {
         "browser-full": "na"
       },
-      "note": "Browser execution stages explicit files in Emscripten MEMFS."
+      "note": "The browser runtime uses explicit files in MEMFS or WORKERFS."
     },
     {
       "feature": "Threads / SharedArrayBuffer",
@@ -135,10 +135,11 @@
       "profiles": {
         "browser-full": "excluded"
       },
-      "note": "The initial QPDF browser browser build is single-threaded and does not require cross-origin isolation."
+      "note": "The QPDF core is single-threaded and requires no cross-origin isolation."
     }
   ],
   "notes": [
+    "v1.0.0 adds WORKERFS, a smaller Wasm core, Node.js worker threads, reusable workers, stable CLI errors and a typed API for nine PDF operations.",
     "@wasm-zoo/qpdf@0.3.0 published from qpdf-v0.1.3; Registry SHA-1 f4ce1baec53670e011c39b20f65c7c3e77174375 matches the three-browser-tested staged tarball.",
     "@wasm-zoo/qpdf@0.2.0 published from qpdf-v0.1.3; Registry SHA-1 02f9b999612f93db0358d0a714f263514963009a matches the three-browser-tested staged tarball.",
     "@wasm-zoo/qpdf@0.1.3 published from qpdf-v0.1.3; Registry SHA-1 1556f9481ea8f9d954d66b459aa0d62d5eac8121 matches the three-browser-tested staged tarball.",
@@ -155,7 +156,7 @@
     "@wasm-zoo/qpdf@0.1.1 was published through the Trusted Publisher staged-review flow from immutable qpdf-v0.1.1 / browser-full; npm Registry dist.shasum 53714e9a98edca7fbe775b5028adde7719e86625 records the reviewed public tarball identity."
   ],
   "integration": {
-    "summary": "Self-host qpdf-core.js/qpdf-core.wasm plus the Zoo wrapper, stage PDF files in MEMFS, then execute ordinary qpdf CLI arguments locally in a Worker.",
+    "summary": "Self-host the core and wrapper to run QPDF locally in a browser worker.",
     "files": [
       "browser-qpdf.js",
       "qpdf-core.js",
@@ -164,21 +165,31 @@
     "example": "<script src=\"/vendor/qpdf/browser-qpdf.js\"></script>\n<script type=\"module\">\nconst qpdf = WasmZooQpdf.loadHosted({ baseUrl: \"/vendor/qpdf/\" });\ntry {\n  const input = new Uint8Array(await (await fetch(\"/input.pdf\")).arrayBuffer());\n  const result = await qpdf.exec([\"/input.pdf\", \"/output.pdf\", \"--linearize\"], {\n    files: [{ name: \"/input.pdf\", data: input }],\n    outputs: [\"/output.pdf\"]\n  });\n  console.log(result.files[0]);\n} finally {\n  qpdf.dispose();\n}\n</script>",
     "notes": [
       "No SharedArrayBuffer or cross-origin isolation is required for browser-full.",
-      "The wrapper preserves QPDF's CLI argument model and adds only MEMFS file staging plus stdout/stderr capture.",
-      "Native host filesystem access is not available; files must be staged into MEMFS."
+      "Large browser Files and Blobs can be read on demand with WORKERFS.",
+      "CLI paths refer to virtual files. Outputs are returned as Uint8Array values."
     ]
   },
   "release": {
-    "tag": "qpdf-v0.1.3",
-    "page": "https://github.com/ttomohisa/wasm-zoo/releases/tag/qpdf-v0.1.3",
-    "downloadBase": "https://github.com/ttomohisa/wasm-zoo/releases/download/qpdf-v0.1.3/",
-    "sourceAsset": "qpdf-sources-12.4.4-zoo-0.1.3.tar.gz",
+    "tag": "qpdf-v1.0.0",
+    "page": "https://github.com/ttomohisa/wasm-zoo/releases/tag/qpdf-v1.0.0",
+    "downloadBase": "https://github.com/ttomohisa/wasm-zoo/releases/download/qpdf-v1.0.0/",
+    "sourceAsset": "qpdf-sources-12.4.4-zoo-1.0.0.tar.gz",
     "checksumsAsset": "SHA256SUMS.txt"
   },
   "npm": {
     "status": "published",
     "package": "@wasm-zoo/qpdf",
     "version": "0.3.0",
+    "deferUntil": "1.0.0",
+    "development": {
+      "version": "1.0.0",
+      "licenses": [
+        "LICENSE-QPDF.txt",
+        "NOTICE-QPDF.md",
+        "LICENSE-ZLIB.txt",
+        "LICENSE-LIBJPEG.txt"
+      ]
+    },
     "types": true,
     "profile": "browser-full",
     "entry": "index.mjs",
@@ -186,6 +197,11 @@
     "publishWorkflow": "publish-npm.yml",
     "runtime": {
       "classicScript": "browser-qpdf.js",
+      "nodeEntry": "node.mjs",
+      "errorExports": [
+        "QpdfError",
+        "QpdfExitError"
+      ],
       "consumerScript": "wasm-zoo.mjs",
       "operations": [
         "merge",
@@ -229,7 +245,10 @@
     "docs": {
       "description": "Check, repair, merge and linearize PDFs in a browser Web Worker using the QPDF CLI.",
       "readmeTemplate": true,
-      "runtimeNote": "Single-threaded upstream qpdf CLI in an isolated Web Worker with MEMFS and QPDF native crypto. No SharedArrayBuffer is required. Inputs and outputs are explicitly staged in browser memory; there is no native host filesystem access.",
+      "guides": [
+        "MIGRATION.md"
+      ],
+      "runtimeNote": "QPDF in a browser worker or Node.js worker thread with MEMFS and optional browser WORKERFS.",
       "example": "import { load } from \"@wasm-zoo/qpdf\";\n\nconst qpdf = await load();\ntry {\n  const result = await qpdf.exec([\"/input.pdf\", \"/output.pdf\", \"--linearize\"], {\n    files: [{ name: \"/input.pdf\", data: inputBytes }],\n    outputs: [\"/output.pdf\"]\n  });\n  console.log(result.files[0].data);\n} finally {\n  qpdf.dispose();\n}"
     },
     "keywords": [
@@ -253,6 +272,7 @@
       "releaseAsset": "qpdf-browser-full-12.4.4-zoo-0.1.3.zip",
       "commit": "007cd91a12f33407b403da68f8610afaf9eefca5"
     },
-    "registryShasum": "f4ce1baec53670e011c39b20f65c7c3e77174375"
+    "registryShasum": "f4ce1baec53670e011c39b20f65c7c3e77174375",
+    "nextVersion": "1.0.0"
   }
 }

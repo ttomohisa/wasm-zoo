@@ -10,7 +10,7 @@ const fail=(error)=>{console.error(error);location.hash=`#SMOKE_TEST_FAIL_${enco
 const file=(result,name)=>result.files.find((entry)=>entry.name===name)?.data;
 const pdfHeader=(bytes)=>new TextDecoder().decode(bytes.slice(0,5));
 
-function makeOnePagePdf(){
+function makeOnePagePdf(streamMiB=0){
   const parts=["%PDF-1.4\n"];
   const offsets=[0];
   const add=(id,body)=>{
@@ -20,18 +20,65 @@ function makeOnePagePdf(){
   add(1,"<< /Type /Catalog /Pages 2 0 R >>");
   add(2,"<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
   add(3,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Resources << >> /Contents 4 0 R >>");
-  add(4,"<< /Length 0 >>\nstream\n\nendstream");
-  const xref=parts.join("").length;
+  const length=streamMiB*1024*1024;
+  offsets[4]=parts.join("").length;
+  parts.push(`4 0 obj\n<< /Length ${length} >>\nstream\n`);
+  const header=parts.join("");
+  parts.length=0;
+  parts.push("\nendstream\nendobj\n");
+  const xref=header.length+length+parts[0].length;
   parts.push("xref\n0 5\n");
   parts.push("0000000000 65535 f \n");
   for(let id=1;id<=4;id++) parts.push(String(offsets[id]).padStart(10,"0")+" 00000 n \n");
   parts.push(`trailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
-  return new TextEncoder().encode(parts.join(""));
+  if(!length) return new TextEncoder().encode(header+parts.join(""));
+  // Reuse the same whitespace Blob. The xref is beyond the entire stream.
+  const chunk=new Blob([new Uint8Array(1024*1024).fill(32)]);
+  return new File([header,...Array(streamMiB).fill(chunk),parts.join("")],"input.pdf");
+}
+
+async function testInputs(qpdf,base){
+  const modes=[];
+  const onInput=({mode})=>modes.push(mode);
+  const small=new File([base],"input.pdf");
+  const large=makeOnePagePdf(8);
+  large.arrayBuffer=()=>{ throw new Error("Eager main-thread File read"); };
+  const storage=new Uint8Array(base.length+5);
+  storage.set(base,3);
+  const view=storage.subarray(3,3+base.length);
+  const merged=await qpdf.merge([small,large,view],{onInput});
+  if(modes.join()!=="memfs,workerfs,memfs" || view.length!==base.length || await qpdf.pageCount(merged)!==3)
+    throw new Error("Mixed inputs failed: "+modes);
+
+  const rewritten=await qpdf.exec(["/docs/in.pdf","--stream-data=preserve","/docs/out.pdf"],{
+    files:[{name:"/docs/in.pdf",data:makeOnePagePdf(128)}],outputs:["/docs/out.pdf"],inputMode:"workerfs"
+  });
+  const output=file(rewritten,"/docs/out.pdf");
+  if(!output || output.length<128*1024*1024 || (await qpdf.check(output)).exitCode!==0)
+    throw new Error("Large WORKERFS rewrite failed");
+
+  await qpdf.pageCount(small,{inputMode:"workerfs",onInput});
+  await qpdf.pageCount(large,{inputMode:"memfs",onInput});
+  const replace={files:[{name:"/in.pdf",data:large}],outputs:["/in.pdf"],onInput};
+  const replaced=await qpdf.exec(["/in.pdf","--replace-input"],replace);
+  if(modes.slice(-3).join()!=="workerfs,memfs,memfs" || pdfHeader(file(replaced,"/in.pdf"))!=="%PDF-")
+    throw new Error("Explicit modes or --replace-input failed: "+modes);
+  const error=await qpdf.exec(["/in.pdf","--replace-input"],{...replace,inputMode:"workerfs"}).catch(e=>e);
+  if(!error.message?.includes("read-only")) throw new Error("Read-only input guard failed");
+
+  location.hash="#SMOKE_TEST_RUNNING_large_page_count";
+  const count=await qpdf.pageCount(makeOnePagePdf(600),{onInput,timeoutMs:60000});
+  if(count!==1 || modes.at(-1)!=="workerfs") throw new Error("Large File page count failed");
 }
 
 (async()=>{try{
   location.hash="#SMOKE_TEST_RUNNING_version";
   const qpdf=await load({baseUrl:"./"});
+  const NativeWorker=window.Worker;
+  let workers=0;
+  window.Worker=class extends NativeWorker {
+    constructor(...args){ super(...args); workers++; }
+  };
   const version=await qpdf.exec(["--version"],{timeoutMs:30000,onLog});
   if(!version.stdout.includes("qpdf version 12.4.4")) throw new Error(`qpdf --version mismatch: ${version.stdout}`);
 
@@ -40,6 +87,11 @@ function makeOnePagePdf(){
 
   location.hash="#SMOKE_TEST_RUNNING_check";
   await qpdf.exec(["--check","/base.pdf"],{files:[{name:"/base.pdf",data:base}],timeoutMs:30000,onLog});
+  const isolated=await qpdf.exec(["--version"],{outputs:["/base.pdf"]});
+  window.Worker=NativeWorker;
+  if(workers!==1 || isolated.files.length!==0) throw new Error("Worker reuse or filesystem isolation failed");
+  location.hash="#SMOKE_TEST_RUNNING_workerfs";
+  await testInputs(qpdf,base);
 
   location.hash="#SMOKE_TEST_RUNNING_linearize";
   const linear=await qpdf.exec(["/base.pdf","/linear.pdf","--linearize"],{
@@ -64,6 +116,6 @@ function makeOnePagePdf(){
   await qpdf.exec(["--check","/decrypted.pdf"],{files:[{name:"/decrypted.pdf",data:decryptedPdf}],timeoutMs:30000,onLog});
 
   qpdf.dispose();
-  location.hash="#SMOKE_TEST_PASS_QPDF_12.4.1_check_linearize_AES256";
+  location.hash="#SMOKE_TEST_PASS_QPDF_12_4_4_check_linearize_AES256_WORKERFS_600MiB_rewrite_128MiB";
 }catch(error){fail(error);}})();
 </script>

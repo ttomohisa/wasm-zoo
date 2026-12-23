@@ -91,7 +91,13 @@ try {
     need(pkg.wasmZoo?.releaseTag === (npmSource.releaseTag || zoo.release.tag), `${slug} npm metadata must identify the immutable source release tag`);
     const profile = zoo.profiles.find((entry) => entry.id === npm.profile);
     need(pkg.wasmZoo?.releaseAsset === (npmSource.releaseAsset || profile?.releaseAsset), `${slug} npm metadata must identify the immutable source release asset`);
-    need(pkg.exports?.["."] === `./${npm.entry}` && pkg.exports?.["./self-hosted"] === "./wasm-zoo.mjs", `${slug} npm exports must expose bundler and self-hosted entries`);
+    const main = pkg.exports?.["."];
+    if (npm.runtime.nodeEntry) {
+      need(main?.node === "./" + npm.runtime.nodeEntry && main.browser === main.default &&
+        main.types === "./index.d.mts" && pkg.exports["./node"]?.node === main.node,
+        `${slug} must expose typed browser and Node.js entries`);
+    }
+    need((npm.runtime.nodeEntry ? main?.browser : main) === `./${npm.entry}` && pkg.exports?.["./self-hosted"] === "./wasm-zoo.mjs", `${slug} npm exports must expose bundler and self-hosted entries`);
 
     const entry = await fs.readFile(path.join(output, npm.entry), "utf8");
     if (npm.runtime.consumerScript) {
@@ -145,7 +151,7 @@ try {
       const installed = path.join(installDir, "node_modules", ...npm.package.split("/"));
       if (slug === "qpdf") {
         need(pkg.types === "./index.d.mts", "QPDF must include TypeScript declarations");
-        for (const file of ["index.d.mts", "wasm-zoo.d.mts"]) {
+        for (const file of ["index.d.mts", "wasm-zoo.d.mts", "node.mjs"]) {
           const reviewed = await fs.readFile(path.join(root, "builders", slug, "runtime", file), "utf8");
           need(await fs.readFile(path.join(installed, file), "utf8") === reviewed, `QPDF must ship ${file}`);
         }

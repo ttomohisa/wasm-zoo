@@ -14,6 +14,9 @@ export function validatePendingNpm(pkg) {
   const p = pkg.npm?.pending;
   requireValue(pkg.status === 'available' && pkg.npm?.status === 'published' && p, 'No published npm package with pending update');
   requireValue(stable.test(p.version) && compare(p.version, pkg.npm.version) > 0, 'Pending npm version must advance the published version');
+  if (pkg.npm.deferUntil !== undefined) {
+    requireValue(stable.test(pkg.npm.deferUntil) && compare(p.version, pkg.npm.deferUntil) >= 0, 'npm publication is deferred until ' + pkg.npm.deferUntil);
+  }
   requireValue(p.profile === pkg.npm.profile && pkg.profiles.some(x => x.id === p.profile), 'Pending npm profile must preserve the reviewed distribution profile');
   requireValue(commit.test(p.releaseCommit) && commit.test(p.source?.commit), 'Pending release/source commit must be exact');
   requireValue(stable.test(p.source?.builderVersion) && typeof p.source?.upstreamVersion === 'string' && /^[0-9][a-zA-Z0-9.-]*$/.test(p.source.upstreamVersion), 'Pending source version is invalid');
@@ -34,6 +37,8 @@ export function planNpmUpdate(pkg, { releaseTag, releaseCommit, sourceCommit, re
   }
   // A reviewed wrapper-only update can reuse the current binary Release.
   const target = pkg.npm.nextVersion;
+  // A package with a publication hold must opt back in with an explicit version.
+  if (pkg.npm.deferUntil !== undefined && target === undefined) return structuredClone(pkg);
   if (target === undefined && (pkg.npm.source?.releaseTag || pkg.release.tag) === releaseTag) return structuredClone(pkg);
   const versions = [pkg.npm.version, ...Object.keys(registry.versions)].filter(x => stable.test(x)).sort(compare);
   if (target !== undefined) {
@@ -57,6 +62,7 @@ export function activatePendingNpm(pkg) {
   Object.assign(result.npm, { version: p.version, profile: p.profile, source: structuredClone(p.source) });
   delete result.npm.registryShasum;
   delete result.npm.nextVersion;
+  delete result.npm.deferUntil;
   delete result.npm.pending;
   return result;
 }
