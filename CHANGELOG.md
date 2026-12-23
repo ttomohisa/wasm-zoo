@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- promote libarchive 3.8.12 to builder 0.3.4 after the isolated upstream candidate build and browser smoke test passed, moving the reviewed source pin to exact commit `68acf70c1fb6e490e45bbd0c29590945c29a069d`;
+
 - record @wasm-zoo/qpdf@1.0.0 publication from qpdf-v1.0.0; verified Registry SHA-1 `3f46de46070004eca2200688f117455200665ce5` against the staged tarball;
 
 - Release QPDF builder 1.0.0 with read-only WORKERFS inputs, reusable workers, Node.js support, typed errors and a [migration guide](packages/qpdf/MIGRATION.md). See the [browser comparison](builders/qpdf/docs/BENCHMARKS.md) for measured performance.
