@@ -2420,7 +2420,19 @@
           "commit": "007cd91a12f33407b403da68f8610afaf9eefca5"
         },
         "registryShasum": "f4ce1baec53670e011c39b20f65c7c3e77174375",
-        "nextVersion": "1.0.0"
+        "nextVersion": "1.0.0",
+        "pending": {
+          "version": "1.0.0",
+          "profile": "browser-full",
+          "releaseCommit": "3ce075451c2951c2566ed3f036384c0eea462f41",
+          "source": {
+            "upstreamVersion": "12.4.4",
+            "builderVersion": "1.0.0",
+            "releaseTag": "qpdf-v1.0.0",
+            "releaseAsset": "qpdf-browser-full-12.4.4-zoo-1.0.0.zip",
+            "commit": "007cd91a12f33407b403da68f8610afaf9eefca5"
+          }
+        }
       }
     }
   ]
