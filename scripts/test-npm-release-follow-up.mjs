@@ -30,6 +30,19 @@ test('preparation preserves the live npm identity and independently increments n
   assert.equal(planNpmUpdate(fixture(), { releaseTag: fixture().release.tag, releaseCommit: sha, sourceCommit: sha, registry: r }).npm.pending.version, '0.5.2');
 });
 
+test('a publication hold skips automatic bumps and blocks early manual staging', () => {
+  const pkg = fixture();
+  const opts = { releaseTag: pkg.release.tag, releaseCommit: sha, sourceCommit: sha, registry: registry() };
+  pkg.npm.deferUntil = '1.0.0';
+  assert.deepEqual(planNpmUpdate(pkg, opts), pkg);
+  pkg.npm.nextVersion = '0.5.0';
+  assert.throws(() => planNpmUpdate(pkg, opts), /deferred/);
+  pkg.npm.nextVersion = '1.0.0';
+  const active = activatePendingNpm(planNpmUpdate(pkg, opts));
+  assert.equal(active.npm.version, '1.0.0');
+  assert.equal(active.npm.deferUntil, undefined);
+});
+
 test('preparation is idempotent and refuses to overwrite another pending publication', () => {
   const pkg = prepared();
   assert.deepEqual(planNpmUpdate(pkg, { releaseTag: pkg.release.tag, releaseCommit: sha, sourceCommit: sha, registry: registry() }), pkg);

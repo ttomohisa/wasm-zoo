@@ -17,6 +17,8 @@ function mockRunner(t, exec) {
 test("one-shot exports forward controls and dispose on success and failure", async t => {
   const runner = mockRunner(t, async (args, options) => {
     assert.equal(options.timeoutMs, 500);
+    assert.equal(options.inputMode, "memfs");
+    assert.equal(typeof options.onInput, "function");
     assert.deepEqual(options.outputs, ["/output.pdf"]);
     assert.deepEqual(options.files.map(file => file.data), [pdf, pdf]);
     options.onLog({ stream: "stderr", message: "warning" });
@@ -24,7 +26,7 @@ test("one-shot exports forward controls and dispose on success and failure", asy
   });
   const lines = [];
   const result = await api.merge([pdf, pdf], {
-    timeoutMs: 500, outputs: ["/wrong"], onStderr: line => lines.push(line)
+    timeoutMs: 500, inputMode: "memfs", onInput: () => {}, outputs: ["/wrong"], onStderr: line => lines.push(line)
   });
   assert.equal(result, pdf);
   assert.deepEqual(lines, ["warning"]);
@@ -32,6 +34,26 @@ test("one-shot exports forward controls and dispose on success and failure", asy
   runner.exec.mock.mockImplementation(async () => { throw Object.assign(new Error("bad PDF"), { exitCode: 2 }); });
   await assert.rejects(api.default.repair(pdf), { exitCode: 2 });
   assert.equal(runner.dispose.mock.callCount(), 2);
+});
+
+test("v1 validates raw arguments, paths and execution controls before invoking QPDF", async t => {
+  const runner = mockRunner(t, () => assert.fail("unexpected CLI call"));
+  await assert.rejects(hosted.load({ profile: "invalid" }), RangeError);
+  const runtime = await api.load();
+  for (const args of [[null], ["foo\0bar"], [1], new Array(1)]) {
+    await assert.rejects(runtime.exec(args), TypeError);
+  }
+  for (const timeoutMs of [-1, 0.5, "10", NaN, Infinity, 2147483648]) {
+    await assert.rejects(runtime.pageCount(pdf, { timeoutMs }), RangeError);
+  }
+  const input = { name: "/duplicate", data: pdf };
+  await assert.rejects(runtime.exec([], { files: [input, input] }), RangeError);
+  for (const options of [{ files: [{}] }, { dirs: "/" }, { outputs: [""] },
+    { collectDirs: ["/foo\0"] }, { onLog: 3 }, { files: [{ name: "/f", data: "string" }] }]) {
+    await assert.rejects(runtime.exec([], options), TypeError);
+  }
+  assert.equal(runner.exec.mock.callCount(), 0);
+  runtime.dispose();
 });
 
 test("bad inputs and weak or invalid passwords never reach the CLI", async t => {
@@ -65,7 +87,7 @@ test("self-hosted runtime reuses the runner and sorts split output by first page
   assert.deepEqual(parts.map(bytes => bytes[0]), [2, 10]);
   runner.exec.mock.mockImplementation(async () => ({ files: [] }));
   await assert.rejects(runtime.linearize(pdf), /no PDF output/);
-  await assert.rejects(runtime.split(pdf), /no split pages/);
+  await assert.rejects(runtime.split(pdf), { code: "QPDF_OUTPUT" });
   await assert.rejects(runtime.pageCount(pdf), /invalid page count/);
   assert.equal(runner.dispose.mock.callCount(), 0);
   runtime.dispose();

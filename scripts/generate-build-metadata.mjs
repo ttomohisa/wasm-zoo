@@ -62,8 +62,10 @@ function inspectBaseImageDigest(image) {
   try {
     const out = spawnSync('docker', ['buildx', 'imagetools', 'inspect', image, '--format', '{{.Manifest.Digest}}'], { encoding: 'utf8', timeout: 30000 });
     if (out.status === 0) {
-      const value = String(out.stdout || '').trim().split(/\r?\n/).filter(Boolean).at(-1);
-      if (/^sha256:[0-9a-f]{64}$/i.test(value || '')) return value;
+      // Some Buildx versions return the full index even with --format.
+      // Match only its top-level digest, never a platform-specific child.
+      const match = out.stdout.match(/^(?:Digest:[ \t]+)?(sha256:[0-9a-f]{64})[ \t]*$/im);
+      if (match) return match[1];
     }
   } catch {}
   return null;

@@ -3,7 +3,7 @@ import http from "node:http";
 import { once } from "node:events";
 import next from "next";
 import { chromium } from "playwright";
-import { isSupported, load } from "@wasm-zoo/qpdf";
+import { isSupported, load } from "@wasm-zoo/qpdf/self-hosted";
 
 assert.equal(isSupported(), false);
 await assert.rejects(load(), /browser document/);

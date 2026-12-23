@@ -18,7 +18,7 @@ ARG QPDF_SOURCE_URL
 ARG QPDF_SOURCE_SHA256
 ENV QPDF_REPOSITORY=${QPDF_REPOSITORY} QPDF_VERSION=${QPDF_VERSION} QPDF_REF=${QPDF_REF} QPDF_COMMIT=${QPDF_COMMIT} QPDF_SOURCE_URL=${QPDF_SOURCE_URL} QPDF_SOURCE_SHA256=${QPDF_SOURCE_SHA256}
 COPY scripts/fetch-qpdf.sh /workspace/scripts/
-RUN chmod +x /workspace/scripts/fetch-qpdf.sh && /workspace/scripts/fetch-qpdf.sh
+RUN sed -i 's/\r$//' /workspace/scripts/fetch-qpdf.sh && chmod +x /workspace/scripts/fetch-qpdf.sh && /workspace/scripts/fetch-qpdf.sh
 
 FROM toolchain AS build
 ARG BUILDER_VERSION
@@ -41,7 +41,8 @@ ENV BUILDER_VERSION=${BUILDER_VERSION} QPDF_REPOSITORY=${QPDF_REPOSITORY} QPDF_V
 COPY --from=source /src/qpdf /src/qpdf
 COPY profiles /workspace/profiles
 COPY scripts/build-full.sh scripts/stage-third-party-licenses.sh /workspace/scripts/
-RUN chmod +x /workspace/scripts/*.sh && /workspace/scripts/build-full.sh
+RUN sed -i 's/\r$//' /workspace/scripts/*.sh /workspace/profiles/*/profile.env && \
+    chmod +x /workspace/scripts/*.sh && /workspace/scripts/build-full.sh
 
 FROM toolchain AS package
 COPY --from=build /out/ /out/

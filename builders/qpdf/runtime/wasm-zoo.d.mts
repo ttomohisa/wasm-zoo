@@ -19,6 +19,8 @@ export interface QpdfLoadOptions {
 
 export type PdfSource = Blob | ArrayBuffer | ArrayBufferView;
 export type PdfBytes = Uint8Array<ArrayBuffer>;
+export type QpdfInputMode = "auto" | "workerfs" | "memfs";
+export type QpdfErrorCode = "QPDF_LOAD" | "QPDF_EXIT" | "QPDF_TIMEOUT" | "QPDF_RUNTIME" | "QPDF_DISPOSED" | "QPDF_OUTPUT";
 
 export interface QpdfInput {
   name: string;
@@ -31,10 +33,15 @@ export interface QpdfOutput {
 }
 
 export interface QpdfExecOptions {
+  /** File/Blob staging. Auto mounts read-only inputs >= 8 MiB when supported. Byte arrays always use MEMFS. */
+  inputMode?: QpdfInputMode;
+  /** Reports the selected filesystem and size in bytes for each input. */
+  onInput?: (input: { name: string; size: number; mode: "workerfs" | "memfs" }) => void;
   files?: readonly QpdfInput[];
   outputs?: readonly string[];
   dirs?: readonly string[];
   collectDirs?: readonly string[];
+  /** Worker execution timeout in integer milliseconds. Zero disables the timer. */
   timeoutMs?: number;
   onLog?: (event: { stream: "stdout" | "stderr"; message: string }) => void;
   onStdout?: (line: string) => void;
@@ -49,10 +56,27 @@ export interface QpdfResult {
   files: QpdfOutput[];
 }
 
-/** CLI failures carry diagnostics. Loading and worker errors may be plain Errors. */
-export interface QpdfExitError extends Error, QpdfResult {}
+export declare class QpdfError extends Error {
+  readonly code: QpdfErrorCode;
+  readonly files?: QpdfOutput[];
+  constructor(code: QpdfErrorCode, message: string, options?: ErrorOptions);
+}
 
-export type PdfOptions = Pick<QpdfExecOptions, "timeoutMs" | "onLog" | "onStdout" | "onStderr">;
+/** CLI failures carry diagnostics and any requested files that were produced. */
+export declare class QpdfExitError extends QpdfError implements QpdfResult {
+  readonly code: "QPDF_EXIT";
+  readonly exitCode: number;
+  readonly stdout: string;
+  readonly stderr: string;
+  readonly files: QpdfOutput[];
+  constructor(message: string, result: QpdfResult, options?: ErrorOptions);
+}
+
+export interface QpdfSuccess extends QpdfResult {
+  exitCode: 0 | 3;
+}
+
+export type PdfOptions = Pick<QpdfExecOptions, "inputMode" | "onInput" | "timeoutMs" | "onLog" | "onStdout" | "onStderr">;
 
 export interface SplitOptions extends PdfOptions {
   /** Number of consecutive pages in each output. Defaults to one. */
@@ -89,7 +113,7 @@ export interface QpdfOperations {
   decrypt(input: PdfSource, options: DecryptOptions): Promise<PdfBytes>;
   linearize(input: PdfSource, options?: PdfOptions): Promise<PdfBytes>;
   pageCount(input: PdfSource, options?: PdfOptions): Promise<number>;
-  check(input: PdfSource, options?: PdfOptions): Promise<QpdfResult>;
+  check(input: PdfSource, options?: PdfOptions): Promise<QpdfSuccess>;
 }
 
 export interface QpdfRuntime extends QpdfOperations {
@@ -98,7 +122,7 @@ export interface QpdfRuntime extends QpdfOperations {
   readonly kind: "cli";
   readonly tool: "qpdf";
   readonly profile: "browser-full";
-  exec(args?: readonly string[], options?: QpdfExecOptions): Promise<QpdfResult>;
+  exec(args?: readonly string[], options?: QpdfExecOptions): Promise<QpdfSuccess>;
   dispose(): void;
 }
 
@@ -106,6 +130,8 @@ export declare function isSupported(): boolean;
 export declare function load(options?: QpdfLoadOptions): Promise<QpdfRuntime>;
 
 declare const qpdf: Readonly<{
+  QpdfError: typeof QpdfError;
+  QpdfExitError: typeof QpdfExitError;
   API_VERSION: typeof API_VERSION;
   packageInfo: typeof packageInfo;
   isSupported: typeof isSupported;

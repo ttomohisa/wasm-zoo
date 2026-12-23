@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { root, readJson } from "./lib.mjs";
 
@@ -21,11 +22,30 @@ const profile = args.profile || npm.profile;
 if (profile !== npm.profile) throw new Error(`${args.slug} npm distribution currently supports only ${npm.profile}`);
 const profileMeta = pkg.profiles?.find((entry) => entry.id === profile);
 if (!profileMeta) throw new Error(`${args.slug} package metadata does not declare ${profile}`);
-const source = npm.source || {};
+const input = path.resolve(args.input);
+const development = args.development === "true";
+let source = npm.source || {};
+if (development) {
+  if (!npm.development?.version || !npm.development.licenses?.length || args.preview === "true") {
+    throw new Error("A local build requires a development version and license inventory");
+  }
+  const manifest = await readJson(path.join(input, "manifest.json"));
+  if (manifest.package !== args.slug || manifest.profile !== profile ||
+      manifest.upstream.version !== pkg.upstream.version ||
+      (args.slug === "qpdf" && (!manifest.runtime.workerFs || !manifest.runtime.node))) throw new Error("Incompatible local build");
+  for (const { coreJs, wasm } of npm.runtime.assets) {
+    for (const name of [coreJs, wasm]) {
+      const digest = createHash("sha256").update(await fs.readFile(path.join(input, name))).digest("hex");
+      if (digest !== manifest.files[name]?.sha256) throw new Error("Local build digest mismatch: " + name);
+    }
+  }
+  npm.version = npm.development.version;
+  source = { upstreamVersion: manifest.upstream.version, builderVersion: manifest.build.builderVersion };
+}
 const sourceUpstreamVersion = source.upstreamVersion || pkg.upstream.version;
 const sourceBuilderVersion = source.builderVersion || pkg.zoo.builderVersion;
-const sourceReleaseTag = source.releaseTag || pkg.release.tag;
-const sourceReleaseAsset = source.releaseAsset || profileMeta.releaseAsset;
+const sourceReleaseTag = development ? null : source.releaseTag || pkg.release.tag;
+const sourceReleaseAsset = development ? null : source.releaseAsset || profileMeta.releaseAsset;
 
 const runtime = npm.runtime;
 const classicScript = runtime.classicScript;
@@ -47,13 +67,13 @@ const requiredDirs = Array.isArray(packageFiles.requiredDirs) ? packageFiles.req
 const optionalDirs = Array.isArray(packageFiles.optionalDirs) ? packageFiles.optionalDirs : [];
 if (!required.length) throw new Error(`${args.slug} npm.packageFiles.required is empty`);
 
-const input = path.resolve(args.input);
 const output = path.resolve(args.output);
 for (const rel of required) {
   const stat = await fs.stat(path.join(input, rel)).catch(() => null);
   if (!stat?.isFile()) throw new Error(`Missing npm package input: ${rel}`);
 }
 for (const rel of requiredDirs) {
+  if (development && rel === "LICENSES") continue;
   const stat = await fs.stat(path.join(input, rel)).catch(() => null);
   if (!stat?.isDirectory()) throw new Error(`Missing npm package input directory: ${rel}`);
 }
@@ -69,6 +89,13 @@ for (const rel of [...required, ...optional]) {
   await fs.copyFile(src, dst);
 }
 for (const rel of [...requiredDirs, ...optionalDirs]) {
+  if (development && rel === "LICENSES") {
+    await fs.mkdir(path.join(output, rel));
+    for (const name of npm.development.licenses) {
+      await fs.copyFile(path.join(input, name), path.join(output, rel, name));
+    }
+    continue;
+  }
   const src = path.join(input, rel);
   const stat = await fs.stat(src).catch(() => null);
   if (!stat?.isDirectory()) continue;
@@ -85,7 +112,8 @@ const consumerScript = runtime.consumerScript || "wasm-zoo.mjs";
 await fs.copyFile(path.join(root, "builders", args.slug, "runtime", consumerScript), path.join(output, "wasm-zoo.mjs"));
 // Adjacent .d.mts files resolve for both .mjs exports under NodeNext and bundler.
 const declarations = npm.types ? ["index.d.mts", "wasm-zoo.d.mts"] : [];
-for (const file of declarations) {
+const overlays = runtime.nodeEntry ? [...declarations, runtime.nodeEntry] : declarations;
+for (const file of overlays) {
   await fs.copyFile(path.join(root, "builders", args.slug, "runtime", file), path.join(output, file));
 }
 if (runtime.workerScript) {
@@ -105,8 +133,11 @@ function generateEntry() {
 
   if (runtime.assetMode === "single") {
     const asset = assets[0];
+    const errors = runtime.errorExports ?? [];
+    if (!errors.every(name => /^[A-Z][A-Za-z0-9]*Error$/.test(name))) throw new Error("Invalid error export");
     lines.push(
       'import { API_VERSION, packageInfo, isSupported, load as loadSelfHosted } from "./wasm-zoo.mjs";',
+      ...(errors.length ? [`import { ${errors.join(", ")} } from "./wasm-zoo.mjs";`, `export { ${errors.join(", ")} };`] : []),
       "",
       "export { API_VERSION, packageInfo, isSupported };",
       `export const distributionProfile = ${JSON.stringify(profile)};`,
@@ -149,7 +180,7 @@ function generateEntry() {
         ""
       );
     }
-    const exports = ["API_VERSION", "packageInfo", "isSupported", "distributionProfile", "assets", "load", ...operations];
+    const exports = ["API_VERSION", "packageInfo", "isSupported", "distributionProfile", "assets", "load", ...errors, ...operations];
     lines.push(`export default Object.freeze({ ${exports.join(", ")} });`);
   } else {
     lines.push(
@@ -191,8 +222,10 @@ await fs.writeFile(path.join(output, npm.entry || "index.mjs"), generateEntry())
 const license = `WASM Zoo npm distribution notice\n\n` +
   `The WASM Zoo wrapper/integration code is licensed under the MIT License; see LICENSE.wasm-zoo.txt.\n\n` +
   `The bundled ${pkg.name} WebAssembly distribution contains upstream software under its own licenses.\n` +
-  `Upstream and linked-component notices from the reviewed Release are bundled alongside this file.\n` +
-  `Build metadata, provenance and SBOM files from the reviewed immutable Release are included in this package.\n`;
+  (development
+    ? `Upstream and linked-component notices, build metadata, provenance and SBOM are bundled alongside this file.\n`
+    : `Upstream and linked-component notices from the reviewed Release are bundled alongside this file.\n` +
+      `Build metadata, provenance and SBOM files from the reviewed immutable Release are included in this package.\n`);
 await fs.writeFile(path.join(output, "LICENSE"), license);
 
 const docs = npm.docs || {};
@@ -201,6 +234,9 @@ const emitted = assets.flatMap((asset) => [asset.coreJs, asset.wasm]).map((file)
 const readme = docs.readmeTemplate
   ? (await fs.readFile(path.join(root, "packages", args.slug, "README.npm.md"), "utf8"))
       .replaceAll("{{upstreamVersion}}", sourceUpstreamVersion)
+      .replaceAll("{{installSpec}}", development ? "./" + npm.package.slice(1).replace("/", "-") + "-" + npm.version + ".tgz" : npm.package)
+      .replaceAll("{{sourceBuild}}", development ? "a private local development build" :
+        `[${sourceReleaseTag} ${profile} build](https://github.com/ttomohisa/wasm-zoo/releases/tag/${sourceReleaseTag})`)
       .replaceAll("{{releaseTag}}", sourceReleaseTag)
   : `# ${npm.package}\n\n` +
   `${docs.description || `Unofficial WASM Zoo distribution of ${pkg.name} for browsers.`} ` +
@@ -211,6 +247,10 @@ const readme = docs.readmeTemplate
   `For manual/self-hosted deployments use \`${npm.package}/self-hosted\` and the Consumer API v1 \`baseUrl\` contract.\n\n` +
   `${docs.runtimeNote || ""}\n`;
 await fs.writeFile(path.join(output, "README.md"), readme);
+for (const guide of docs.guides ?? []) {
+  if (!/^[A-Z_]+\.md$/.test(guide)) throw new Error("Invalid npm guide name");
+  await fs.copyFile(path.join(root, "packages", args.slug, guide), path.join(output, guide));
+}
 
 const exportsMap = {
   ".": `./${npm.entry || "index.mjs"}`,
@@ -221,6 +261,12 @@ const exportsMap = {
   "./sbom.cdx.json": "./sbom.cdx.json"
 };
 for (const asset of assets) exportsMap[`./${asset.wasm}`] = `./${asset.wasm}`;
+if (runtime.nodeEntry) {
+  const browser = exportsMap["."];
+  const node = "./" + runtime.nodeEntry;
+  exportsMap["."] = { types: "./index.d.mts", browser, node, default: browser };
+  exportsMap["./node"] = { types: "./index.d.mts", node };
+}
 
 const copied = [];
 for (const rel of [...required, ...optional]) {
@@ -235,9 +281,10 @@ for (const rel of [...requiredDirs, ...optionalDirs]) {
 const files = [...new Set([
   npm.entry || "index.mjs",
   "wasm-zoo.mjs",
-  ...declarations,
+  ...overlays,
   ...copied,
   ...copiedDirs,
+  ...(docs.guides ?? []),
   "LICENSE",
   "LICENSE.wasm-zoo.txt",
   "README.md"
@@ -247,8 +294,9 @@ const sideEffects = [...new Set([`./${classicScript}`, ...assets.map((asset) => 
 const npmPackage = {
   name: npm.package,
   version: npm.version,
-  description: `${pkg.name} ${sourceUpstreamVersion} compiled for browser WebAssembly by WASM Zoo, with Consumer API v1 and bundled runtime assets.`,
-  type: "module",
+  description: `${pkg.name} ${sourceUpstreamVersion} compiled for ${runtime.nodeEntry ? "browser and Node.js" : "browser"} WebAssembly by WASM Zoo, with Consumer API v1 and bundled runtime assets.`,
+  // Emscripten's classic .js factory exports CommonJS in Node. API entries are .mjs.
+  type: runtime.nodeEntry ? "commonjs" : "module",
   ...(npm.types ? { types: "./index.d.mts" } : {}),
   exports: exportsMap,
   files,
@@ -258,14 +306,14 @@ const npmPackage = {
   bugs: { url: "https://github.com/ttomohisa/wasm-zoo/issues" },
   license: "SEE LICENSE IN LICENSE",
   keywords: ["wasm", "webassembly", "browser", "wasm-zoo", ...(Array.isArray(npm.keywords) ? npm.keywords : [])],
-  publishConfig: { access: "public", provenance: true },
+  ...(development ? { private: true } : { publishConfig: { access: "public", provenance: true } }),
   wasmZoo: {
     consumerApiVersion: 1,
     slug: args.slug,
     upstreamVersion: sourceUpstreamVersion,
     builderVersion: sourceBuilderVersion,
     npmVersion: npm.version,
-    distributionOverlay: [classicScript, "wasm-zoo.mjs", npm.entry || "index.mjs", ...declarations],
+    distributionOverlay: [classicScript, "wasm-zoo.mjs", npm.entry || "index.mjs", ...overlays],
     runtimeAssetMode: runtime.assetMode,
     profile,
     releaseTag: sourceReleaseTag,
@@ -274,4 +322,5 @@ const npmPackage = {
   }
 };
 await fs.writeFile(path.join(output, "package.json"), `${JSON.stringify(npmPackage, null, 2)}\n`);
-console.log(`[OK] prepared ${npm.package}@${npmPackage.version} from ${sourceReleaseTag}/${sourceReleaseAsset}`);
+const origin = development ? "local build" : `${sourceReleaseTag}/${sourceReleaseAsset}`;
+console.log(`[OK] prepared ${npm.package}@${npmPackage.version} from ${origin}`);

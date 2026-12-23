@@ -38,6 +38,7 @@
     "npm:zstd:verify-release": "node scripts/verify-npm-zstd-release.mjs",
     "onboarding:check": "node scripts/check-package-onboarding.mjs",
     "npm:qpdf:verify-release": "node scripts/verify-npm-qpdf-release.mjs",
+    "npm:qpdf:dev": "node scripts/prepare-npm-package.mjs --slug qpdf --development true --input builders/qpdf/dist/browser-full --output artifacts/qpdf/dev && npm pack ./artifacts/qpdf/dev --pack-destination artifacts/qpdf --ignore-scripts",
     "npm:smoke:qpdf": "node scripts/smoke-npm-package.mjs --slug qpdf",
     "npm:brotli:verify-release": "node scripts/verify-npm-brotli-release.mjs",
     "npm:smoke:brotli": "node scripts/smoke-npm-package.mjs --slug brotli"

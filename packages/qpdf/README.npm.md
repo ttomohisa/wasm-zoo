@@ -1,18 +1,21 @@
 # @wasm-zoo/qpdf
 
-Merge, split, extract and repair PDFs in a browser Web Worker with QPDF {{upstreamVersion}}.
-PDF data stays in the browser. The package includes TypeScript declarations and the JS and WASM
-assets. No server-side PDF processor or cross-origin isolation is required.
+Merge, split, extract and repair PDFs locally with QPDF {{upstreamVersion}} in a browser or
+Node.js 20+. The package includes TypeScript declarations, JavaScript and WebAssembly.
+Browser execution needs no cross-origin isolation.
 
 [Try the playground](https://ttomohisa.github.io/wasm-zoo/qpdf-playground/) · [QPDF CLI reference](https://qpdf.readthedocs.io/en/stable/cli.html)
 
 ## Quick start
 
 ```sh
-npm install @wasm-zoo/qpdf
+npm install {{installSpec}}
 ```
 
-Pass browser files directly. The functions load QPDF and release their runtime automatically.
+Upgrading from 0.x or `@neslinesli93/qpdf-wasm`? The [migration guide](./MIGRATION.md)
+covers virtual files, CLI status handling and equivalent code examples.
+
+Pass browser files directly to the named operations.
 
 ```ts
 import { merge, extract } from "@wasm-zoo/qpdf";
@@ -23,6 +26,36 @@ export async function firstAndLast(first: File, second: File) {
   return new Blob([selected], { type: "application/pdf" });
 }
 ```
+
+## Node.js
+
+The ESM entry automatically selects a Node.js worker thread. `@wasm-zoo/qpdf/node` also
+selects this entry explicitly. The same nine operations accept Node.js Buffers and return
+the same results as in the browser. No system QPDF installation is required.
+
+```js
+import { readFile, writeFile } from "node:fs/promises";
+import { merge, pageCount } from "@wasm-zoo/qpdf";
+
+const files = await Promise.all(["a.pdf", "b.pdf"].map(path => readFile(path)));
+const combined = await merge(files);
+console.log(await pageCount(combined));
+await writeFile("merged.pdf", combined);
+```
+
+CLI paths are virtual. Supply input bytes via `files` and save returned bytes explicitly.
+Node.js stages inputs in MEMFS, including Blob and File data. WORKERFS requires a browser
+worker with `FileReaderSync`. Custom core and Wasm URLs on Node.js must be trusted local
+`file:` URLs. The core runs as JavaScript with the process's permissions.
+
+## Version 1 API
+
+The stable ESM surface includes the nine operations below, `load`, `isSupported`,
+`API_VERSION`, `packageInfo`, `distributionProfile`, `assets`, `QpdfError` and
+`QpdfExitError`. The default export groups the same members. The loaded runtime adds
+`exec` and `dispose`. The browser-only self-hosted entry exposes operations through
+`load()`. The underlying Emscripten factory, worker messages and QPDF diagnostic text
+are implementation details. Use error codes and typed result fields for control flow.
 
 ## PDF operations
 
@@ -50,8 +83,11 @@ Merging and splitting copy pages into new documents. Document-level features suc
 
 ## Reuse a runtime
 
-For multiple calls, `load()` lets you reuse the downloaded WASM bytes. Each operation runs
-in its own Worker with a fresh in-memory filesystem. The low-level `exec()` API remains available.
+For multiple calls, `load()` reuses a worker and compiled Wasm across sequential operations.
+Each operation gets fresh Wasm memory and a fresh filesystem. Concurrent operations use
+separate workers. One idle worker can stay warm for 30 seconds. Call `dispose()` to release
+it immediately. Node.js named helpers share an automatically managed runtime whose idle
+worker lets the process exit. Browser named helpers dispose after each call.
 
 ```ts
 import { load } from "@wasm-zoo/qpdf";
@@ -109,6 +145,26 @@ export default function PageCount() {
 }
 ```
 
+## Large PDFs
+
+Pass a `File` or `Blob` directly to keep the initial read off the main thread. In browsers,
+`auto` reads inputs of 8 MiB or more on demand through WORKERFS. Smaller
+inputs, buffers, typed arrays and `--replace-input` use MEMFS. Older cores and workers without
+`FileReaderSync` also use MEMFS in auto mode.
+
+```ts
+const count = await qpdf.pageCount(file, {
+  inputMode: "auto",
+  onInput: ({ name, size, mode }) => console.log(name, size, mode)
+});
+```
+
+All operations and `exec` accept these options. Use `"memfs"` for writable inputs or
+`"workerfs"` to require read-only mounting of every Blob or File, even small ones.
+The latter throws when unavailable or used with `--replace-input`. Byte arrays always use MEMFS.
+Outputs and QPDF working data still consume memory. For large documents, extract a page range
+at a time to limit the amount of output held at once.
+
 ## CLI results and errors
 
 ```ts
@@ -120,12 +176,16 @@ const result = await qpdf.exec(["/in.pdf", "--linearize", "/out.pdf"], {
 
 - `exec(args, options)` resolves with `{ exitCode, stdout, stderr, files }` for exit codes 0 and 3.
   For ordinary rewrites, 3 means completion with warnings.
-- Other CLI statuses reject with an `Error` carrying the same four fields. Loading failures,
+- Other CLI statuses reject with a `QpdfExitError` carrying the same four fields. Loading failures,
   timeouts and worker errors can lack an exit code. For `--is-encrypted` and `--requires-password`,
   interpret the raw codes using the [QPDF status rules](https://qpdf.readthedocs.io/en/stable/cli.html#exit-status).
 - Use `outputs` for specific paths or `collectDirs` for generated filenames. Files have a `name` and
   a `Uint8Array` in `data`. Large files must fit in browser memory. The worker uses a Blob URL,
   which must be allowed by your CSP.
+
+Inspect `error.code` on `QpdfError` for [stable error codes](./MIGRATION.md#stable-error-handling).
+Use integer `timeoutMs` values between 0 and 2147483647. Zero disables the worker deadline.
+`dispose()` is idempotent. Work that has already started can finish, and new calls reject.
 
 ## Self-hosting
 
@@ -143,5 +203,5 @@ try {
 }
 ```
 
-This unofficial distribution uses the [{{releaseTag}} browser-full build](https://github.com/ttomohisa/wasm-zoo/releases/tag/{{releaseTag}}).
-The package includes the release manifest, provenance, SBOM and license notices.
+This unofficial distribution uses {{sourceBuild}}.
+The package includes the build manifest, provenance, SBOM and license notices.
