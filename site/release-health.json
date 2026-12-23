@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-22T10:30:47.000Z",
+  "generatedAt": "2026-12-23T10:29:38.238Z",
   "repository": "ttomohisa/wasm-zoo",
   "pagesBase": "https://ttomohisa.github.io/wasm-zoo",
   "packages": [
@@ -155,8 +155,8 @@
         "url": "https://ttomohisa.github.io/wasm-zoo/libarchive-playground/"
       },
       "freshness": {
-        "state": "ok",
-        "label": "Current"
+        "state": "warn",
+        "label": "Update available"
       },
       "npm": {
         "package": "@wasm-zoo/libarchive",
@@ -176,8 +176,8 @@
         "label": "Published 0.3.3"
       },
       "overall": {
-        "state": "ok",
-        "label": "Healthy"
+        "state": "warn",
+        "label": "Upstream review"
       }
     },
     {
@@ -477,12 +477,12 @@
     {
       "slug": "qpdf",
       "name": "QPDF",
-      "tag": "qpdf-v0.1.2",
+      "tag": "qpdf-v1.0.0",
       "release": {
         "state": "ok",
         "label": "Assets present",
-        "url": "https://github.com/ttomohisa/wasm-zoo/releases/tag/qpdf-v0.1.2",
-        "publishedAt": "2026-12-07T16:39:46Z",
+        "url": "https://github.com/ttomohisa/wasm-zoo/releases/tag/qpdf-v1.0.0",
+        "publishedAt": "2026-12-23T04:03:50Z",
         "assetCount": 6,
         "missingAssets": []
       },
@@ -498,8 +498,8 @@
       "buildGate": {
         "state": "ok",
         "label": "Passed",
-        "url": "https://github.com/ttomohisa/wasm-zoo/actions/runs/47868666963",
-        "runId": 47868666963
+        "url": "https://github.com/ttomohisa/wasm-zoo/actions/runs/51242703846",
+        "runId": 51242703846
       },
       "playground": {
         "state": "ok",
@@ -507,29 +507,29 @@
         "url": "https://ttomohisa.github.io/wasm-zoo/qpdf-playground/"
       },
       "freshness": {
-        "state": "warn",
-        "label": "Update available"
+        "state": "ok",
+        "label": "Current"
       },
       "npm": {
         "package": "@wasm-zoo/qpdf",
-        "expectedVersion": "0.1.2",
-        "registryVersion": "0.1.2",
-        "registryLatest": "0.1.2",
-        "registryShasum": "1c63ab2ef2566c54e993065b3e8c343f5028215b",
-        "recordedShasum": "1c63ab2ef2566c54e993065b3e8c343f5028215b",
+        "expectedVersion": "1.0.0",
+        "registryVersion": "1.0.0",
+        "registryLatest": "1.0.0",
+        "registryShasum": "3f46de46070004eca2200688f117455200665ce5",
+        "recordedShasum": "3f46de46070004eca2200688f117455200665ce5",
         "shasumMatch": true,
-        "sourceReleaseTag": "qpdf-v0.1.2",
-        "sourceReleaseAsset": "qpdf-browser-full-12.4.3-zoo-0.1.2.zip",
-        "packageReleaseTag": "qpdf-v0.1.2",
+        "sourceReleaseTag": "qpdf-v1.0.0",
+        "sourceReleaseAsset": "qpdf-browser-full-12.4.4-zoo-1.0.0.zip",
+        "packageReleaseTag": "qpdf-v1.0.0",
         "sourceCurrent": true,
         "intentionalPin": false,
         "updatePending": false,
         "state": "ok",
-        "label": "Published 0.1.2"
+        "label": "Published 1.0.0"
       },
       "overall": {
-        "state": "warn",
-        "label": "Upstream review"
+        "state": "ok",
+        "label": "Healthy"
       }
     }
   ],
