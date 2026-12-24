@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-23T10:29:38.238Z",
+  "generatedAt": "2026-12-24T10:42:35.899Z",
   "repository": "ttomohisa/wasm-zoo",
   "pagesBase": "https://ttomohisa.github.io/wasm-zoo",
   "packages": [
@@ -125,12 +125,12 @@
     {
       "slug": "libarchive",
       "name": "libarchive",
-      "tag": "libarchive-v0.3.3",
+      "tag": "libarchive-v0.3.4",
       "release": {
         "state": "ok",
         "label": "Assets present",
-        "url": "https://github.com/ttomohisa/wasm-zoo/releases/tag/libarchive-v0.3.3",
-        "publishedAt": "2026-11-08T14:13:00Z",
+        "url": "https://github.com/ttomohisa/wasm-zoo/releases/tag/libarchive-v0.3.4",
+        "publishedAt": "2026-12-24T07:14:15Z",
         "assetCount": 6,
         "missingAssets": []
       },
@@ -146,8 +146,8 @@
       "buildGate": {
         "state": "ok",
         "label": "Passed",
-        "url": "https://github.com/ttomohisa/wasm-zoo/actions/runs/42488027914",
-        "runId": 42488027914
+        "url": "https://github.com/ttomohisa/wasm-zoo/actions/runs/51532685909",
+        "runId": 51532685909
       },
       "playground": {
         "state": "ok",
@@ -155,29 +155,29 @@
         "url": "https://ttomohisa.github.io/wasm-zoo/libarchive-playground/"
       },
       "freshness": {
-        "state": "warn",
-        "label": "Update available"
+        "state": "ok",
+        "label": "Current"
       },
       "npm": {
         "package": "@wasm-zoo/libarchive",
-        "expectedVersion": "0.3.3",
-        "registryVersion": "0.3.3",
-        "registryLatest": "0.3.3",
-        "registryShasum": "9ca67a5f1af2cc5ee4936d2a17cfa66b1a861e5e",
-        "recordedShasum": "9ca67a5f1af2cc5ee4936d2a17cfa66b1a861e5e",
+        "expectedVersion": "0.3.4",
+        "registryVersion": "0.3.4",
+        "registryLatest": "0.3.4",
+        "registryShasum": "e5c5a26c9b37bdf0f0c6fde6676a92f9ccf05dd9",
+        "recordedShasum": "e5c5a26c9b37bdf0f0c6fde6676a92f9ccf05dd9",
         "shasumMatch": true,
-        "sourceReleaseTag": "libarchive-v0.3.3",
-        "sourceReleaseAsset": "libarchive-browser-full-3.8.11-zoo-0.3.3.zip",
-        "packageReleaseTag": "libarchive-v0.3.3",
+        "sourceReleaseTag": "libarchive-v0.3.4",
+        "sourceReleaseAsset": "libarchive-browser-full-3.8.12-zoo-0.3.4.zip",
+        "packageReleaseTag": "libarchive-v0.3.4",
         "sourceCurrent": true,
         "intentionalPin": false,
         "updatePending": false,
         "state": "ok",
-        "label": "Published 0.3.3"
+        "label": "Published 0.3.4"
       },
       "overall": {
-        "state": "warn",
-        "label": "Upstream review"
+        "state": "ok",
+        "label": "Healthy"
       }
     },
     {
@@ -534,8 +534,8 @@
     }
   ],
   "summary": {
-    "healthy": 8,
-    "warning": 1,
+    "healthy": 9,
+    "warning": 0,
     "pending": 0,
     "error": 0,
     "supplyChainPublished": 9,

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-23T10:29:23.752Z",
-  "hasUpdates": true,
+  "generatedAt": "2026-12-24T10:42:21.477Z",
+  "hasUpdates": false,
   "packages": [
     {
       "slug": "ffmpeg",
@@ -60,19 +60,19 @@
       "slug": "libarchive",
       "name": "libarchive",
       "status": "ok",
-      "pinned": "3.8.11",
-      "pinnedRef": "v3.8.11",
-      "pinnedReleased": "2026-10-30",
+      "pinned": "3.8.12",
+      "pinnedRef": "v3.8.12",
+      "pinnedReleased": "2026-12-22",
       "latest": "3.8.12",
       "latestRef": "v3.8.12",
       "latestCommit": "68acf70c1fb6e490e45bbd0c29590945c29a069d",
       "latestReleased": "2026-12-22T14:42:42Z",
-      "updateAvailable": true,
-      "lagDays": 53,
+      "updateAvailable": false,
+      "lagDays": 0,
       "gap": {
-        "kind": "behind",
-        "label": "Update available",
-        "versionsBehind": 1
+        "kind": "current",
+        "label": "Current",
+        "versionsBehind": 0
       },
       "url": "https://github.com/libarchive/libarchive/releases/tag/v3.8.12",
       "candidate": {
