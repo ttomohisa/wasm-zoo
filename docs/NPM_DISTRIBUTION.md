@@ -123,7 +123,7 @@ ImageMagick 0.4.6 is published after separate Trusted Publisher staging and main
 | npm package | npm version | upstream | Zoo builder | source Release | state |
 | --- | ---: | ---: | ---: | --- | --- |
 | `@wasm-zoo/jq` | `0.9.1` | jq 1.8.2 | `0.9.0` | `jq-v0.9.0` | published |
-| `@wasm-zoo/libarchive` | `0.3.3` | libarchive 3.8.11 | `0.3.3` | `libarchive-v0.3.3` / `browser-full` | published |
+| `@wasm-zoo/libarchive` | `0.3.4` | libarchive 3.8.12 | `0.3.4` | `libarchive-v0.3.4` / `browser-full` | published |
 | `@wasm-zoo/imagemagick` | `0.4.10` | ImageMagick 7.1.2-38 | `0.4.10` | `imagemagick-v0.4.10` / `browser-full` | published |
 | `@wasm-zoo/ghostscript` | `0.7.3` | Ghostscript 10.08.1 | `0.7.3` | `ghostscript-v0.7.3` / `browser-full` | published |
 | `@wasm-zoo/libvips` | `0.5.4` | libvips 8.19.0 | `0.5.4` | `libvips-v0.5.4` / `browser-core` | published |
