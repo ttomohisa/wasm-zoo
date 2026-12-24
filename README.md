@@ -77,7 +77,7 @@ All eight packages retain review-only automatic candidate contracts. libvips rem
 | Package | Upstream | Zoo builder | Browser profile | Playground | npm rollout |
 | --- | --- | --- | --- | --- | --- |
 | FFmpeg | 9.1 | 0.2.9 | `browser-full`, `browser-full-gpl` | yes | `@wasm-zoo/ffmpeg@0.2.9` |
-| libarchive | 3.8.12 | 0.3.4 | `browser-full` | yes | `@wasm-zoo/libarchive@0.3.3` |
+| libarchive | 3.8.12 | 0.3.4 | `browser-full` | yes | `@wasm-zoo/libarchive@0.3.4` |
 | ImageMagick | 7.1.2-38 | 0.4.10 | `browser-full` | yes | `@wasm-zoo/imagemagick@0.4.10` |
 | libvips | 8.19.0 | 0.5.4 | `browser-core`, `browser-full` | yes | `@wasm-zoo/libvips@0.5.4` |
 | Ghostscript | 10.08.1 | 0.7.3 | `browser-full` | yes | `@wasm-zoo/ghostscript@0.7.3` |

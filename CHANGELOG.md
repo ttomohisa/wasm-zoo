@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- record @wasm-zoo/libarchive@0.3.4 publication from libarchive-v0.3.4; verified Registry SHA-1 `e5c5a26c9b37bdf0f0c6fde6676a92f9ccf05dd9` against the staged tarball;
+
 - promote libarchive 3.8.12 to builder 0.3.4 after the isolated upstream candidate build and browser smoke test passed, moving the reviewed source pin to exact commit `68acf70c1fb6e490e45bbd0c29590945c29a069d`;
 
 - record @wasm-zoo/qpdf@1.0.0 publication from qpdf-v1.0.0; verified Registry SHA-1 `3f46de46070004eca2200688f117455200665ce5` against the staged tarball;
