@@ -77,7 +77,7 @@ All eight packages retain review-only automatic candidate contracts. libvips rem
 | Package | Upstream | Zoo builder | Browser profile | Playground | npm rollout |
 | --- | --- | --- | --- | --- | --- |
 | FFmpeg | 9.1 | 0.2.9 | `browser-full`, `browser-full-gpl` | yes | `@wasm-zoo/ffmpeg@0.2.9` |
-| libarchive | 3.8.11 | 0.3.3 | `browser-full` | yes | `@wasm-zoo/libarchive@0.3.3` |
+| libarchive | 3.8.12 | 0.3.4 | `browser-full` | yes | `@wasm-zoo/libarchive@0.3.3` |
 | ImageMagick | 7.1.2-38 | 0.4.10 | `browser-full` | yes | `@wasm-zoo/imagemagick@0.4.10` |
 | libvips | 8.19.0 | 0.5.4 | `browser-core`, `browser-full` | yes | `@wasm-zoo/libvips@0.5.4` |
 | Ghostscript | 10.08.1 | 0.7.3 | `browser-full` | yes | `@wasm-zoo/ghostscript@0.7.3` |
@@ -246,7 +246,7 @@ Release tag:
 ffmpeg-v0.2.9
 ```
 
-## libarchive 3.8.11
+## libarchive 3.8.12
 
 WASM Zoo v0.3.0 adds upstream libarchive command-line tools as the second available package:
 
@@ -284,8 +284,8 @@ Linux/macOS:
 Release tag after the real build passes:
 
 ```text
-git tag -a libarchive-v0.3.3 -m "WASM Zoo libarchive v0.3.3"
-git push origin libarchive-v0.3.3
+git tag -a libarchive-v0.3.4 -m "WASM Zoo libarchive v0.3.4"
+git push origin libarchive-v0.3.4
 ```
 
 The release workflow rebuilds from the exact pin, runs the Chromium smoke test, publishes binary/source/checksum assets, then asks the Pages workflow to refresh the libarchive Playground.
@@ -298,7 +298,7 @@ The thin wrapper keeps the CLI surface generic:
 
 ```js
 const archive = WasmZooLibarchive.loadHosted({
-  baseUrl: "/assets/libarchive/3.8.11/browser-full/"
+  baseUrl: "/assets/libarchive/3.8.12/browser-full/"
 });
 
 const result = await archive.exec("bsdtar", [
@@ -349,11 +349,11 @@ The catalog still works when no local Wasm build has been staged.
 
 Every metadata-enabled package release includes a binary ZIP, corresponding source/build recipe, build information, standalone provenance/SBOM assets and `SHA256SUMS.txt`. Releases published before the v0.8.0 contract remain valid and gain these standalone files on their next package release.
 
-libarchive v0.3.2 uses:
+libarchive v0.3.4 uses:
 
 ```text
-libarchive-browser-full-3.8.11-zoo-0.3.3.zip
-libarchive-sources-3.8.11-zoo-0.3.3.tar.gz
+libarchive-browser-full-3.8.12-zoo-0.3.4.zip
+libarchive-sources-3.8.12-zoo-0.3.4.tar.gz
 BUILDINFO-browser-full.txt
 provenance-browser-full.json
 sbom-browser-full.cdx.json
