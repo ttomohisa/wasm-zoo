@@ -349,7 +349,7 @@ The catalog still works when no local Wasm build has been staged.
 
 Every metadata-enabled package release includes a binary ZIP, corresponding source/build recipe, build information, standalone provenance/SBOM assets and `SHA256SUMS.txt`. Releases published before the v0.8.0 contract remain valid and gain these standalone files on their next package release.
 
-libarchive v0.3.2 uses:
+libarchive v0.3.4 uses:
 
 ```text
 libarchive-browser-full-3.8.12-zoo-0.3.4.zip
