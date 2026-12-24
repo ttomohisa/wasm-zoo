@@ -336,6 +336,7 @@ jobs:
           echo "[OK] Published-only, checksum-verified Zstandard $tag Playground staged"
 
       - name: Upload Pages artifact
+        id: upload
         uses: actions/upload-pages-artifact@v5
         with:
           # A rerun keeps the workflow run ID but increments run_attempt.
@@ -343,6 +344,38 @@ jobs:
           # multiple artifacts with the same name for deploy-pages to reject.
           name: github-pages-${{ github.run_attempt }}
           path: site
+
+      # deploy-pages lists artifacts immediately and fails on an empty result.
+      # Allow a short propagation delay even if the REST API is already current.
+      - name: Wait for the uploaded Pages artifact
+        timeout-minutes: 1
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
+        run: |
+          set -euo pipefail
+          : "${ARTIFACT_ID:?Missing Pages upload ID}"
+          endpoint="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$ARTIFACT_NAME"
+          for delay in 2 4 8 16; do
+            sleep "$delay"
+            artifacts=$(gh api "$endpoint")
+            if jq -e '.total_count == 0' <<< "$artifacts" >/dev/null; then
+              echo "Waiting for $ARTIFACT_NAME ($ARTIFACT_ID) to appear in this run"
+              continue
+            fi
+            jq -e '.total_count == 1 and (.artifacts[0] |
+              .name == env.ARTIFACT_NAME and (.id | tostring) == env.ARTIFACT_ID and .expired == false
+            )' <<< "$artifacts" >/dev/null || {
+              echo "::error::Expected exactly one active $ARTIFACT_NAME with ID $ARTIFACT_ID"
+              exit 1
+            }
+            exit 0
+          done
+          echo "::error::$ARTIFACT_NAME ($ARTIFACT_ID) was not listed after 30 seconds of waiting"
+          exit 1
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
