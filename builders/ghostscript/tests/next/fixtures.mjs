@@ -10,18 +10,9 @@ export function postscript(pages = 1) {
   return Buffer.from(lines.join("\n") + "\n%%EOF\n");
 }
 
-// A real uncompressed RGB scan plus a selectable text layer. Optional whitespace
-// before xref exercises random access without changing the rendered pixels.
-export function scanPdf(padding = 0) {
-  const pixels = Buffer.alloc(960 * 640 * 3);
-  for (let y = 0; y < 640; y++) {
-    for (let x = 0; x < 960; x++) {
-      const offset = (y * 960 + x) * 3;
-      pixels[offset] = x >> 2;
-      pixels[offset + 1] = y >> 2;
-      pixels[offset + 2] = ((x >> 5) ^ (y >> 5)) & 1 ? 70 : 190;
-    }
-  }
+// Each page has its own uncompressed synthetic RGB image and selectable text.
+// Optional whitespace before xref isolates the cost of input copies and seeks.
+export function scanPdf(padding = 0, pages = 1) {
   const parts = [Buffer.from("%PDF-1.4\n")];
   const length = () => parts.reduce((sum, part) => sum + part.length, 0);
   const offsets = [];
@@ -34,16 +25,31 @@ export function scanPdf(padding = 0) {
     parts.push(Buffer.from("\nendobj\n"));
   }
   add("/Type /Catalog /Pages 2 0 R");
-  add("/Type /Pages /Kids [3 0 R] /Count 1");
-  add("/Type /Page /Parent 2 0 R /MediaBox [0 0 240 160] /Contents 4 0 R " +
-    "/Resources << /XObject << /Im 5 0 R >> /Font << /F 6 0 R >> >>");
-  add("", Buffer.from("q 240 0 0 160 0 0 cm /Im Do Q\nBT /F 14 Tf 12 12 Td (Zoo scan) Tj ET\n"));
-  add("/Type /XObject /Subtype /Image /Width 960 /Height 640 /ColorSpace /DeviceRGB /BitsPerComponent 8", pixels);
+  const pageIds = Array.from({ length: pages }, (_, i) => 3 + 3 * i);
+  const font = 3 + 3 * pages;
+  add("/Type /Pages /Kids [" + pageIds.map(id => id + " 0 R").join(" ") + "] /Count " + pages);
+  for (const [i, id] of pageIds.entries()) {
+    const pixels = Buffer.alloc(960 * 640 * 3);
+    for (let y = 0; y < 640; y++) {
+      for (let x = 0; x < 960; x++) {
+        const offset = (y * 960 + x) * 3;
+        pixels[offset] = ((x >> 2) + 8 * i) % 256;
+        pixels[offset + 1] = y >> 2;
+        pixels[offset + 2] = ((x >> 5) ^ (y >> 5)) & 1 ? 70 : 190;
+      }
+    }
+    add("/Type /Page /Parent 2 0 R /MediaBox [0 0 240 160] /Contents " + (id + 1) + " 0 R " +
+      "/Resources << /XObject << /Im " + (id + 2) + " 0 R >> /Font << /F " + font + " 0 R >> >>");
+    const label = pages === 1 ? "Zoo scan" : "Zoo scan " + (i + 1);
+    add("", Buffer.from("q 240 0 0 160 0 0 cm /Im Do Q\nBT /F 14 Tf 12 12 Td (" + label + ") Tj ET\n"));
+    add("/Type /XObject /Subtype /Image /Width 960 /Height 640 /ColorSpace /DeviceRGB /BitsPerComponent 8", pixels);
+  }
   add("/Type /Font /Subtype /Type1 /BaseFont /Helvetica");
   parts.push(Buffer.alloc(padding, 32));
   const start = length();
   const entries = offsets.map(n => String(n).padStart(10, "0") + " 00000 n \n");
-  parts.push(Buffer.from("xref\n0 7\n0000000000 65535 f \n" + entries.join("") +
-    "trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n" + start + "\n%%EOF\n"));
+  const size = entries.length + 1;
+  parts.push(Buffer.from("xref\n0 " + size + "\n0000000000 65535 f \n" + entries.join("") +
+    "trailer\n<< /Size " + size + " /Root 1 0 R >>\nstartxref\n" + start + "\n%%EOF\n"));
   return Buffer.concat(parts);
 }
