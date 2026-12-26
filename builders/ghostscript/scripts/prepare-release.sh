@@ -6,6 +6,7 @@ source "$ROOT/versions.env"
 PROFILE=browser-full
 DIST="$ROOT/dist/$PROFILE"
 RELEASE="$ROOT/release"
+node "$ROOT/../../scripts/verify-npm-ghostscript-release.mjs" --input "$DIST"
 rm -rf "$RELEASE" && mkdir -p "$RELEASE"
 for file in browser-ghostscript.js wasm-zoo.mjs wasm-zoo.d.mts gs-core.js gs-core.wasm manifest.json features.json provenance.json sbom.cdx.json ghostscript-config.txt BUILDINFO.txt LICENSE-Ghostscript.txt; do
   [[ -s "$DIST/$file" ]] || { echo "Missing release input: $file" >&2; exit 1; }
@@ -38,9 +39,9 @@ cp "$ROOT"/tests/{smoke-test.html,operations.test.mjs} "$builder/tests/"
 cp "$ROOT/tests/fixtures/smoke-input.pdf" "$builder/tests/fixtures/"
 # Include the package tests and font mapping example, excluding installed
 # dependencies, user files and any local Next.js or benchmark output.
-cp "$ROOT"/tests/next/{*.mjs,*.mts,*.js,package.json,tsconfig.json} "$builder/tests/next/"
+cp "$ROOT"/tests/next/{*.mjs,*.mts,*.js,package.json,tsconfig.json,tsconfig.contract.json,tsconfig.node.json} "$builder/tests/next/"
 cp "$ROOT"/tests/next/app/*.tsx "$builder/tests/next/app/"
-cp "$ROOT"/../../scripts/{generate-build-metadata.mjs,prepare-npm-package.mjs,lib.mjs} "$recipe/scripts/"
+cp "$ROOT"/../../scripts/{generate-build-metadata.mjs,prepare-npm-package.mjs,verify-npm-ghostscript-release.mjs,lib.mjs} "$recipe/scripts/"
 cp "$ROOT"/../../packages/ghostscript/{package.json,README.npm.md,MIGRATION.md} "$recipe/packages/ghostscript/"
 cp "$ROOT"/../../{LICENSE,VERSION} "$recipe/"
 cat > "$tmp/$bundle/REBUILD.txt" <<EOF

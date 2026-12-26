@@ -7,11 +7,13 @@ on:
     paths:
       - "builders/ghostscript/**"
       - "packages/ghostscript/**"
+      - "scripts/verify-npm-ghostscript-release.mjs"
       - ".github/workflows/build-ghostscript.yml"
   pull_request:
     paths:
       - "builders/ghostscript/**"
       - "packages/ghostscript/**"
+      - "scripts/verify-npm-ghostscript-release.mjs"
       - ".github/workflows/build-ghostscript.yml"
 
 concurrency:
@@ -63,18 +65,36 @@ jobs:
           npm install --no-save --ignore-scripts --no-audit --no-fund "${tarballs[0]}"
           npm test
           node playground.mjs "$GITHUB_WORKSPACE/site"
-      - name: Check worker termination, reload and large PDF reads in WebKit
+          node input-reads.mjs chromium --large
+      - name: Check worker termination and large PDF operations in Firefox and WebKit
         working-directory: ${{ runner.temp }}/ghostscript-next
         run: |
-          npx playwright install --with-deps webkit
-          node playground.mjs "$GITHUB_WORKSPACE/site" webkit
-          node input-reads.mjs webkit
+          set -euo pipefail
+          npx playwright install --with-deps firefox webkit
+          for browser in firefox webkit; do
+            node playground.mjs "$GITHUB_WORKSPACE/site" "$browser"
+            node input-reads.mjs "$browser" --large
+          done
       - name: Rehearse source and binary packaging
         working-directory: builders/ghostscript
         run: |
           ./scripts/prepare-release.sh
           cd release
           sha256sum -c SHA256SUMS.txt
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+          package-manager-cache: false
+      - name: Check the same installed package in Node.js 20
+        working-directory: ${{ runner.temp }}/ghostscript-next
+        run: npm run test:node
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Check the same installed package in Node.js 22
+        working-directory: ${{ runner.temp }}/ghostscript-next
+        run: npm run test:node
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
         with:

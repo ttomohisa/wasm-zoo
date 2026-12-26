@@ -80,7 +80,7 @@ All eight packages retain review-only automatic candidate contracts. libvips rem
 | libarchive | 3.8.12 | 0.3.4 | `browser-full` | yes | `@wasm-zoo/libarchive@0.3.4` |
 | ImageMagick | 7.1.2-38 | 0.4.10 | `browser-full` | yes | `@wasm-zoo/imagemagick@0.4.10` |
 | libvips | 8.19.0 | 0.5.4 | `browser-core`, `browser-full` | yes | `@wasm-zoo/libvips@0.5.4` |
-| Ghostscript | 10.08.1 | 0.8.0 | `browser-full` | yes | `@wasm-zoo/ghostscript@0.7.3` |
+| Ghostscript | 10.08.1 | 1.0.0 | `browser-full` | yes | `@wasm-zoo/ghostscript@0.7.3` |
 | jq | 1.8.2 | 0.9.0 | `browser-full` | yes | `@wasm-zoo/jq@0.9.1` |
 | QPDF | 12.4.4 | 1.0.0 | `browser-full` | yes | `@wasm-zoo/qpdf@1.0.0` |
 | Zstandard | 1.6.0 | 0.3.1 | `browser-core`, `browser-full` | yes | `@wasm-zoo/zstd@0.3.1` |
@@ -512,14 +512,15 @@ The `browser-full` build keeps the upstream `gs` CLI, PDF and PostScript interpr
 the official `ghostscript-10.08.1.tar.xz` archive against its SHA-256 pin and
 records the matching `gs10.08.1` source commit.
 
-**Builder 0.8.0** adds nine typed operations for browsers and Node.js 20+, including
+**Builder 1.0.0** adds nine typed operations for browsers and Node.js 20+, including
 page rendering, compression, grayscale conversion, rasterization, text extraction,
 page counting and conversion between PDF and PostScript. Each job has fresh Wasm
 memory and files. A loaded worker can reuse compiled code, and compatible browsers
 can read large files on demand. This profile excludes Tesseract OCR.
 
-Try the [local development tarball](builders/ghostscript/README.md) for the new
-API. The package table above tracks the published npm version separately.
+The example requires `@wasm-zoo/ghostscript` 1.x. See the package table above
+for the current npm version or [build a local tarball](builders/ghostscript/README.md).
+TypeScript 5.7+ declarations are included.
 See the [migration guide](packages/ghostscript/MIGRATION.md) and
 [browser comparison](builders/ghostscript/docs/BENCHMARKS.md).
 
@@ -545,8 +546,8 @@ bash builders/ghostscript/build.sh browser-full
 Release tag:
 
 ```bash
-git tag -a ghostscript-v0.8.0 -m "WASM Zoo Ghostscript v0.8.0"
-git push origin ghostscript-v0.8.0
+git tag -a ghostscript-v1.0.0 -m "WASM Zoo Ghostscript v1.0.0"
+git push origin ghostscript-v1.0.0
 ```
 
 ### Ghostscript browser API

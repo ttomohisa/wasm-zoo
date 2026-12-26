@@ -44,10 +44,11 @@ The development command creates a private tarball in `artifacts/ghostscript/`.
 Use the local tarball for testing before the npm release.
 
 ```bash
-tarballs=("$PWD"/artifacts/ghostscript/wasm-zoo-ghostscript-*.tgz)
-test "${#tarballs[@]}" -eq 1
+source builders/ghostscript/versions.env
+tarball="$PWD/artifacts/ghostscript/wasm-zoo-ghostscript-$BUILDER_VERSION.tgz"
+test -s "$tarball"
 for browser in chromium firefox webkit; do
-  WASM_ZOO_NPM_PACKAGE_SPEC="${tarballs[0]}" npm run npm:smoke:ghostscript -- --development true --browser "$browser"
+  WASM_ZOO_NPM_PACKAGE_SPEC="$tarball" npm run npm:smoke:ghostscript -- --development true --browser "$browser"
 done
 
 site="$PWD/site"
@@ -55,10 +56,11 @@ fixture=$(mktemp -d)
 cp -R builders/ghostscript/tests/next/. "$fixture/"
 (
   cd "$fixture"
-  npm install --ignore-scripts --no-save --no-audit --no-fund "${tarballs[0]}"
+  npm install --ignore-scripts --no-save --no-audit --no-fund "$tarball"
   npx playwright install chromium
   npm test
   node playground.mjs "$site" chromium
+  node input-reads.mjs chromium --large
 )
 ```
 
@@ -68,6 +70,14 @@ rendering after both Turbopack and Webpack production builds. The Playground
 test checks the sample, downloads, dedicated module workers, mobile layout,
 cancellation and reload. It also accepts `firefox` and `webkit` when installed.
 Use Node.js 22+ for the development tools. The runtime supports Node.js 20+.
+
+The release checks exercise the declared API under browser and Node.js
+export conditions. The strict type suite compiles consumers with isolated
+browser, Web Worker and Node.js libraries on TypeScript 5.7, 5.9, 6.0 and 7.1.
+The `--large` option adds a 600 MiB stream page count, a 128 MiB stream
+rewrite, and a 74-page image PDF with over 128 MiB of real input and output.
+QPDF checks both rewrites. Text extraction checks the 74 page labels in order.
+The browser tests generate these documents locally.
 
 ## Japanese PostScript
 
@@ -90,7 +100,11 @@ bash builders/ghostscript/scripts/prepare-release.sh
 (cd builders/ghostscript/release && sha256sum -c SHA256SUMS.txt)
 ```
 
-This prepares local artifacts only. The binary archive includes the Ghostscript
+This prepares local artifacts only. The package-specific
+`scripts/verify-npm-ghostscript-release.mjs` checks source and toolchain pins,
+runtime features and the license inventory before creating the archives. The
+npm staging workflow repeats the checks on the extracted release using the
+tagged `versions.env`. The binary archive includes the Ghostscript
 license, bundled third-party notices, build manifest, provenance, SBOM and
 browser entry points. `THIRD-PARTY-LICENSES/INDEX.txt` lists source notices,
 including the FreeType terms, the JPEG README and the Droid font notice.

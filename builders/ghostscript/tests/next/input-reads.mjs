@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium, firefox, webkit } from "playwright";
 import { scanPdf } from "./fixtures.mjs";
+import { checkLargeFiles } from "./large-files.mjs";
 
 function instrument() {
   const reads = [];
@@ -49,6 +50,13 @@ const assets = new Map([["/", Buffer.from('<!doctype html><input type="file">')]
 for (const file of ["index.mjs", "wasm-zoo.mjs", "browser-ghostscript.js", "gs-core.js", "gs-core.wasm"]) {
   assets.set("/" + file, await readFile(new URL(file, root)));
 }
+const large = process.argv.includes("--large");
+if (large) {
+  const qpdf = new URL("./", import.meta.resolve("@wasm-zoo/qpdf"));
+  for (const file of ["index.mjs", "wasm-zoo.mjs", "browser-qpdf.js", "qpdf-core.js", "qpdf-core.wasm"]) {
+    assets.set("/qpdf/" + file, await readFile(new URL(file, qpdf)));
+  }
+}
 let wasmRequests = 0;
 const server = createServer((req, res) => {
   const bytes = assets.get(req.url);
@@ -67,7 +75,9 @@ try {
   await writeFile(file, pdf);
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   const engine = process.argv[2] || "chromium";
-  browser = await ({ chromium, firefox, webkit })[engine].launch();
+  browser = await ({ chromium, firefox, webkit })[engine].launch({
+    executablePath: engine === "chromium" ? process.env.GHOSTSCRIPT_WASM_BROWSER : undefined
+  });
   const page = await browser.newPage();
   await page.goto("http://127.0.0.1:" + server.address().port);
   await page.locator("input").setInputFiles(file);
@@ -122,9 +132,18 @@ try {
   }
   assert.equal(wasmRequests, 1);
   await page.evaluate(() => gs.dispose());
+  let largeRewrite;
+  if (large) {
+    // Reload without instrumentation for the release-sized input and output checks.
+    await page.reload();
+    const scan = join(directory, "scan.pdf");
+    await writeFile(scan, scanPdf(0, 74));
+    await page.locator("input").setInputFiles(scan);
+    largeRewrite = await page.evaluate(checkLargeFiles);
+  }
   console.log(JSON.stringify({ engine, version: browser.version(), inputBytes: pdf.length,
     wasmSha256: createHash("sha256").update(assets.get("/gs-core.wasm")).digest("hex"),
-    sha256: createHash("sha256").update(pdf).digest("hex"), results }, null, 2));
+    sha256: createHash("sha256").update(pdf).digest("hex"), results, largeRewrite }, null, 2));
 } finally {
   await browser?.close();
   server.close();

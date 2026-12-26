@@ -1,8 +1,8 @@
 # @wasm-zoo/ghostscript
 
 Render PDF pages, compress PDFs and convert PostScript locally with **Ghostscript {{upstreamVersion}}**.
-Browser and Node.js 20+ applications use the same TypeScript API. The package includes
-the Wasm binary. No native Ghostscript installation, upload service or cross-origin
+Browsers and Node.js 20+ use the same ESM imports. The package includes
+the Wasm binary and declarations for TypeScript 5.7+. No native Ghostscript installation, upload service or cross-origin
 isolation is required.
 
 [Try Ghostscript in the browser](https://ttomohisa.github.io/wasm-zoo/ghostscript-playground/) ·
@@ -16,6 +16,15 @@ or network deployment. This is an unofficial distribution.
 ```sh
 npm install {{installSpec}}
 ```
+
+## Version 1 API
+
+The nine operations below are available as named exports, on the default
+export and on a runtime returned by `load()`. The public contract also includes
+`exec`, `dispose`, the option and result types, and the documented error codes.
+Use `GhostscriptExitError` to read a failed CLI command's output and
+`GhostscriptError.code` to handle other execution failures. See the
+[version 1 compatibility guide](./MIGRATION.md#version-1-compatibility).
 
 ## Render a page in a browser
 
@@ -130,7 +139,7 @@ for Blobs and Files, or `"memfs"` for writable copies. Byte arrays always use
 MEMFS. Node.js uses MEMFS and rejects forced WORKERFS for Blobs. Output bytes,
 the interpreter and decoded images still need memory. The default profile
 starts at 20 MiB of Wasm memory and grows on demand. It does not include Tesseract OCR.
-The declarations use generic typed arrays from TypeScript 5.7 or newer.
+TypeScript projects can use `moduleResolution: "bundler"` or `"NodeNext"`.
 
 On a 64-page, 118 MB test PDF, the automatic mode read 23 kB to count pages
 and 2.4 MB to render the final page at 144 dpi. These are bytes read through
@@ -190,4 +199,5 @@ This package uses {{sourceBuild}}. The binary's license, third-party notices,
 build manifest, provenance and SBOM are included. In the installed package,
 see `THIRD-PARTY-LICENSES/ACKNOWLEDGMENTS.txt` and
 `THIRD-PARTY-LICENSES/Resource_CMap-NOTICES.txt`. Published GitHub Releases
-include the corresponding source archive and build recipe.
+include the corresponding source archive and build recipe. Use the build link
+above to download the matching source archive named `ghostscript-sources-*.tar.gz`.

@@ -79,11 +79,13 @@ An npm package is not a second native/WebAssembly build. `scripts/prepare-npm-pa
 
 Historical GitHub Release assets are never rewritten. npm-only wrapper/package corrections use an independent npm distribution version while retaining the exact upstream version, Zoo builder version and immutable Release identity in package metadata.
 
-### Ghostscript development build
+### Ghostscript 1.x packaging
 
-Ghostscript 0.8.0 needs the new launcher and Wasm together. The packager checks
+Ghostscript 1.0.0 needs the new launcher and Wasm together. The packager checks
 the profile, upstream and builder versions, launcher capabilities and both
-asset digests. The published npm pin and Registry checksum stay in place
+asset digests. The release-specific verifier checks the selected toolchain,
+Ghostscript source digest, output devices and license inventory. The
+published npm pin and Registry checksum stay in place
 until the separate npm review is complete.
 
 Run `bash builders/ghostscript/build.sh browser-full` followed by

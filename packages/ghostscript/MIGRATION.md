@@ -1,14 +1,41 @@
-# Migrating to @wasm-zoo/ghostscript 0.8
+# Migrating to @wasm-zoo/ghostscript 1.0
+
+## From @wasm-zoo/ghostscript 0.7.x
 
 Existing browser `load()`, `exec(args, options)`, `dispose()` and classic
 `WasmZooGhostscript.loadHosted()` calls still work. Keep the launcher and Wasm
 from the same build. Older self-hosted cores use MEMFS in auto mode. For the
-new features use the 0.8 launcher, wrappers and Wasm together.
+new features use the 1.0 launcher, wrappers and Wasm together.
 
-The single-threaded 0.8 profile omits the Tesseract engine. Earlier builds did
+The single-threaded 1.0 profile omits the Tesseract engine. Earlier builds did
 not supply its trained language data. Applications that supplied their own
 trained data should keep their OCR-capable build or run OCR separately.
 `extractText` uses `txtwrite` and reads existing text only.
+
+## Version 1 compatibility
+
+Version 1 supports ESM consumers in browsers and Node.js 20+. For TypeScript,
+use version 5.7+ with Bundler or NodeNext resolution. The package includes its
+own declarations. In Node.js read host files with `node:fs/promises` and pass
+the Buffer. In browsers pass a File directly for on-demand reads.
+
+| Entry | Public API in 1.x |
+| --- | --- |
+| `@wasm-zoo/ghostscript` | Named and default exports for the nine operations, loader, errors, package information and bundled asset URLs |
+| `@wasm-zoo/ghostscript/node` | Explicit Node.js entry with the same API |
+| `@wasm-zoo/ghostscript/self-hosted` | Browser loader, package information and errors. Call the nine operations on the loaded runtime. |
+
+The public signatures, option meanings, result shapes and documented error
+codes are stable within 1.x. Additive changes may introduce new operations
+or optional fields. The browser bridge's internal factories `createRuntime`
+and `createSharedOperations`, worker internals and cache thresholds are
+implementation details. Upstream updates can change diagnostic text, rendering,
+metadata and file sizes. Keep the original when rewriting a PDF.
+
+Page numbers start at 1. The default `renderPage` output is a PNG at 150 dpi.
+`renderPages` returns one byte array per page, in order. `pageCount` returns
+a number and `extractText` returns a string. Other operations return a
+`Uint8Array`. Use the [operation reference](./README.md#operations) for examples.
 
 ## From a direct Emscripten factory
 
@@ -63,7 +90,9 @@ inspect both streams.
 
 Invalid arguments reject with TypeError or RangeError. Use the raw CLI for inputs that require unusual format detection. An abort or timeout
 terminates only the affected worker. The loaded runtime can start another job.
-A successful exit can still include warnings. Use `onStderr` to capture them.
+Only exit code 0 resolves. Every nonzero status rejects with
+`GhostscriptExitError`. A successful exit can still include warnings. Use
+`onStdout` and `onStderr` to capture both streams.
 
 The npm root selects a Node.js worker thread under Node.js 20+. Browser-only
 self-hosting remains available through `@wasm-zoo/ghostscript/self-hosted`.

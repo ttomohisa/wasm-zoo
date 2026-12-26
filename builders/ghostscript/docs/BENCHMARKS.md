@@ -1,4 +1,8 @@
-# Ghostscript 0.8.0 browser comparison
+# Ghostscript browser comparison
+
+These measurements used the private 0.8.0 candidate for the 1.0 API.
+The raw files retain the version actually tested. The commands below
+run the same comparison with the current development package.
 
 On a **118 MB local PDF**, the 0.8.0 build rendered the last page in
 **139.70 ms** at the median. The next fastest package took 256.55 ms
@@ -258,7 +262,8 @@ Only the disposable fixture needs the peer packages.
 ```bash
 bash builders/ghostscript/build.sh browser-full
 npm run npm:ghostscript:dev
-tarball="$PWD/artifacts/ghostscript/wasm-zoo-ghostscript-0.8.0.tgz"
+source builders/ghostscript/versions.env
+tarball="$PWD/artifacts/ghostscript/wasm-zoo-ghostscript-$BUILDER_VERSION.tgz"
 site="$PWD/site"
 fixture=$(mktemp -d)
 cp -R builders/ghostscript/tests/next/. "$fixture/"
@@ -267,10 +272,10 @@ npm install --ignore-scripts --no-save --no-audit --no-fund "$tarball" \
   gs-baseline@npm:@wasm-zoo/ghostscript@0.7.3 \
   @okathira/ghostpdl-wasm@1.1.0 @jspawn/ghostscript-wasm@0.0.2
 npx playwright install chromium
-node compare.mjs comparison-0.8.0.json
+node compare.mjs "comparison-$BUILDER_VERSION.json"
 node compare.mjs --stress
 node input-reads.mjs chromium
-node compare.mjs --proofs > rewrites-0.8.0.json
+node compare.mjs --proofs > "rewrites-$BUILDER_VERSION.json"
 node playground.mjs "$site" chromium
 ```
 
