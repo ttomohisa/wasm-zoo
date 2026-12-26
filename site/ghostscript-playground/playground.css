@@ -9,3 +9,9 @@
 .run-button[data-running=true]{background:#9e361f;color:white}
 
 #log.log-output{height:auto;min-height:110px;max-height:min(430px,48vh)}
+.gs-example{margin-top:20px;border-top:1px solid var(--line);padding-top:16px;font-size:13px}
+.gs-example>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gs-example button{border:0;border-radius:8px;background:var(--accent-soft);color:var(--accent);font:inherit;font-size:11px;font-weight:700;padding:7px 10px;cursor:pointer}
+.gs-example button:hover{background:var(--accent);color:white}
+.gs-example pre{margin:10px 0 7px;padding:12px;background:#f6f6f2;border-radius:10px;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
+.gs-example a,.panel-note a{color:var(--accent);text-decoration:underline;text-underline-offset:3px;font-size:11px;font-weight:600}

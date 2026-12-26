@@ -79,6 +79,18 @@ An npm package is not a second native/WebAssembly build. `scripts/prepare-npm-pa
 
 Historical GitHub Release assets are never rewritten. npm-only wrapper/package corrections use an independent npm distribution version while retaining the exact upstream version, Zoo builder version and immutable Release identity in package metadata.
 
+### Ghostscript development build
+
+Ghostscript 0.8.0 needs the new launcher and Wasm together. The packager checks
+the profile, upstream and builder versions, launcher capabilities and both
+asset digests. The published npm pin and Registry checksum stay in place
+until the separate npm review is complete.
+
+Run `bash builders/ghostscript/build.sh browser-full` followed by
+`npm run npm:ghostscript:dev` to pack a private local build. See the
+[integration tests](../builders/ghostscript/README.md#build-and-test) and
+[migration guide](../packages/ghostscript/MIGRATION.md).
+
 ### QPDF wrapper preview
 
 The 0.3.0 preview adds one-shot PDF operations to the bundler entry. Both entries expose the same methods on the runtime returned by `load()`. The adapter implements the methods using the existing CLI wrapper. The package generator uses `npm.runtime.operations` to export one-shot functions that release their runtime after each call.

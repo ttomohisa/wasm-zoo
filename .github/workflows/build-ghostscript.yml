@@ -62,6 +62,7 @@ jobs:
           cd "$RUNNER_TEMP/ghostscript-next"
           npm install --no-save --ignore-scripts --no-audit --no-fund "${tarballs[0]}"
           npm test
+          node playground.mjs "$GITHUB_WORKSPACE/site"
       - name: Rehearse source and binary packaging
         working-directory: builders/ghostscript
         run: |

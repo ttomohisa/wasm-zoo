@@ -3,6 +3,7 @@ const runButton = $("#run"), loadButton = $("#load-core"), sampleButton = $("#sa
 const input = $("#input-file"), argsInput = $("#args"), outputInput = $("#output-name");
 const logHost = $("#log"), status = $("#runtime-status"), coreStatus = $("#core-status");
 const downloadArea = $("#download-area"), preview = $("#preview");
+const example = $("#example"), exampleCode = $("#example-code"), copyButton = $("#copy-example");
 const presetButtons = document.querySelectorAll("[data-preset]");
 const objectUrls = [];
 let base, manifest, loading, active;
@@ -57,6 +58,7 @@ async function loadRuntime() {
       .then(api => api.load({ precompile: manifest.runtime?.precompile === true }))
       .then(runtime => {
         setCore("Loaded", "ready");
+        loadButton.textContent = "Unload Ghostscript";
         return runtime;
       }).catch(error => {
         loading = undefined;
@@ -114,6 +116,44 @@ const presets = {
   pdfps: ["-sDEVICE=ps2write", "output.ps"],
   version: ["--version", "unused.bin"]
 };
+
+// Only offer snippets for known presets. Never copy filenames, user-supplied
+// PostScript or edited CLI arguments into executable JavaScript.
+const examples = {
+  render: ["renderPage", "png", "{ page: 1, dpi: 150 }"],
+  jpeg: ["renderPage", "jpeg", '{ page: 1, dpi: 150, format: "jpeg", jpegQuality: 85 }'],
+  optimize: ["compressPdf", "pdf", '{ preset: "ebook" }'],
+  gray: ["grayscalePdf", "pdf"],
+  raster: ["rasterizePdf", "pdf", "{ dpi: 150 }"],
+  text: ["extractText", "text"],
+  pspdf: ["postscriptToPdf", "pdf"],
+  pdfps: ["pdfToPostscript", "ps"]
+};
+function showExample(key) {
+  example.hidden = !examples[key];
+  if (example.hidden) return;
+  const [fn, output, options] = examples[key];
+  const args = options ? "file,\n  " + options + "\n" : "file";
+  exampleCode.textContent = "import { " + fn + " }\n  from \"@wasm-zoo/ghostscript\";\n\n" +
+    "const " + output + " = await " + fn + "(" + args + ");";
+  copyButton.textContent = "Copy code";
+}
+copyButton.addEventListener("click", async () => {
+  const code = exampleCode.textContent;
+  try {
+    await navigator.clipboard.writeText(code);
+    if (exampleCode.textContent === code) copyButton.textContent = "Copied";
+  } catch {
+    if (exampleCode.textContent !== code) return;
+    const range = document.createRange();
+    range.selectNodeContents(exampleCode);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    copyButton.textContent = "Code selected";
+  }
+});
+
 function selectPreset(key) {
   const [args, output] = presets[key];
   argsInput.value = key === "version" ? args :
@@ -121,6 +161,7 @@ function selectPreset(key) {
   outputInput.value = "/out/" + output;
   input.accept = key === "pspdf" ? ".ps,.eps,application/postscript" : "application/pdf,.pdf";
   for (const button of presetButtons) button.setAttribute("aria-pressed", String(button.dataset.preset === key));
+  showExample(key);
 }
 
 async function sample(gs, options) {
@@ -195,16 +236,31 @@ async function run(action) {
 }
 
 for (const button of presetButtons) button.addEventListener("click", () => selectPreset(button.dataset.preset));
-argsInput.addEventListener("input", () => {
+for (const field of [argsInput, outputInput]) field.addEventListener("input", () => {
   for (const button of presetButtons) button.setAttribute("aria-pressed", "false");
+  example.hidden = true;
 });
-loadButton.addEventListener("click", () => run());
+loadButton.addEventListener("click", async () => {
+  if (!loading) return run();
+  (await loading).dispose();
+  loading = undefined;
+  loadButton.textContent = "Load Ghostscript";
+  setCore("Not loaded", "idle");
+});
 sampleButton.addEventListener("click", () => run(sample));
 runButton.addEventListener("click", () => run(command));
 
 try {
   const catalog = await (await read("../catalog.json")).json();
-  const { upstream } = catalog.packages.find(pkg => pkg.slug === "ghostscript");
+  const { upstream, npm } = catalog.packages.find(pkg => pkg.slug === "ghostscript");
+  const guide = $("#package-guide");
+  if (npm.nextVersion && npm.nextVersion === npm.development?.version) {
+    guide.href = "https://github.com/ttomohisa/wasm-zoo/tree/main/builders/ghostscript#build-and-test";
+    guide.textContent = "Build " + npm.nextVersion + " locally for this API · npm is at " + npm.version;
+  } else {
+    guide.href = "https://www.npmjs.com/package/@wasm-zoo/ghostscript";
+    guide.textContent = "Install @wasm-zoo/ghostscript " + npm.version + " from npm";
+  }
   base = new URL("../assets/ghostscript/" + upstream.version + "/browser-full/", location.href);
   manifest = await (await read(new URL("manifest.json", base))).json();
   const summary = $("#manifest-summary");

@@ -15,7 +15,12 @@
     <div class="playground-panel controls-panel"><div class="panel-heading"><div><span class="eyebrow">01 · Core</span><h2>Ghostscript browser-full</h2></div><span id="core-status" class="core-status">Not loaded</span></div><div id="manifest-summary" class="manifest-summary"><span>Loading release manifest…</span></div><button id="load-core" disabled class="primary-button" type="button">Load Ghostscript</button>
       <button id="sample" type="button" class="sample-button" disabled>Try a sample PDF</button>
       <p class="panel-note">The sample converts a PostScript color chart to PDF and renders the first page. You can then try the other conversions on it.</p>
-      <p class="panel-note">The published Wasm binary is AGPL-3.0-or-later. CUPS, GTK/X11, fontconfig and other desktop integrations are intentionally not part of this browser profile.</p></div>
+      <div id="example" class="gs-example" hidden>
+        <div><strong>Use in your app</strong><button type="button" id="copy-example" aria-live="polite">Copy code</button></div>
+        <pre><code id="example-code"></code></pre>
+        <a id="package-guide" rel="noreferrer"></a>
+      </div>
+      <p class="panel-note">The Wasm binary is AGPL-3.0-or-later. Review the <a href="https://www.ghostscript.com/licensing/" rel="noreferrer">licensing options</a> before deploying it.</p></div>
     <div class="playground-panel command-panel"><div class="panel-heading"><div><span class="eyebrow">02 · Command</span><h2>Choose a conversion</h2></div></div>
       <div class="preset-row">
         <button type="button" data-preset="render">PDF → PNG</button>
