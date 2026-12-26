@@ -236,6 +236,7 @@
   "npm": {
     "status": "published",
     "package": "@wasm-zoo/ghostscript",
+    "description": "Render PDF pages as PNG or JPEG, compress PDFs and convert PostScript locally with Ghostscript WebAssembly in browsers and Node.js.",
     "version": "0.7.3",
     "profile": "browser-full",
     "entry": "index.mjs",
@@ -292,7 +293,6 @@
       "optionalDirs": []
     },
     "docs": {
-      "description": "Render, compress and convert PDFs in browser and Node.js workers with Ghostscript.",
       "readmeTemplate": true,
       "guides": [
         "MIGRATION.md"

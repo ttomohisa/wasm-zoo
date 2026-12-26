@@ -8,7 +8,7 @@ export const packageInfo = Object.freeze({
   tool: "gs",
   defaultProfile: "browser-full",
   classicScript: "browser-ghostscript.js",
-  requires: Object.freeze(["browser document", "WebAssembly", "Web Worker"])
+  requires: Object.freeze(["browser document or dedicated worker", "WebAssembly", "Web Worker"])
 });
 
 export class GhostscriptError extends Error {
@@ -305,6 +305,13 @@ async function ensureLegacy(baseUrl) {
   if (globalThis.WasmZooGhostscript) return globalThis.WasmZooGhostscript;
   if (!classicPromise) {
     const scriptUrl = new URL(packageInfo.classicScript, baseUrl).href;
+    if (typeof document === "undefined") {
+      // A dedicated worker has no script elements. Use the host's URL as-is
+      // so a bundler cannot rewrite self-hosted paths into its module graph.
+      await import(/* webpackIgnore: true */ /* @vite-ignore */ scriptUrl);
+      if (!globalThis.WasmZooGhostscript) throw new Error("Ghostscript worker bridge did not initialize.");
+      return globalThis.WasmZooGhostscript;
+    }
     classicPromise = new Promise((resolve, reject) => {
       const script = document.createElement("script");
       script.src = scriptUrl;
@@ -324,11 +331,11 @@ export function isSupported() {
 
 export async function load(options = {}) {
   if (options.profile !== undefined && options.profile !== packageInfo.defaultProfile) throw new RangeError("Unsupported Ghostscript profile.");
-  if (!isSupported()) throw new GhostscriptError("GHOSTSCRIPT_LOAD", "Ghostscript requires a browser document, Web Workers and WebAssembly.");
+  if (!isSupported()) throw new GhostscriptError("GHOSTSCRIPT_LOAD", "Ghostscript requires a browser document or dedicated worker with Web Workers and WebAssembly.");
   try {
     // Production Next.js may emit root-relative asset paths and a file: module URL.
     const moduleUrl = import.meta.url;
-    const base = moduleUrl.startsWith("file:") && typeof document !== "undefined" ? document.baseURI : moduleUrl;
+    const base = moduleUrl.startsWith("file:") ? globalThis.document?.baseURI || globalThis.location?.href || moduleUrl : moduleUrl;
     const baseUrl = new URL(options.baseUrl || "./", base);
     if (!baseUrl.pathname.endsWith("/")) baseUrl.pathname += "/";
     const legacy = await ensureLegacy(baseUrl);

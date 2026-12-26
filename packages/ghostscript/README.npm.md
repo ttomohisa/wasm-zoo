@@ -25,7 +25,8 @@ export async function preview(file: File) {
 ```
 
 Vite and Next.js can emit the bundled assets. In the Next.js App Router, call the
-browser API from a Client Component event handler. A Content Security Policy must
+browser API from a Client Component event handler. Both browser entries also work
+in dedicated module workers that can create nested Web Workers. A Content Security Policy must
 permit the worker's Blob URL, the core script and WebAssembly compilation. Serve
 the Wasm as `application/wasm` to allow streaming compilation.
 
@@ -100,8 +101,10 @@ workers. One idle worker can stay warm for 30 seconds. `dispose()` is idempotent
 and releases it immediately. Already running jobs may finish. Named helpers share a runtime
 that expires after 30 idle seconds. An idle Node.js worker lets the process exit.
 
-In browsers, `inputMode: "auto"` reads File and Blob inputs of at least 8 MiB
-on demand through WORKERFS when available. Use `"workerfs"` to require that mode
+In browsers, `inputMode: "auto"` usually reads File and Blob inputs of at least
+8 MiB on demand through WORKERFS when available. For a single whole-document
+rewrite or text extraction, the threshold is 32 MiB. A single asynchronous
+copy is often faster when every page will be read. Use `"workerfs"` to require that mode
 for Blobs and Files, or `"memfs"` for writable copies. Byte arrays always use
 MEMFS. Node.js uses MEMFS and rejects forced WORKERFS for Blobs. Output bytes,
 the interpreter and decoded images still need memory. The default profile

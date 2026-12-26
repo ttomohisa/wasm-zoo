@@ -62,9 +62,11 @@ const signature = (bytes, expected) => expected.every((value, index) => bytes[in
     const bytes = new Uint8Array(pdf);
     const start = new TextDecoder("latin1").decode(bytes).indexOf("xref");
     const padding = new Blob([" ".repeat(1024 * 1024)]);
-    const count = 128;
-    const trailer = new TextDecoder().decode(bytes.subarray(start)).replace(/startxref\n\d+/, "startxref\n" + (start + padding.size * count));
-    const large = new File([bytes.subarray(0, start), ...Array(count).fill(padding), trailer], "large.pdf");
+    function paddedFile(count) {
+      const trailer = new TextDecoder().decode(bytes.subarray(start)).replace(/startxref\n\d+/, "startxref\n" + (start + padding.size * count));
+      return new File([bytes.subarray(0, start), ...Array(count).fill(padding), trailer], "large.pdf");
+    }
+    const large = paddedFile(128);
     const inputs = [];
     const options = { timeoutMs: 90000, onInput: event => inputs.push(event) };
     if (await runner.pageCount(large, options) !== 1 || inputs[0]?.mode !== "workerfs" || inputs[0].size !== large.size) {
@@ -89,6 +91,19 @@ const signature = (bytes, expected) => expected.every((value, index) => bytes[in
     if (mixed.files.map(file => width(file.data)).join() !== "200,200,240,200" ||
         inputs.slice(2).map(input => input.mode).join() !== "workerfs,workerfs,memfs") {
       throw new Error("Mixed input modes or mounted file identity failed");
+    }
+    const medium = paddedFile(8);
+    inputs.length = 0;
+    await runner.pageCount(medium, options);
+    await runner.compressPdf(medium, options);
+    await runner.compressPdf(medium, { ...options, inputMode: "workerfs" });
+    await runner.compressPdf(large, options);
+    await runner.exec(["-q", "-dSAFER", "-dNOPAUSE", "-dBATCH", "-dFirstPage=1",
+      "-sDEVICE=txtwrite", "-sOutputFile=/result.txt", "/job.pdf"], {
+      ...options, files: [{ name: "/job.pdf", data: medium }], outputs: ["/result.txt"]
+    });
+    if (inputs.map(input => input.mode).join() !== "workerfs,memfs,workerfs,workerfs,workerfs") {
+      throw new Error("Whole document thresholds, page selection or forced WORKERFS failed");
     }
     const failure = await runner.exec(["-q", "-dSAFER", "-dBATCH", "-sDEVICE=png16m", "/input.pdf"])
       .then(() => null, error => error);

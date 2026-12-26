@@ -99,6 +99,7 @@ try {
 
     const pkg = await readJson(path.join(output, "package.json"));
     need(pkg.name === npm.package, `${slug} npm package name must match metadata`);
+    if (npm.description) need(pkg.description === npm.description, `${slug} must ship its reviewed npm description`);
     need(pkg.version === npm.version, `${slug} npm package version must match metadata`);
     const npmSource = npm.source || {};
     need(pkg.wasmZoo?.upstreamVersion === (npmSource.upstreamVersion || zoo.upstream.version), `${slug} npm metadata must retain the source upstream version`);

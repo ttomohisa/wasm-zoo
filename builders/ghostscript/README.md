@@ -50,6 +50,7 @@ for browser in chromium firefox webkit; do
   WASM_ZOO_NPM_PACKAGE_SPEC="${tarballs[0]}" npm run npm:smoke:ghostscript -- --development true --browser "$browser"
 done
 
+site="$PWD/site"
 fixture=$(mktemp -d)
 cp -R builders/ghostscript/tests/next/. "$fixture/"
 (
@@ -57,13 +58,16 @@ cp -R builders/ghostscript/tests/next/. "$fixture/"
   npm install --ignore-scripts --no-save --no-audit --no-fund "${tarballs[0]}"
   npx playwright install chromium
   npm test
+  node playground.mjs "$site" chromium
 )
 ```
 
 The fixture exercises the packed API, independent qpdf output checks, TypeScript
 in bundler and NodeNext modes, Next.js static prerendering and real browser
-rendering after both Turbopack and Webpack production builds. It needs Node.js
-22+ for the development tools. The runtime supports Node.js 20+.
+rendering after both Turbopack and Webpack production builds. The Playground
+test checks the sample, downloads, dedicated module workers, mobile layout,
+cancellation and reload. It also accepts `firefox` and `webkit` when installed.
+Use Node.js 22+ for the development tools. The runtime supports Node.js 20+.
 
 ## Source and licensing
 

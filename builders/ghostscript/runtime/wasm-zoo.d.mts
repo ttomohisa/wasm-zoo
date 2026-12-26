@@ -25,7 +25,7 @@ export type GhostscriptErrorCode =
   | "GHOSTSCRIPT_ABORTED" | "GHOSTSCRIPT_DISPOSED" | "GHOSTSCRIPT_OUTPUT";
 
 export interface GhostscriptOptions {
-  /** Browser auto mode reads File/Blob inputs of at least 8 MiB on demand when available. */
+  /** Browser auto mode mounts Blobs at 8 MiB, or 32 MiB for a single full rewrite or text pass. */
   inputMode?: GhostscriptInputMode;
   onInput?: (input: { name: string; size: number; mode: "memfs" | "workerfs" }) => void;
   /** Worker deadline in integer milliseconds. Zero disables the deadline. */

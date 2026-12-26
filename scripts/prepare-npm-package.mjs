@@ -308,7 +308,7 @@ const sideEffects = [...new Set([`./${classicScript}`, ...assets.map((asset) => 
 const npmPackage = {
   name: npm.package,
   version: npm.version,
-  description: `${pkg.name} ${sourceUpstreamVersion} compiled for ${runtime.nodeEntry ? "browser and Node.js" : "browser"} WebAssembly by WASM Zoo, with Consumer API v1 and bundled runtime assets.`,
+  description: npm.description || `${pkg.name} ${sourceUpstreamVersion} compiled for ${runtime.nodeEntry ? "browser and Node.js" : "browser"} WebAssembly by WASM Zoo, with Consumer API v1 and bundled runtime assets.`,
   // Emscripten's classic .js factory exports CommonJS in Node. API entries are .mjs.
   type: runtime.nodeEntry ? "commonjs" : "module",
   ...(npm.types ? { types: "./index.d.mts" } : {}),

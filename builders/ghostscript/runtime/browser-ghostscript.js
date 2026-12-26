@@ -48,7 +48,11 @@
         if (count <= 0) return 0;
         if (count >= cache.length) return read.call(this, stream, buffer, offset, count, position);
         if (node !== stream.node || position < start || position + count > end) {
-          const n = read.call(this, stream, cache, 0, cache.length, position);
+          // PDF object lookups jump between offsets. Start with a small
+          // read and expand the window only when the stream continues.
+          const sequential = node === stream.node && position >= start && position <= end;
+          const span = sequential ? cache.length : Math.max(count, 8 * 1024);
+          const n = read.call(this, stream, cache, 0, span, position);
           node = stream.node;
           start = position;
           end = position + n;
@@ -59,17 +63,23 @@
       };
     }
 
-    async function stage({ FS, WORKERFS }, { files, dirs, inputMode, reportInputs }) {
+    async function stage({ FS, WORKERFS }, { args, files, dirs, inputMode, reportInputs }) {
       for (const dir of dirs) FS.mkdirTree(dir);
       const mounted = [];
       const available = WORKERFS && typeof FileReaderSync === "function";
+      // A single full-document rewrite or text pass usually visits every
+      // page. For moderate inputs an async copy avoids repeated sync I/O.
+      const wholeDocument = files.length === 1 &&
+        args.some(arg => /^-sDEVICE=(pdfwrite|ps2write|pdfimage24|txtwrite)$/.test(arg)) &&
+        !args.some(arg => /^-[ds](FirstPage|LastPage|PageList)(=|$)/.test(arg));
+      const threshold = (wholeDocument ? 32 : 8) * 1024 * 1024;
       for (const { name, data } of files) {
         const parent = name.lastIndexOf("/");
         if (parent > 0) FS.mkdirTree(name.slice(0, parent));
         const blob = data instanceof Blob;
         const size = blob ? data.size : data.byteLength;
         const mount = blob && (inputMode === "workerfs" ||
-          (inputMode === "auto" && available && size >= 8 * 1024 * 1024));
+          (inputMode === "auto" && available && size >= threshold));
         if (mount) {
           if (!available) throw new Error("WORKERFS requires a compatible Ghostscript core and FileReaderSync.");
           mounted.push({ name: String(mounted.length), data, path: name });
@@ -180,7 +190,8 @@
     constructor({ baseUrl, coreJsUrl, wasmUrl, precompile }, platform = browser) {
       this.capturesOutput = true;
       this.platform = platform;
-      this.baseUrl = new URL(baseUrl, platform === browser ? document.baseURI : undefined);
+      const base = platform === browser ? globalThis.document?.baseURI || globalThis.location?.href : undefined;
+      this.baseUrl = new URL(baseUrl, base);
       this.coreJsUrl = new URL(coreJsUrl || "gs-core.js", this.baseUrl).href;
       this.wasmUrl = new URL(wasmUrl || "gs-core.wasm", this.baseUrl).href;
       this.precompile = precompile;
@@ -283,8 +294,8 @@
   }
 
   if (typeof module === "object" && module.exports) module.exports = { GhostscriptRunner };
-  if (typeof window !== "undefined") {
-    window.WasmZooGhostscript = Object.freeze({
+  if (typeof window !== "undefined" || typeof WorkerGlobalScope !== "undefined") {
+    globalThis.WasmZooGhostscript = Object.freeze({
       loadHosted: config => new GhostscriptRunner(config),
       isSupported: () => typeof Worker !== "undefined" && typeof WebAssembly !== "undefined"
     });

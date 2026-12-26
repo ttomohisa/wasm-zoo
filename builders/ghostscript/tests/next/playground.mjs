@@ -17,7 +17,7 @@ for (const file of ["index.html", "app.js", "playground.css", "sample.ps"]) {
   routes.set(route + (file === "index.html" ? "" : file), join(site, "ghostscript-playground", file));
 }
 for (const file of ["styles.css", "playground.css", "catalog.json"]) routes.set("/" + file, join(site, file));
-for (const file of ["manifest.json", "wasm-zoo.mjs", "browser-ghostscript.js", "gs-core.js", "gs-core.wasm"]) {
+for (const file of ["manifest.json", "index.mjs", "wasm-zoo.mjs", "browser-ghostscript.js", "gs-core.js", "gs-core.wasm"]) {
   routes.set(base + file, new URL(file, root));
 }
 
@@ -54,6 +54,32 @@ try {
   assert.equal(await page.locator(".download-button").count(), 2);
   assert.match(await page.locator("#example-code").innerText(), /renderPage/);
 
+  // A dedicated module worker has no window or document. Exercise both
+  // browser entry points and the job worker each one creates.
+  for (const entry of ["index.mjs", "wasm-zoo.mjs"]) {
+    const count = await page.evaluate(async path => {
+      const src = 'import { load } from ' + JSON.stringify(new URL(path, location.href).href) + ';' +
+        'self.onmessage = async ({ data }) => {' +
+        '  try { const gs = await load(); self.postMessage(await gs.pageCount(data)); gs.dispose(); }' +
+        '  catch (error) { self.postMessage(String(error)); }' +
+        '};';
+      const url = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
+      const worker = new Worker(url, { type: "module" });
+      try {
+        return await new Promise((resolve, reject) => {
+          const timer = setTimeout(() => reject(new Error("Nested worker timed out")), 30_000);
+          worker.onmessage = event => { clearTimeout(timer); resolve(event.data); };
+          worker.onerror = event => { clearTimeout(timer); reject(new Error(event.message)); };
+          worker.postMessage(document.querySelector("#input-file").files[0]);
+        });
+      } finally {
+        worker.terminate();
+        URL.revokeObjectURL(url);
+      }
+    }, base + entry);
+    assert.equal(count, 1, entry + " in a dedicated worker returned " + count);
+  }
+
   await page.setViewportSize({ width: 390, height: 840 });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
   await page.locator("[data-preset=text]").click();
@@ -75,7 +101,7 @@ try {
   assert.equal(await page.locator(".download-button").count(), 1);
   assert.equal(await page.locator("#log .error").count(), 0);
   assert.deepEqual(errors, []);
-  console.log("[OK]", engine, "sample, downloads, mobile layout, snippets, text, cancellation and reload");
+  console.log("[OK]", engine, "sample, downloads, nested workers, mobile layout, snippets, text, cancellation and reload");
 } finally {
   await browser?.close();
   server.close();
