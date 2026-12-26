@@ -1988,6 +1988,7 @@
         }
       ],
       "notes": [
+        "@wasm-zoo/ghostscript@1.0.0 published from ghostscript-v1.0.0; Registry SHA-1 ac054c02e376a053c45b24c23c269518829f29b9 matches the three-browser-tested staged tarball.",
         "Builder 1.0.0 adds nine typed PDF and PostScript operations, Node.js workers, cancellation, structured errors and browser WORKERFS. This build omits Tesseract OCR. Check the npm version before using the new API.",
         "@wasm-zoo/ghostscript@0.7.3 published from ghostscript-v0.7.3; Registry SHA-1 49bce50f300f91e2e8e6e9f63e5db8f091033f12 matches the three-browser-tested staged tarball.",
         "v0.7.3 promotes Ghostscript 10.08.1 after the isolated upstream candidate build and browser smoke test passed; the reviewed upstream ref/commit and release metadata move to the candidate-tested exact pins.",
@@ -2123,7 +2124,7 @@
         "status": "published",
         "package": "@wasm-zoo/ghostscript",
         "description": "Render PDF pages as PNG or JPEG, compress PDFs and convert PostScript locally with Ghostscript WebAssembly in browsers and Node.js.",
-        "version": "0.7.3",
+        "version": "1.0.0",
         "profile": "browser-full",
         "entry": "index.mjs",
         "bundledAssets": true,
@@ -2202,12 +2203,11 @@
         ],
         "source": {
           "upstreamVersion": "10.08.1",
-          "builderVersion": "0.7.3",
-          "releaseTag": "ghostscript-v0.7.3",
-          "releaseAsset": "ghostscript-browser-full-10.08.1-zoo-0.7.3.zip",
+          "builderVersion": "1.0.0",
+          "releaseTag": "ghostscript-v1.0.0",
+          "releaseAsset": "ghostscript-browser-full-10.08.1-zoo-1.0.0.zip",
           "commit": "d473babc54891f4048a063c4d5a5893fb61d9562"
         },
-        "registryShasum": "49bce50f300f91e2e8e6e9f63e5db8f091033f12",
         "types": true,
         "development": {
           "version": "1.0.0",
@@ -2216,19 +2216,7 @@
             "THIRD-PARTY-LICENSES/INDEX.txt"
           ]
         },
-        "nextVersion": "1.0.0",
-        "pending": {
-          "version": "1.0.0",
-          "profile": "browser-full",
-          "releaseCommit": "91195d3128e388ab3c5bf6bfee799beec44c47b8",
-          "source": {
-            "upstreamVersion": "10.08.1",
-            "builderVersion": "1.0.0",
-            "releaseTag": "ghostscript-v1.0.0",
-            "releaseAsset": "ghostscript-browser-full-10.08.1-zoo-1.0.0.zip",
-            "commit": "d473babc54891f4048a063c4d5a5893fb61d9562"
-          }
-        }
+        "registryShasum": "ac054c02e376a053c45b24c23c269518829f29b9"
       }
     },
     {

@@ -139,7 +139,7 @@ ImageMagick 0.4.6 is published after separate Trusted Publisher staging and main
 | `@wasm-zoo/jq` | `0.9.1` | jq 1.8.2 | `0.9.0` | `jq-v0.9.0` | published |
 | `@wasm-zoo/libarchive` | `0.3.4` | libarchive 3.8.12 | `0.3.4` | `libarchive-v0.3.4` / `browser-full` | published |
 | `@wasm-zoo/imagemagick` | `0.4.10` | ImageMagick 7.1.2-38 | `0.4.10` | `imagemagick-v0.4.10` / `browser-full` | published |
-| `@wasm-zoo/ghostscript` | `0.7.3` | Ghostscript 10.08.1 | `0.7.3` | `ghostscript-v0.7.3` / `browser-full` | published |
+| `@wasm-zoo/ghostscript` | `1.0.0` | Ghostscript 10.08.1 | `1.0.0` | `ghostscript-v1.0.0` / `browser-full` | published |
 | `@wasm-zoo/libvips` | `0.5.4` | libvips 8.19.0 | `0.5.4` | `libvips-v0.5.4` / `browser-core` | published |
 | `@wasm-zoo/ffmpeg` | `0.2.9` | FFmpeg 9.1 | `0.2.9` | `ffmpeg-v0.2.9` / `browser-full` | published |
 | `@wasm-zoo/qpdf` | `1.0.0` | QPDF 12.4.4 | `1.0.0` | `qpdf-v1.0.0` / `browser-full` | published |
