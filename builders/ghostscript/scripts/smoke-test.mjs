@@ -101,6 +101,9 @@ async function main() {
   if (!manifest.runtime?.workerFs || !manifest.runtime.node || !manifest.runtime.precompile) {
     throw new Error("Expected Node.js, WORKERFS and compiled-module support");
   }
+  if (!Number.isInteger(manifest.runtime.initialMemory) || manifest.runtime.initialMemory > 20 * 1024 * 1024) {
+    throw new Error("Expected at most 20 MiB of initial Wasm memory");
+  }
   for (const [name, limit] of [["gs-core.wasm", 15_500_000], ["gs-core.wasm.gz", 11_100_000]]) {
     const { size } = await fsp.stat(path.join(dist, name));
     if (size !== manifest.files[name]?.bytes) throw new Error("Manifest size mismatch for " + name);

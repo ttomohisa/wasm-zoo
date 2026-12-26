@@ -87,12 +87,27 @@ try {
   await page.locator("#run").click();
   await wait();
   assert.match(await page.locator("#preview pre").innerText(), /Color and type/);
-  await page.locator("#args").fill('-q -dSAFER -dNODISPLAY -dBATCH -c "{} loop"');
+  // A rejected promise and a worker close event can both precede the
+  // actual stop. Hold a lock until the interpreter's worker goes away.
+  const [idle] = page.workers();
+  await idle.evaluate(() => new Promise((held, reject) => {
+    navigator.locks.request("gs-running", () => {
+      held();
+      return new Promise(() => {});
+    }).catch(reject);
+  }));
+  await page.locator("#args").fill('-q -dSAFER -dNODISPLAY -dBATCH -c "(STARTED) = flush {} loop"');
   assert.equal(await page.locator("#example").isVisible(), false);
   await page.locator("#run").click();
+  await page.locator("#log .stdout", { hasText: "STARTED" }).waitFor();
+  assert.equal(await page.evaluate(() => navigator.locks.request("gs-running",
+    { ifAvailable: true }, lock => Boolean(lock))), false);
   await page.getByRole("button", { name: "Cancel" }).click();
   await wait();
   assert.match(await page.locator("#log").innerText(), /Cancelled/);
+  assert.equal(await page.evaluate(() => navigator.locks.request("gs-running",
+    { signal: AbortSignal.timeout(5000) }, () => true).catch(() => false)),
+    true, "Cancelled PostScript worker still owns its lock");
   await page.locator("#load-core").click();
   await page.getByRole("button", { name: "Load Ghostscript", exact: true }).waitFor();
   await page.locator("[data-preset=jpeg]").click();

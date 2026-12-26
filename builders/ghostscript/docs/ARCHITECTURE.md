@@ -30,6 +30,14 @@ in a worker. The interpreter itself always runs in a separate job worker.
    30 idle seconds. Cancelling one waiter leaves other callers active. Idle
    timers and worker threads do not keep a Node.js process alive.
 
+WebKit can report a closed worker while a tight Wasm loop continues to
+run. The build enables Ghostscript's interrupt hook in the PostScript
+interpreter. Each time slice dispatches a local worker event, giving the
+browser a chance to act on a pending termination. The Playground test waits
+for a running loop to print a marker, cancels it and reacquires a Web Lock
+held by its worker. Long operations inside a single native operator can
+still delay shutdown. A deadline bounds the caller's wait for the worker.
+
 ## File handling and memory
 
 Typed arrays and ArrayBuffers use MEMFS. Only the submitted view is copied,
@@ -48,7 +56,7 @@ expands the read to 512 KiB. Large requests bypass the window. Private mount
 names and virtual symlinks let files with identical original names coexist
 with writable output paths. PDF helpers also inspect a small header prefix.
 
-The initial Wasm memory is 32 MiB. Growth up to 2 GiB depends on the engine
+The initial Wasm memory is 20 MiB. Growth up to 2 GiB depends on the engine
 and device. Decoded pixels, intermediate files and collected pages can still
 exhaust memory. Prefer limited page ranges and avoid unbounded concurrency.
 

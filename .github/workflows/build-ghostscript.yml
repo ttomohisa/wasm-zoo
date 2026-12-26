@@ -63,6 +63,11 @@ jobs:
           npm install --no-save --ignore-scripts --no-audit --no-fund "${tarballs[0]}"
           npm test
           node playground.mjs "$GITHUB_WORKSPACE/site"
+      - name: Check worker termination and reload in WebKit
+        working-directory: ${{ runner.temp }}/ghostscript-next
+        run: |
+          npx playwright install --with-deps webkit
+          node playground.mjs "$GITHUB_WORKSPACE/site" webkit
       - name: Rehearse source and binary packaging
         working-directory: builders/ghostscript
         run: |

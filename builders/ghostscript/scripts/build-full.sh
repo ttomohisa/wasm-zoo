@@ -22,7 +22,10 @@ BUILD_TRIPLET="$(./config.guess)"
 HOST_TRIPLET="$(emcc -dumpmachine)"
 OPT_FLAGS="-Oz -g0 -flto -ffunction-sections -fdata-sections"
 CONFIGURE_LINK_FLAGS="$OPT_FLAGS"
-FINAL_LINK_FLAGS="$OPT_FLAGS -sDEFAULT_TO_CXX=1 -sFILESYSTEM=1 -sFORCE_FILESYSTEM=1 -sEXPORTED_RUNTIME_METHODS=FS,callMain,WORKERFS -lworkerfs.js -sDYNAMIC_EXECUTION=0 -sMODULARIZE=1 -sEXPORT_NAME=createGhostscriptCore -sINVOKE_RUN=0 -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=33554432 -sMAXIMUM_MEMORY=2147483648 -sENVIRONMENT=web,worker,node -sINCOMING_MODULE_JS_API=wasmBinary,print,printErr,instantiateWasm,locateFile,thisProgram"
+# Leave room for the interpreter and common PDF operations. Raster output
+# and complex documents can grow the memory on demand.
+INITIAL_MEMORY=$((20 * 1024 * 1024))
+FINAL_LINK_FLAGS="$OPT_FLAGS -sDEFAULT_TO_CXX=1 -sFILESYSTEM=1 -sFORCE_FILESYSTEM=1 -sEXPORTED_RUNTIME_METHODS=FS,callMain,WORKERFS -lworkerfs.js -sDYNAMIC_EXECUTION=0 -sMODULARIZE=1 -sEXPORT_NAME=createGhostscriptCore -sINVOKE_RUN=0 -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=$INITIAL_MEMORY -sMAXIMUM_MEMORY=2147483648 -sENVIRONMENT=web,worker,node -sINCOMING_MODULE_JS_API=wasmBinary,print,printErr,instantiateWasm,locateFile,thisProgram"
 
 # Retain every selected file-output group and all bundled fonts and CMaps.
 # Tesseract requires threading and trained data, neither supplied by this
@@ -74,6 +77,21 @@ emcc $OPT_FLAGS -sDEFAULT_TO_CXX=1 /tmp/wasm-zoo-cxx-link.o -o /tmp/wasm-zoo-cxx
 [[ -s /tmp/wasm-zoo-cxx-link.wasm ]] || { echo "[ERROR] Emscripten C++ runtime final-link preflight failed" >&2; exit 1; }
 rm -f /tmp/wasm-zoo-cxx-link.cpp /tmp/wasm-zoo-cxx-link.o /tmp/wasm-zoo-cxx-link.js /tmp/wasm-zoo-cxx-link.wasm
 
+# WebKit can keep running a tight Wasm loop after Worker.terminate(). Give
+# the host a cancellation checkpoint at each interpreter time slice. This
+# dispatch is local to the worker and never posts messages to the page.
+cat > /tmp/gs-worker-poll.js <<'POLL'
+addToLibrary({
+  gp_check_interrupts__sig: 'ii',
+  gp_check_interrupts: (memory) => {
+    if (typeof importScripts === "function")
+      self.dispatchEvent(new Event("ghostscript-poll"));
+    return 0;
+  }
+});
+POLL
+FINAL_LINK_FLAGS+=" --js-library /tmp/gs-worker-poll.js"
+
 # Autoconf must probe the Emscripten compiler with conservative linker flags.
 # Runtime JS glue settings (MODULARIZE, EXPORT_NAME, Module APIs, memory
 # policy, etc.) are final-link concerns and can make configure's tiny conftest
@@ -110,6 +128,7 @@ grep -E "^(CC|CCAUX|CFLAGS|LDFLAGS)[[:space:]]*=" Makefile | head -n 24 || true
 hot_objects=(interp iscan idict iname gsalloc gdevpsds gsicc cmsgamma cmsintrp
              cmsxform_0 cmsopt cmslut inflate deflate inffast pngwutil)
 printf '\n%s: private CFLAGS += -O3\n' "$(printf 'obj/%s.o ' "${hot_objects[@]}")" >> Makefile
+printf '\nobj/interp.o: private CFLAGS += -DCHECK_INTERRUPTS\n' >> Makefile
 emmake make -j"$(nproc)"
 
 launcher=""
@@ -207,7 +226,7 @@ file_json() {
     "workerFs": true,
     "node": true,
     "filesystem": "MEMFS + WORKERFS",
-    "initialMemory": 33554432,
+    "initialMemory": $INITIAL_MEMORY,
     "maximumMemory": 2147483648,
     "memoryGrowth": true
   },
