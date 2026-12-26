@@ -17,3 +17,12 @@ html{scroll-behavior:auto}
 .gs-example button:hover{background:var(--accent);color:white}
 .gs-example pre{margin:10px 0 7px;padding:12px;background:#f6f6f2;border-radius:10px;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
 .gs-example a,.panel-note a{color:var(--accent);text-decoration:underline;text-underline-offset:3px;font-size:11px;font-weight:600}
+.page-controls:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px}
+.page-controls label{margin:0}
+.page-controls input{width:6.5em;padding:8px}
+.page-controls input:invalid{border-color:#9e361f}
+.page-controls span{margin-right:auto;color:var(--muted)}
+.page-controls button{border:1px solid var(--line);border-radius:9px;padding:9px;background:#f8f8f4;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.page-controls button:disabled{cursor:not-allowed;opacity:.55}
+.page-controls button:hover:enabled{background:var(--accent-soft);color:var(--accent)}
+@media(max-width:620px){.page-controls span{flex:1 0 40%}.page-controls button{flex:1}}

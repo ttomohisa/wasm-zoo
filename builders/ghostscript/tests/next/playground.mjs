@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { chromium, firefox, webkit } from "playwright";
+import { scanPdf } from "./fixtures.mjs";
 
 const [site, engine = "chromium"] = process.argv.slice(2);
 if (!site) throw new Error("Pass the repository site directory as the first argument.");
@@ -114,9 +115,56 @@ try {
   await page.locator("#run").click();
   await wait();
   assert.equal(await page.locator(".download-button").count(), 1);
+  // A real multi-page PDF exercises sparse input and page selection. Count
+  // explicitly so choosing a file alone never executes a document.
+  const file = page.locator("#input-file");
+  const number = page.getByRole("spinbutton", { name: "Page", exact: true });
+  const count = page.getByRole("button", { name: "Count pages" });
+  const last = page.getByRole("button", { name: "View last page" });
+  const book = { name: "six pages (test).pdf", mimeType: "application/pdf", buffer: scanPdf(0, 6) };
+  await file.setInputFiles(book);
+  assert.equal(await number.isVisible(), true, "No page picker for an image preset");
+  assert.equal(await page.locator(".download-button").count(), 0);
+  assert.equal(await number.inputValue(), "1");
+  assert.equal(await page.locator("#page-total").textContent(), "");
+  await count.click();
+  await wait();
+  assert.equal(await page.locator("#page-total").innerText(), "of 6");
+  assert.match(await page.locator("#example-code").innerText(), /pageCount\(file\)/);
+  assert.match(await page.locator("#log").innerText(), /through WORKERFS/);
+  await page.locator("[data-preset=render]").click();
+  await last.click();
+  await wait();
+  assert.equal(await number.inputValue(), "6");
+  assert.match(await page.locator("#example-code").innerText(), /page: 6,/);
+  assert.match(await page.locator("#args").inputValue(), /-dFirstPage=6 -dLastPage=6\b/);
+  const red = await page.locator("#preview img").evaluate(async image => {
+    await image.decode();
+    const ctx = document.createElement("canvas").getContext("2d");
+    ctx.drawImage(image, -Math.floor(image.naturalWidth / 2), -Math.floor(image.naturalHeight / 2));
+    return ctx.getImageData(0, 0, 1, 1).data[0];
+  });
+  assert.ok(Math.abs(red - 160) < 5, "Expected the pixels of page 6, got red=" + red);
+  await number.fill("7");
+  assert.equal(await number.evaluate(field => field.checkValidity()), false);
+  assert.equal(await page.locator("#example").isVisible(), false);
+  await number.fill("2");
+  await page.locator("[data-preset=jpeg]").click();
+  assert.match(await page.locator("#example-code").innerText(), /page: 2,.*jpeg/);
+  assert.match(await page.locator("#args").inputValue(), /-dFirstPage=2 -dLastPage=2\b/);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+  await file.setInputFiles({ ...book, name: "new.pdf", buffer: scanPdf() });
+  assert.equal(await number.inputValue(), "1");
+  assert.equal(await page.locator("#page-total").textContent(), "");
+  await last.click();
+  await wait();
+  assert.equal(await page.locator("#page-total").innerText(), "of 1");
+  assert.equal(await page.locator(".download-button").count(), 1);
+  await page.locator("#args").fill("--version");
+  assert.equal(await number.isVisible(), false);
   assert.equal(await page.locator("#log .error").count(), 0);
   assert.deepEqual(errors, []);
-  console.log("[OK]", engine, "sample, downloads, nested workers, mobile layout, snippets, text, cancellation and reload");
+  console.log("[OK]", engine, "sample, downloads, nested workers, mobile layout, snippets, text, cancellation, reload and page navigation");
 } finally {
   await browser?.close();
   server.close();

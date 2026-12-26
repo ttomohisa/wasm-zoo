@@ -34,6 +34,13 @@
         <button type="button" data-preset="version">Version</button>
       </div>
       <label>Local file<input id="input-file" type="file" accept="application/pdf,.pdf,.ps,application/postscript"></label>
+      <div id="page-controls" class="page-controls" hidden>
+        <label for="page-number">Page</label>
+        <input id="page-number" type="number" min="1" max="2147483647" required step="1" value="1" inputmode="numeric" aria-describedby="page-total">
+        <span id="page-total" aria-live="polite"></span>
+        <button type="button" id="count-pages" disabled>Count pages</button>
+        <button type="button" id="view-last" disabled>View last page</button>
+      </div>
       <label>CLI arguments <span class="label-hint"><code>{input}</code> and <code>{output}</code> are substituted automatically.</span><textarea id="args" rows="7" spellcheck="false">--version</textarea></label>
       <label>Output path<input id="output-name" type="text" value="/out/page.png" spellcheck="false"></label>
       <button id="run" disabled class="primary-button run-button" type="button">Run command</button><div id="download-area" class="download-area"></div>
