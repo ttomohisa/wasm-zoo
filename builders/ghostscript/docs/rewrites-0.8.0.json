@@ -1,0 +1,72 @@
+{
+  "compress": {
+    "pages": 1,
+    "inputBytes": 1844013,
+    "inputRgbSha256": "b5d53d3f30e9c272f8234355bd103e9282f40bfdea6487a099d67570cf0fd6b2",
+    "results": [
+      {
+        "key": "candidate",
+        "pdfBytes": 5325,
+        "meanAbsoluteError": 1.21864,
+        "rgbSha256": "e5e344133204bdefc0c8ff83df7e66d8b25d701415c38b9ea68644860ee492fa",
+        "textMatches": true
+      },
+      {
+        "key": "baseline",
+        "pdfBytes": 5339,
+        "meanAbsoluteError": 1.21864,
+        "rgbSha256": "e5e344133204bdefc0c8ff83df7e66d8b25d701415c38b9ea68644860ee492fa",
+        "textMatches": true
+      },
+      {
+        "key": "okathira",
+        "pdfBytes": 5335,
+        "meanAbsoluteError": 1.21864,
+        "rgbSha256": "e5e344133204bdefc0c8ff83df7e66d8b25d701415c38b9ea68644860ee492fa",
+        "textMatches": true
+      },
+      {
+        "key": "jspawn",
+        "pdfBytes": 6456,
+        "meanAbsoluteError": 1.52199,
+        "rgbSha256": "68b366ff5007714333d57870bb22b96ba9e4981296c76710c240a8b9592cedba",
+        "textMatches": true
+      }
+    ]
+  },
+  "bookCompress": {
+    "pages": 12,
+    "inputBytes": 22124672,
+    "inputRgbSha256": "002a87dc8d450f5585fb104c16ae7734966bd736bc9e21f5129c999ede8cf84e",
+    "results": [
+      {
+        "key": "candidate",
+        "pdfBytes": 39387,
+        "meanAbsoluteError": 1.2411,
+        "rgbSha256": "05e309dbe6a512bd605c3c5f331e9a5aa2dbbea4d056ae6fcebb5cd3c160a4ef",
+        "textMatches": true
+      },
+      {
+        "key": "baseline",
+        "pdfBytes": 39403,
+        "meanAbsoluteError": 1.2411,
+        "rgbSha256": "05e309dbe6a512bd605c3c5f331e9a5aa2dbbea4d056ae6fcebb5cd3c160a4ef",
+        "textMatches": true
+      },
+      {
+        "key": "okathira",
+        "pdfBytes": 39398,
+        "meanAbsoluteError": 1.2411,
+        "rgbSha256": "05e309dbe6a512bd605c3c5f331e9a5aa2dbbea4d056ae6fcebb5cd3c160a4ef",
+        "textMatches": true
+      },
+      {
+        "key": "jspawn",
+        "pdfBytes": 43020,
+        "meanAbsoluteError": 1.67316,
+        "rgbSha256": "dfb503ace46062cb4ddb43f49da24c2c13ad083425cd50b500a44208aa128f36",
+        "textMatches": true
+      }
+    ]
+  }
+}
