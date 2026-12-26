@@ -24,6 +24,11 @@ RUN --mount=type=bind,source=scripts/fetch-ghostscript.sh,target=/fetch-ghostscr
     --mount=type=bind,source=docker,target=/local \
     bash /fetch-ghostscript.sh "/local/ghostscript-${GHOSTSCRIPT_VERSION}.tar.xz"
 
+# Collect source notices without tying the compiler cache to documentation.
+FROM source AS notices
+RUN --mount=type=bind,source=scripts/stage-notices.py,target=/stage-notices.py \
+    python3 /stage-notices.py /src/ghostscript /notices
+
 FROM source AS build
 ARG BUILDER_VERSION
 ARG GHOSTSCRIPT_VERSION
@@ -47,5 +52,6 @@ RUN --mount=type=bind,source=profiles,target=/workspace/profiles \
 FROM scratch AS export
 COPY --from=build /out/ /
 COPY --from=source /src/source/ /source/
+COPY --from=notices /notices/ /THIRD-PARTY-LICENSES/
 COPY runtime/browser-ghostscript.js runtime/wasm-zoo.mjs runtime/wasm-zoo.d.mts /
 COPY tests/smoke-test.html tests/fixtures/smoke-input.pdf /

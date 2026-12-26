@@ -31,11 +31,14 @@ need(build.includes('generated Ghostscript Makefile has no LDFLAGS assignment'),
 need(build.includes('emcc $OPT_FLAGS -sDEFAULT_TO_CXX=1 /tmp/wasm-zoo-cxx-link.o'),'build must preflight the C++ runtime with the same emcc final-link mode');
 need(build.includes('Emscripten C++ runtime final-link preflight failed'),'C++ runtime preflight must fail with an actionable diagnostic');
 need(!build.includes('-pthread'),'Ghostscript browser-full must stay single-threaded ');
-need(build.includes('THIRD-PARTY-LICENSES') && build.includes('COPYRIGHT*'), 'build must collect bundled third-party license/copyright notices');
+const notices=read('scripts/stage-notices.py');
+for(const name of ['COPYRIGHT','jpeg/README','freetype/docs/FTL.TXT','DroidSansFallback.NOTICE','Resource_CMap-NOTICES.txt']) need(notices.includes(name),`notice collection missing: ${name}`);
+need(read('scripts/prepare-release.sh').includes('stage-notices.py'),'source recipe must include the notice collector');
 const runtime=read('runtime/browser-ghostscript.js');
 for(const s of ['createGhostscriptCore','gs-core.js','gs-core.wasm','WasmZooGhostscript','collectDirs','Ghostscript CLI timed out after']) need(runtime.includes(s),`runtime contract missing: ${s}`);
 need(!runtime.includes('SharedArrayBuffer'),'Ghostscript runtime must not require SharedArrayBuffer');
 const smoke=read('tests/smoke-test.html');
 for(const s of ['manifest.json','expectedVersion','-sDEVICE=png16m','-sDEVICE=pdfwrite','SMOKE_TEST_PASS_Ghostscript']) need(smoke.includes(s),`smoke contract missing: ${s}`);
 const docker=read('docker/Dockerfile'); need(docker.includes('COPY --from=source /src/source/ /source/'),'Docker export must retain the exact official source archive for AGPL handoff');
+need(docker.includes('scripts/stage-notices.py') && docker.includes('COPY --from=notices /notices/ /THIRD-PARTY-LICENSES/'),'Docker export must include bundled source notices');
 if(errors.length){console.error(`[NG] ${errors.length} Ghostscript builder check(s)`); for(const e of errors)console.error(` - ${e}`); process.exit(1);} console.log(`[OK] Ghostscript ${pins.GHOSTSCRIPT_VERSION} browser-full repository checks passed`);

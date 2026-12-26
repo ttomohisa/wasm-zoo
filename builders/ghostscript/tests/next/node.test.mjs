@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { readFile } from "node:fs/promises";
 import { check, pageCount as countWithQpdf } from "@wasm-zoo/qpdf";
 import api, * as gs from "@wasm-zoo/ghostscript";
 import * as nodeEntry from "@wasm-zoo/ghostscript/node";
@@ -36,6 +37,23 @@ test("package, node and self-hosted contracts", async t => {
   assert.equal(lines[0], version.stdout.trim());
   await assert.rejects(gs.load({ wasmUrl: "https://example.invalid/mock.wasm" }), /file:/);
   await assert.rejects(gs.load({ wasmUrl: "./missing.wasm" }), { code: "GHOSTSCRIPT_LOAD" });
+});
+
+test("the tarball preserves the license inventory and embedded resource notices", async () => {
+  const dir = new URL("./THIRD-PARTY-LICENSES/", import.meta.resolve("@wasm-zoo/ghostscript"));
+  const read = name => readFile(new URL(name, dir), "utf8");
+  for (const path of (await read("INDEX.txt")).trim().split(/\r?\n/)) {
+    assert.ok((await read(path.replace(/[ /]/g, "_"))).length, path);
+  }
+  assert.match(await read("doc_COPYING"), /GNU AFFERO GENERAL PUBLIC LICENSE/);
+  assert.match(await read("jpeg_README"), /Independent JPEG Group/);
+  assert.match(await read("freetype_docs_FTL.TXT"), /FreeType Project LICENSE/);
+  assert.match(await read("DroidSansFallback.NOTICE"), /Apache License/);
+  assert.match(await read("ACKNOWLEDGMENTS.txt"), /Independent JPEG Group/);
+  const cmaps = await read("Resource_CMap-NOTICES.txt");
+  assert.match(cmaps, /90ms-RKSJ-H/);
+  assert.match(cmaps, /Adobe Systems Incorporated/);
+  assert.match(cmaps, /Redistribution and use in source and binary forms/);
 });
 
 test("real PostScript, numeric page order, ranges and output formats", async () => {

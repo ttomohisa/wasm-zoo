@@ -82,5 +82,11 @@ bash builders/ghostscript/scripts/prepare-release.sh
 
 This prepares local artifacts only. The binary archive includes the Ghostscript
 license, bundled third-party notices, build manifest, provenance, SBOM and
-browser entry points. The source archive includes the exact official source,
+browser entry points. `THIRD-PARTY-LICENSES/INDEX.txt` lists source notices,
+including the FreeType terms, the JPEG README and the Droid font notice.
+`Resource_CMap-NOTICES.txt` groups the embedded Adobe CMap notices by source
+file. This inventory covers the upstream source archive, including components
+disabled in this build. See `features.json` for available devices and features.
+
+The source archive includes the exact official source,
 the build and packaging scripts, runtime, profile and rebuild instructions.

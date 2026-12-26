@@ -160,5 +160,7 @@ try {
 ```
 
 This package uses {{sourceBuild}}. The binary's license, third-party notices,
-build manifest, provenance and SBOM are included. Published GitHub Releases
+build manifest, provenance and SBOM are included. In the installed package,
+see `THIRD-PARTY-LICENSES/ACKNOWLEDGMENTS.txt` and
+`THIRD-PARTY-LICENSES/Resource_CMap-NOTICES.txt`. Published GitHub Releases
 include the corresponding source archive and build recipe.

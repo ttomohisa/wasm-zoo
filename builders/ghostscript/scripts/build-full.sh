@@ -258,12 +258,4 @@ Browser and Node.js targets:
 EOF_TXT
 
 cp /src/ghostscript/LICENSE /out/LICENSE-Ghostscript.txt
-mkdir -p /out/THIRD-PARTY-LICENSES
-: > /out/THIRD-PARTY-LICENSES/INDEX.txt
-while IFS= read -r -d '' notice; do
-  rel="${notice#/src/ghostscript/}"
-  safe="$(printf '%s' "$rel" | tr '/ ' '__')"
-  printf '%s\n' "$rel" >> /out/THIRD-PARTY-LICENSES/INDEX.txt
-  cp "$notice" "/out/THIRD-PARTY-LICENSES/$safe"
-done < <(find /src/ghostscript -maxdepth 5 -type f \( -iname 'LICENSE*' -o -iname 'COPYING*' -o -iname 'COPYRIGHT*' -o -iname 'NOTICE*' \) -print0 | sort -z)
 printf '[OK] Ghostscript %s %s built\n' "$GHOSTSCRIPT_VERSION" "$PROFILE"
