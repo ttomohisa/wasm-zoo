@@ -9,3 +9,4 @@ builders/*/release/
 !site/catalog.json
 !site/index.html
 site/assets/ffmpeg/
+site/assets/ghostscript/

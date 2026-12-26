@@ -83,6 +83,7 @@ async function stageGhostscript() {
     await fs.copyFile(path.join(source, name), path.join(dest, name));
   }
   await fs.copyFile(path.join(root, 'builders', 'ghostscript', 'runtime', 'browser-ghostscript.js'), path.join(dest, 'browser-ghostscript.js'));
+  await fs.copyFile(path.join(root, 'builders', 'ghostscript', 'runtime', 'wasm-zoo.mjs'), path.join(dest, 'wasm-zoo.mjs'));
   console.log('[OK] staged Ghostscript browser-full');
   return 1;
 }

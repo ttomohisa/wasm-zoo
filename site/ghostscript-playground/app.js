@@ -1,26 +1,229 @@
-const $ = (selector) => document.querySelector(selector);
-const loadButton=$('#load-core'), runButton=$('#run'), input=$('#input-file'), argsInput=$('#args'), outputInput=$('#output-name');
-const logHost=$('#log'), status=$('#runtime-status'), coreStatus=$('#core-status'), manifestSummary=$('#manifest-summary'), downloadArea=$('#download-area'), preview=$('#preview');
-let pkg, runner=null, wrapperPromise=null, objectUrls=[];
-const esc=(v='')=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const formatBytes=(bytes)=>{if(!Number.isFinite(bytes))return '—'; const units=['B','KB','MB','GB']; let n=bytes,u=0; while(n>=1024&&u<units.length-1){n/=1024;u++;} return `${n.toFixed(u===0?0:n>=10?1:2)} ${units[u]}`;};
-function splitArgs(text){const out=[];let cur='',quote='',escape=false;for(const ch of text.trim()){if(escape){cur+=ch;escape=false;continue;}if(ch==='\\'){escape=true;continue;}if(quote){if(ch===quote)quote='';else cur+=ch;continue;}if(ch==='"'||ch==="'"){quote=ch;continue;}if(/\s/.test(ch)){if(cur){out.push(cur);cur='';}continue;}cur+=ch;}if(quote)throw new Error('Unclosed quote in arguments.');if(cur)out.push(cur);return out;}
-function log(message,stream='info'){const line=document.createElement('div');line.className=`log-line ${stream}`;line.textContent=message;logHost.append(line);logHost.scrollTop=logHost.scrollHeight;}
-function setCore(text,state=''){coreStatus.textContent=text;coreStatus.dataset.state=state;}
-const assetBase=()=>new URL(`../assets/ghostscript/${pkg.upstream.version}/browser-full/`,location.href);
-async function renderManifest(){try{const r=await fetch(new URL('manifest.json',assetBase()),{cache:'no-store'});if(!r.ok)throw new Error(`Release manifest unavailable (HTTP ${r.status}).`);const m=await r.json();const wasm=m.files?.['gs-core.wasm']?.bytes;const gz=m.files?.['gs-core.wasm.gz']?.bytes;manifestSummary.innerHTML=`<strong>${esc(m.profileLabel||'Browser Full')}</strong><span>Ghostscript ${esc(m.upstream.version)}</span><span>WASM ${formatBytes(wasm)}</span><span>gzip ${formatBytes(gz)}</span>`;}catch(e){manifestSummary.innerHTML=`<span>${esc(e.message)}</span>`;}}
-function ensureWrapper(){if(window.WasmZooGhostscript)return Promise.resolve();if(wrapperPromise)return wrapperPromise;wrapperPromise=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=new URL('browser-ghostscript.js',assetBase()).href;s.onload=()=>window.WasmZooGhostscript?resolve():reject(new Error('Ghostscript runtime wrapper did not initialize.'));s.onerror=()=>reject(new Error('Could not load browser-ghostscript.js.'));document.head.append(s);});return wrapperPromise;}
-async function loadRuntime(){await ensureWrapper();if(!runner)runner=window.WasmZooGhostscript.loadHosted({baseUrl:assetBase().href});setCore('Loading…','working');await runner.load();setCore('Loaded','ready');return runner;}
-function clearOutput(){for(const u of objectUrls)URL.revokeObjectURL(u);objectUrls=[];downloadArea.textContent='';preview.textContent='';}
-function mimeFor(name){const n=name.toLowerCase();if(n.endsWith('.png'))return 'image/png';if(n.endsWith('.jpg')||n.endsWith('.jpeg'))return 'image/jpeg';if(n.endsWith('.pdf'))return 'application/pdf';return 'application/octet-stream';}
-function showFiles(files){clearOutput();for(const file of files){const blob=new Blob([file.data],{type:mimeFor(file.name)});const url=URL.createObjectURL(blob);objectUrls.push(url);const a=document.createElement('a');a.className='download-button';a.href=url;a.download=file.name.replace(/^\/+/, '').replaceAll('/','__')||'output.bin';a.textContent=`${a.download} · ${formatBytes(file.data.byteLength)}`;downloadArea.append(a);if(blob.type.startsWith('image/')){const img=document.createElement('img');img.src=url;img.alt='Ghostscript output preview';preview.append(img);}}}
-async function run(){runButton.disabled=true;loadButton.disabled=true;clearOutput();try{const file=input.files?.[0];const output=outputInput.value.trim()||'/out/output.bin';let args=splitArgs(argsInput.value);if(argsInput.value.includes('{input}')&&!file)throw new Error('This command needs an input file.');const inputPath=file?`/input/${file.name.replace(/[\\/]+/g,'_')}`:'/input/input.bin';args=args.map(v=>v.replaceAll('{input}',inputPath).replaceAll('{output}',output));const active=await loadRuntime();log(`$ gs ${args.join(' ')}`,'command');const result=await active.exec(args,{files:file?[{name:inputPath,data:file}]:[],dirs:['/input','/out'],outputs:[output],collectDirs:[],timeoutMs:60000,onLog:({stream,message})=>log(message,stream)});log(`Completed with exit code ${result.exitCode}.`,'success');showFiles(result.files);}catch(e){console.error(e);log(e.message||String(e),'error');}finally{runButton.disabled=false;loadButton.disabled=false;}}
-const presets={
- render:{args:'-dSAFER -dBATCH -dNOPAUSE -dFirstPage=1 -dLastPage=1 -sDEVICE=png16m -r150 -sOutputFile={output} {input}',out:'/out/page.png',accept:'pdf'},
- optimize:{args:'-dSAFER -dBATCH -dNOPAUSE -sDEVICE=pdfwrite -dCompatibilityLevel=1.7 -dPDFSETTINGS=/ebook -sOutputFile={output} {input}',out:'/out/optimized.pdf',accept:'pdf'},
- pspdf:{args:'-dSAFER -dBATCH -dNOPAUSE -sDEVICE=pdfwrite -sOutputFile={output} {input}',out:'/out/output.pdf',accept:'ps'},
- version:{args:'--version',out:'/out/unused.bin',accept:''}
+const $ = selector => document.querySelector(selector);
+const runButton = $("#run"), loadButton = $("#load-core"), sampleButton = $("#sample");
+const input = $("#input-file"), argsInput = $("#args"), outputInput = $("#output-name");
+const logHost = $("#log"), status = $("#runtime-status"), coreStatus = $("#core-status");
+const downloadArea = $("#download-area"), preview = $("#preview");
+const presetButtons = document.querySelectorAll("[data-preset]");
+const objectUrls = [];
+let base, manifest, loading, active;
+
+function formatBytes(bytes) {
+  if (!Number.isFinite(bytes)) return "—";
+  const units = ["B", "KiB", "MiB", "GiB"];
+  let u = 0;
+  while (bytes >= 1024 && u < units.length - 1) { bytes /= 1024; u++; }
+  return bytes.toFixed(u === 0 ? 0 : bytes >= 10 ? 1 : 2) + " " + units[u];
+}
+
+function splitArgs(text) {
+  const out = [];
+  let cur = "", quote = "", escape = false;
+  for (const ch of text.trim()) {
+    if (escape) { cur += ch; escape = false; continue; }
+    if (ch === "\\") { escape = true; continue; }
+    if (quote) { if (ch === quote) quote = ""; else cur += ch; continue; }
+    if (ch === '"' || ch === "'") { quote = ch; continue; }
+    if (/\s/.test(ch)) { if (cur) out.push(cur); cur = ""; continue; }
+    cur += ch;
+  }
+  if (quote || escape) throw new Error("Check quotes and backslashes in the arguments.");
+  if (cur) out.push(cur);
+  return out;
+}
+
+function log(message, stream = "info") {
+  const line = document.createElement("div");
+  line.className = "log-line " + stream;
+  line.textContent = message;
+  logHost.append(line);
+  logHost.scrollTop = logHost.scrollHeight;
+}
+
+function setCore(text, state) {
+  coreStatus.textContent = text;
+  coreStatus.dataset.state = state;
+}
+
+async function read(path) {
+  const response = await fetch(path, { cache: "no-store" });
+  if (!response.ok) throw new Error("Cannot load " + path + " (HTTP " + response.status + ")");
+  return response;
+}
+
+async function loadRuntime() {
+  if (!loading) {
+    setCore("Loading…", "working");
+    loading = import(new URL("wasm-zoo.mjs", base).href)
+      .then(api => api.load({ precompile: manifest.runtime?.precompile === true }))
+      .then(runtime => {
+        setCore("Loaded", "ready");
+        return runtime;
+      }).catch(error => {
+        loading = undefined;
+        setCore("Load failed", "error");
+        throw error;
+      });
+  }
+  return loading;
+}
+
+function clearOutput() {
+  for (const url of objectUrls.splice(0)) URL.revokeObjectURL(url);
+  downloadArea.replaceChildren();
+  preview.replaceChildren();
+}
+
+function showFiles(files) {
+  const types = {
+    png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg",
+    pdf: "application/pdf", ps: "application/postscript", txt: "text/plain"
+  };
+  for (const file of files) {
+    const type = types[file.name.toLowerCase().split(".").pop()] || "application/octet-stream";
+    const url = URL.createObjectURL(new Blob([file.data], { type }));
+    objectUrls.push(url);
+    const link = document.createElement("a");
+    link.className = "download-button";
+    link.href = url;
+    link.download = file.name.replace(/^\/+/, "").replaceAll("/", "__") || "output.bin";
+    link.textContent = link.download + " · " + formatBytes(file.data.byteLength);
+    downloadArea.append(link);
+    if (preview.childElementCount) continue;
+    if (type.startsWith("image/")) {
+      const img = new Image();
+      img.src = url;
+      img.alt = "Ghostscript output preview";
+      preview.append(img);
+    } else if (type === "text/plain") {
+      const pre = document.createElement("pre");
+      pre.textContent = new TextDecoder().decode(file.data.subarray(0, 8192));
+      preview.append(pre);
+    }
+  }
+}
+
+const page = "-dFirstPage=1 -dLastPage=1 -r150 ";
+const presets = {
+  render: [page + "-sDEVICE=png16m", "page.png"],
+  jpeg: [page + "-sDEVICE=jpeg -dJPEGQ=85", "page.jpg"],
+  optimize: ["-sDEVICE=pdfwrite -dPDFSETTINGS=/ebook", "optimized.pdf"],
+  gray: ["-sDEVICE=pdfwrite -sColorConversionStrategy=Gray", "gray.pdf"],
+  raster: ["-sDEVICE=pdfimage24 -r150", "raster.pdf"],
+  text: ["-sDEVICE=txtwrite -dTextFormat=3", "text.txt"],
+  pspdf: ["-sDEVICE=pdfwrite", "output.pdf"],
+  pdfps: ["-sDEVICE=ps2write", "output.ps"],
+  version: ["--version", "unused.bin"]
 };
-document.querySelectorAll('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>{const p=presets[btn.dataset.preset];argsInput.value=p.args;outputInput.value=p.out;input.accept=p.accept==='pdf'?'application/pdf,.pdf':p.accept==='ps'?'.ps,application/postscript':'application/pdf,.pdf,.ps,application/postscript';}));
-loadButton.addEventListener('click',async()=>{loadButton.disabled=true;try{await loadRuntime();}catch(e){setCore(e.message,'error');}finally{loadButton.disabled=false;}});runButton.addEventListener('click',run);
-try{const r=await fetch('../catalog.json',{cache:'no-store'});if(!r.ok)throw new Error(`Catalog HTTP ${r.status}`);const c=await r.json();pkg=c.packages.find(x=>x.slug==='ghostscript');if(!pkg)throw new Error('Ghostscript package metadata was not found.');$('#version').textContent=pkg.upstream.version;document.title=`Ghostscript ${pkg.upstream.version} Playground · WASM Zoo`;status.textContent='Ready · Worker + MEMFS';status.dataset.state='ready';await renderManifest();}catch(e){console.error(e);status.textContent=e.message;status.dataset.state='error';setCore(e.message,'error');runButton.disabled=true;loadButton.disabled=true;}
+function selectPreset(key) {
+  const [args, output] = presets[key];
+  argsInput.value = key === "version" ? args :
+    "-dSAFER -dBATCH -dNOPAUSE " + args + " -sOutputFile={output} {input}";
+  outputInput.value = "/out/" + output;
+  input.accept = key === "pspdf" ? ".ps,.eps,application/postscript" : "application/pdf,.pdf";
+  for (const button of presetButtons) button.setAttribute("aria-pressed", String(button.dataset.preset === key));
+}
+
+async function sample(gs, options) {
+  const ps = await (await read("./sample.ps")).blob();
+  const pdf = await gs.postscriptToPdf(ps, options);
+  const image = await gs.renderPage(pdf, { ...options, dpi: 144 });
+  const files = new DataTransfer();
+  files.items.add(new File([pdf], "proof.pdf", { type: "application/pdf" }));
+  input.files = files.files;
+  selectPreset("render");
+  showFiles([{ name: "proof.pdf", data: pdf }, { name: "proof.png", data: image }]);
+  log("Created proof.pdf and rendered page 1. The PDF is ready for another conversion.", "success");
+}
+
+async function command(gs, options) {
+  const file = input.files[0];
+  const output = outputInput.value.trim() || "/out/output.bin";
+  const path = "/input/" + (file?.name || "input.bin").replace(/[\\/]+/g, "_");
+  const args = splitArgs(argsInput.value).map(arg =>
+    arg.replace(/\{(input|output)\}/g, (_, key) => key === "input" ? path : output));
+  log("$ gs " + args.join(" "), "command");
+  const result = await gs.exec(args, {
+    ...options, files: file ? [{ name: path, data: file }] : [],
+    dirs: ["/input", "/out"], outputs: [output], collectDirs: ["/out"]
+  });
+  showFiles(result.files);
+  if (file?.size && /\.pdf$/i.test(file.name) && result.files.length === 1 && /\.pdf$/i.test(result.files[0].name)) {
+    const delta = (result.files[0].data.byteLength / file.size - 1) * 100;
+    log("PDF size change " + (delta > 0 ? "+" : "") + delta.toFixed(1) + "%");
+  }
+  log("Completed with exit code " + result.exitCode + ".", "success");
+}
+
+async function run(action) {
+  if (active) { active.abort(); return; }
+  const controls = [loadButton, sampleButton, input, argsInput, outputInput, ...presetButtons];
+  for (const control of controls) control.disabled = true;
+  active = new AbortController();
+  const { signal } = active;
+  if (action) {
+    clearOutput();
+    runButton.textContent = "Cancel";
+    runButton.dataset.running = "true";
+  } else runButton.disabled = true;
+  try {
+    if (action === command && argsInput.value.includes("{input}") && !input.files[0]) {
+      throw new Error("Choose a local file or try the sample PDF.");
+    }
+    const gs = await loadRuntime();
+    if (!action || signal.aborted) return;
+    const before = performance.now();
+    await action(gs, {
+      signal, timeoutMs: 60_000,
+      onLog: ({ stream, message }) => log(message, stream),
+      onInput: ({ mode, size }) => log("Reading " + formatBytes(size) + " through " + mode.toUpperCase())
+    });
+    log("Finished in " + Math.round(performance.now() - before) + " ms.");
+  } catch (error) {
+    if (!signal.aborted) log(error.message || String(error), "error");
+  } finally {
+    if (signal.aborted) log("Cancelled.");
+    active = null;
+    for (const control of controls) control.disabled = false;
+    runButton.disabled = false;
+    runButton.textContent = "Run command";
+    delete runButton.dataset.running;
+    if (action && !signal.aborted) {
+      const result = preview.childElementCount ? preview : logHost;
+      result.scrollIntoView({ block: "center" });
+    }
+  }
+}
+
+for (const button of presetButtons) button.addEventListener("click", () => selectPreset(button.dataset.preset));
+argsInput.addEventListener("input", () => {
+  for (const button of presetButtons) button.setAttribute("aria-pressed", "false");
+});
+loadButton.addEventListener("click", () => run());
+sampleButton.addEventListener("click", () => run(sample));
+runButton.addEventListener("click", () => run(command));
+
+try {
+  const catalog = await (await read("../catalog.json")).json();
+  const { upstream } = catalog.packages.find(pkg => pkg.slug === "ghostscript");
+  base = new URL("../assets/ghostscript/" + upstream.version + "/browser-full/", location.href);
+  manifest = await (await read(new URL("manifest.json", base))).json();
+  const summary = $("#manifest-summary");
+  summary.replaceChildren();
+  for (const value of [manifest.profileLabel || "Browser Full", "Ghostscript " + manifest.upstream.version,
+    "Wasm " + formatBytes(manifest.files["gs-core.wasm"].bytes),
+    "gzip " + formatBytes(manifest.files["gs-core.wasm.gz"]?.bytes)]) {
+    const item = document.createElement(summary.childElementCount ? "span" : "strong");
+    item.textContent = value;
+    summary.append(item);
+  }
+  $("#version").textContent = manifest.upstream.version;
+  document.title = "Ghostscript " + manifest.upstream.version + " Playground · WASM Zoo";
+  status.textContent = manifest.runtime?.workerFs ? "Ready · MEMFS + WORKERFS" : "Ready · MEMFS";
+  status.dataset.state = "ready";
+  runButton.disabled = loadButton.disabled = sampleButton.disabled = false;
+  selectPreset("render");
+} catch (error) {
+  status.textContent = error.message;
+  status.dataset.state = "error";
+  setCore("Unavailable", "error");
+}
