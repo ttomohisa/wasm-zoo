@@ -3,6 +3,7 @@
     "engine": "chromium",
     "version": "153.0.8010.12",
     "inputBytes": 117997174,
+    "wasmSha256": "d946882927d33ce59e637f058417eeb05f3b65fc108d74137851a7c2d05fe910",
     "sha256": "52a21b4df2cc0472560ff7a5dfd027ee99d9004869dc8154c6f9029ddd427ef3",
     "results": [
       {
@@ -12,6 +13,8 @@
         "workerReads": 1,
         "workerBytes": 117997174,
         "totalBytes": 117998202,
+        "initialWasmBytes": 20971520,
+        "finalWasmBytes": 20971520,
         "output": 64
       },
       {
@@ -21,6 +24,8 @@
         "workerReads": 4,
         "workerBytes": 22424,
         "totalBytes": 23452,
+        "initialWasmBytes": 20971520,
+        "finalWasmBytes": 20971520,
         "output": 64
       },
       {
@@ -30,6 +35,8 @@
         "workerReads": 1,
         "workerBytes": 117997174,
         "totalBytes": 117998202,
+        "initialWasmBytes": 20971520,
+        "finalWasmBytes": 30212096,
         "output": "612543f5a7d50ed1a9d3a7b060b70380355fd82fdaa65ec5e533145247eada8f"
       },
       {
@@ -39,6 +46,8 @@
         "workerReads": 73,
         "workerBytes": 2391136,
         "totalBytes": 2392164,
+        "initialWasmBytes": 20971520,
+        "finalWasmBytes": 30212096,
         "output": "612543f5a7d50ed1a9d3a7b060b70380355fd82fdaa65ec5e533145247eada8f"
       }
     ]
@@ -47,6 +56,7 @@
     "engine": "firefox",
     "version": "155.0",
     "inputBytes": 117997174,
+    "wasmSha256": "d946882927d33ce59e637f058417eeb05f3b65fc108d74137851a7c2d05fe910",
     "sha256": "52a21b4df2cc0472560ff7a5dfd027ee99d9004869dc8154c6f9029ddd427ef3",
     "results": [
       {
@@ -56,6 +66,8 @@
         "workerReads": 1,
         "workerBytes": 117997174,
         "totalBytes": 117998202,
+        "initialWasmBytes": 20971520,
+        "finalWasmBytes": 20971520,
         "output": 64
       },
       {
@@ -65,6 +77,8 @@
         "workerReads": 4,
         "workerBytes": 22424,
         "totalBytes": 23452,
+        "initialWasmBytes": 20971520,
+        "finalWasmBytes": 20971520,
         "output": 64
       },
       {
@@ -74,6 +88,8 @@
         "workerReads": 1,
         "workerBytes": 117997174,
         "totalBytes": 117998202,
+        "initialWasmBytes": 20971520,
+        "finalWasmBytes": 30212096,
         "output": "612543f5a7d50ed1a9d3a7b060b70380355fd82fdaa65ec5e533145247eada8f"
       },
       {
@@ -83,6 +99,8 @@
         "workerReads": 73,
         "workerBytes": 2391136,
         "totalBytes": 2392164,
+        "initialWasmBytes": 20971520,
+        "finalWasmBytes": 30212096,
         "output": "612543f5a7d50ed1a9d3a7b060b70380355fd82fdaa65ec5e533145247eada8f"
       }
     ]
@@ -91,6 +109,7 @@
     "engine": "webkit",
     "version": "26.6",
     "inputBytes": 117997174,
+    "wasmSha256": "d946882927d33ce59e637f058417eeb05f3b65fc108d74137851a7c2d05fe910",
     "sha256": "52a21b4df2cc0472560ff7a5dfd027ee99d9004869dc8154c6f9029ddd427ef3",
     "results": [
       {
@@ -100,6 +119,8 @@
         "workerReads": 1,
         "workerBytes": 117997174,
         "totalBytes": 117998202,
+        "initialWasmBytes": 20971520,
+        "finalWasmBytes": 20971520,
         "output": 64
       },
       {
@@ -109,6 +130,8 @@
         "workerReads": 4,
         "workerBytes": 22424,
         "totalBytes": 23452,
+        "initialWasmBytes": 20971520,
+        "finalWasmBytes": 20971520,
         "output": 64
       },
       {
@@ -118,6 +141,8 @@
         "workerReads": 1,
         "workerBytes": 117997174,
         "totalBytes": 117998202,
+        "initialWasmBytes": 20971520,
+        "finalWasmBytes": 30212096,
         "output": "612543f5a7d50ed1a9d3a7b060b70380355fd82fdaa65ec5e533145247eada8f"
       },
       {
@@ -127,6 +152,8 @@
         "workerReads": 73,
         "workerBytes": 2391136,
         "totalBytes": 2392164,
+        "initialWasmBytes": 20971520,
+        "finalWasmBytes": 30212096,
         "output": "612543f5a7d50ed1a9d3a7b060b70380355fd82fdaa65ec5e533145247eada8f"
       }
     ]

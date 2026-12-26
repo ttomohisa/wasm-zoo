@@ -2,9 +2,10 @@
 // No network access is needed during the measurements.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import os from "node:os";
+import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { chromium } from "playwright";
 import { load as loadQpdf } from "@wasm-zoo/qpdf";
@@ -21,7 +22,7 @@ const large = scanPdf(16 * 1024 * 1024);
 const book = scanPdf(0, 12);
 const ps = postscript(8);
 const assets = new Map([
-  ["/", Buffer.from("<!doctype html>")], ["/scan.pdf", scan], ["/large.pdf", large],
+  ["/", Buffer.from('<!doctype html><input type="file">')], ["/scan.pdf", scan], ["/large.pdf", large],
   ["/book.pdf", book], ["/pages.ps", ps]
 ]);
 const packages = {};
@@ -66,6 +67,7 @@ async function setup({ key, task }) {
   const ps = await bytes("/pages.ps");
   const large = task?.startsWith("blob") ? await (await fetch("/large.pdf")).blob() : null;
   const book = task?.startsWith("book") ? await (await fetch("/book.pdf")).blob() : null;
+  const file = document.querySelector("input").files[0];
   const common = ["-q", "-dSAFER", "-dBATCH", "-dNOPAUSE", "-dPDFSTOPONERROR"];
   const render = page => ["-r144", "-dTextAlphaBits=4", "-dGraphicsAlphaBits=4",
     "-dFirstPage=" + page, "-dLastPage=" + page];
@@ -95,7 +97,9 @@ async function setup({ key, task }) {
     blobCount: count(large),
     bookCount: count(book),
     bookPage: job("png16m", "png", render(12), book),
-    bookCompress: job("pdfwrite", "pdf", ["-dPDFSETTINGS=/ebook"], book)
+    bookCompress: job("pdfwrite", "pdf", ["-dPDFSETTINGS=/ebook"], book),
+    fileCount: count(file),
+    filePage: job("png16m", "png", render(64), file)
   };
   function peer() {
     const mounted = key === "jspawnMounted";
@@ -118,7 +122,7 @@ async function setup({ key, task }) {
     const t = start ?? performance.now();
     const result = await gs.exec(args, { files, outputs });
     const ms = performance.now() - t;
-    const pages = book ? 12 : task === "ps8" ? 8 : 1;
+    const pages = file ? 64 : book ? 12 : task === "ps8" ? 8 : 1;
     if (ext === "count") {
       if (result.exitCode !== 0 || result.stdout.trim() !== String(pages)) throw new Error(key + " returned the wrong page count");
       return { ms, bytes: 0 };
@@ -141,7 +145,8 @@ async function setup({ key, task }) {
       ctx.drawImage(bitmap, -240, -160);
       const [red, green, blue] = ctx.getImageData(0, 0, 1, 1).data;
       if (bitmap.width !== 480 || bitmap.height !== 320 || !(red > green && blue < 220) ||
-          (task === "bookPage" && Math.abs(red - 208) > 5)) {
+          (task === "bookPage" && Math.abs(red - 208) > 5) ||
+          (task === "filePage" && Math.abs(red - 112) > 5)) {
         throw new Error("Unexpected image dimensions or center pixel in " + key + "/" + task);
       }
       bitmap.close();
@@ -165,7 +170,8 @@ const report = {
   rounds, warmups, runsPerRound, samples: {}, results: []
 };
 const keys = Object.keys(packages);
-const adapters = task => /^(blob|book)/.test(task) ? [...keys, "jspawnMounted"] : keys;
+const adapters = task => /^(blob|book|file)/.test(task) ? [...keys, "jspawnMounted"] : keys;
+let directory;
 // A balanced Latin square spreads order and first-order carryover effects.
 // Use the reversed rotations too for the five-adapter Blob measurements.
 function order(i, group = keys) {
@@ -183,6 +189,9 @@ async function openPage(key, task, capture) {
     capture?.(pdf);
   });
   await page.goto("http://127.0.0.1:" + server.address().port);
+  if (task?.startsWith("file")) {
+    await page.locator("input").setInputFiles(join(directory, "scan.pdf"));
+  }
   const startup = await page.evaluate(setup, { key, task });
   return { page, startup };
 }
@@ -230,6 +239,14 @@ async function measure() {
     }
   }
   console.log("[OK] firstPng");
+  // Browser File objects backed by the same local PDF as input-reads.mjs.
+  // Keep fixture generation, writing and file selection outside the timer.
+  directory = await mkdtemp(join(os.tmpdir(), "gs-bench-"));
+  {
+    const file = scanPdf(0, 64);
+    report.inputs.file = { bytes: file.length, sha256: sha256(file) };
+    await writeFile(join(directory, "scan.pdf"), file);
+  }
   // Keep warm measurements independent across devices. All adapters start
   // each block in a new browser context and retain their worker for the block.
   for (const task of tasks) {
@@ -268,4 +285,5 @@ try {
   verifier.dispose();
   await browser.close();
   server.close();
+  if (directory) await rm(directory, { recursive: true, force: true });
 }

@@ -129,8 +129,14 @@ copy is often faster when every page will be read. Use `"workerfs"` to require t
 for Blobs and Files, or `"memfs"` for writable copies. Byte arrays always use
 MEMFS. Node.js uses MEMFS and rejects forced WORKERFS for Blobs. Output bytes,
 the interpreter and decoded images still need memory. The default profile
-starts at 32 MiB of Wasm memory. It does not include Tesseract OCR.
+starts at 20 MiB of Wasm memory and grows on demand. It does not include Tesseract OCR.
 The declarations use generic typed arrays from TypeScript 5.7 or newer.
+
+On a 64-page, 118 MB test PDF, the automatic mode read 23 kB to count pages
+and 2.4 MB to render the final page at 144 dpi. These are bytes read through
+the browser File APIs. Layout, compression and shared resources affect how
+much of a document Ghostscript needs. See the [browser measurements and test
+inputs](https://github.com/ttomohisa/wasm-zoo/blob/main/builders/ghostscript/docs/BENCHMARKS.md).
 
 ## CLI and diagnostics
 

@@ -1,5 +1,5 @@
-// A separate diagnostic for the typed API. Count JS-visible File reads on
-// both sides of the worker boundary, without instrumenting the timing runs.
+// A separate diagnostic for the typed API. Count JS-visible File reads and
+// observe Wasm memory growth without instrumenting the timing runs.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -24,10 +24,27 @@ function instrument() {
   if (typeof FileReaderSync === "function") {
     track(FileReaderSync.prototype, "readAsArrayBuffer", (_, result) => result.byteLength);
   }
+  if (typeof document === "undefined") {
+    let memory, initialWasmBytes;
+    WebAssembly.Instance = new Proxy(WebAssembly.Instance, {
+      construct(target, args) {
+        const instance = Reflect.construct(target, args);
+        memory = Object.values(instance.exports).find(value => value instanceof WebAssembly.Memory);
+        initialWasmBytes = memory.buffer.byteLength;
+        return instance;
+      }
+    });
+    globalThis.takeMemory = () => {
+      const finalWasmBytes = memory.buffer.byteLength;
+      memory = undefined;
+      return { initialWasmBytes, finalWasmBytes };
+    };
+  }
 }
 const takeReads = () => globalThis.reads.splice(0);
 
 const root = new URL("./", import.meta.resolve("@wasm-zoo/ghostscript"));
+const manifest = JSON.parse(await readFile(new URL("manifest.json", root)));
 const assets = new Map([["/", Buffer.from('<!doctype html><input type="file">')]]);
 for (const file of ["index.mjs", "wasm-zoo.mjs", "browser-ghostscript.js", "gs-core.js", "gs-core.wasm"]) {
   assets.set("/" + file, await readFile(new URL(file, root)));
@@ -85,6 +102,9 @@ try {
       assert.equal(page.workers()[0], worker);
       const header = await page.evaluate(takeReads);
       const reads = await worker.evaluate(takeReads);
+      const memory = await worker.evaluate(() => globalThis.takeMemory());
+      assert.equal(memory.initialWasmBytes, manifest.runtime.initialMemory);
+      assert.ok(memory.finalWasmBytes >= memory.initialWasmBytes);
       const sum = entries => entries.reduce((a, b) => a + b, 0);
       assert.deepEqual(header, [1028]);
       if (inputMode === "memfs") {
@@ -97,12 +117,13 @@ try {
         assert.ok(reads.length > 0 && sum(reads) < pdf.length / 10);
       }
       results.push({ method, mode, headerBytes: sum(header), workerReads: reads.length,
-        workerBytes: sum(reads), totalBytes: sum(header) + sum(reads), output });
+        workerBytes: sum(reads), totalBytes: sum(header) + sum(reads), ...memory, output });
     }
   }
   assert.equal(wasmRequests, 1);
   await page.evaluate(() => gs.dispose());
   console.log(JSON.stringify({ engine, version: browser.version(), inputBytes: pdf.length,
+    wasmSha256: createHash("sha256").update(assets.get("/gs-core.wasm")).digest("hex"),
     sha256: createHash("sha256").update(pdf).digest("hex"), results }, null, 2));
 } finally {
   await browser?.close();
