@@ -27,7 +27,7 @@ bundle="ghostscript-sources-${GHOSTSCRIPT_VERSION}-zoo-${BUILDER_VERSION}"
 recipe="$tmp/$bundle/recipe"
 # Preserve the paths used by Docker, build.sh and the metadata generator.
 builder="$recipe/builders/ghostscript"
-mkdir -p "$builder"/{docker,profiles/browser-full,runtime,scripts,tests/fixtures} "$recipe/scripts" "$recipe/packages/ghostscript"
+mkdir -p "$builder"/{docker,profiles/browser-full,runtime,scripts,tests/fixtures,tests/next/app} "$recipe/scripts" "$recipe/packages/ghostscript"
 cp "$source_archive" "$DIST/BUILDINFO.txt" "$DIST/LICENSE-Ghostscript.txt" "$tmp/$bundle/"
 cp "$ROOT"/{.dockerignore,versions.env,build.sh,README.md} "$builder/"
 cp "$ROOT"/docker/{Dockerfile,.gitignore} "$builder/docker/"
@@ -36,6 +36,10 @@ cp "$ROOT"/runtime/{browser-ghostscript.js,wasm-zoo.mjs,wasm-zoo.d.mts,index.d.m
 cp "$ROOT"/scripts/{build-full.sh,fetch-ghostscript.sh,stage-notices.py,smoke-test.mjs,prepare-release.sh,build.ps1} "$builder/scripts/"
 cp "$ROOT"/tests/{smoke-test.html,operations.test.mjs} "$builder/tests/"
 cp "$ROOT/tests/fixtures/smoke-input.pdf" "$builder/tests/fixtures/"
+# Include the package tests and font mapping example, excluding installed
+# dependencies, user files and any local Next.js or benchmark output.
+cp "$ROOT"/tests/next/{*.mjs,*.mts,*.js,package.json,tsconfig.json} "$builder/tests/next/"
+cp "$ROOT"/tests/next/app/*.tsx "$builder/tests/next/app/"
 cp "$ROOT"/../../scripts/{generate-build-metadata.mjs,prepare-npm-package.mjs,lib.mjs} "$recipe/scripts/"
 cp "$ROOT"/../../packages/ghostscript/{package.json,README.npm.md,MIGRATION.md} "$recipe/packages/ghostscript/"
 cp "$ROOT"/../../{LICENSE,VERSION} "$recipe/"

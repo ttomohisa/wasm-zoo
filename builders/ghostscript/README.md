@@ -69,6 +69,16 @@ test checks the sample, downloads, dedicated module workers, mobile layout,
 cancellation and reload. It also accepts `firefox` and `webkit` when installed.
 Use Node.js 22+ for the development tools. The runtime supports Node.js 20+.
 
+## Japanese PostScript
+
+The [Japanese example](tests/next/japanese.mjs) maps an unavailable
+`Ryumin-Light` font to the bundled Droid Sans Fallback for one command.
+It passes a trusted `cidfmap` in the virtual filesystem and uses
+`UniJIS-UTF16-H` for the UTF-16BE text. The test checks both the extracted
+string and the rendered strokes of 日. A correct string alone can hide a
+wrong glyph mapping. Embed the original licensed font when exact typography
+matters. Other writing systems may need different mappings.
+
 ## Source and licensing
 
 The compiled program is AGPL-3.0-or-later. Commercial licensing is available
@@ -88,5 +98,5 @@ including the FreeType terms, the JPEG README and the Droid font notice.
 file. This inventory covers the upstream source archive, including components
 disabled in this build. See `features.json` for available devices and features.
 
-The source archive includes the exact official source,
-the build and packaging scripts, runtime, profile and rebuild instructions.
+The source archive includes the exact official source, build and packaging
+scripts, runtime, profile, package tests and rebuild instructions.

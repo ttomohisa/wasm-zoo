@@ -7,6 +7,7 @@ import api, * as gs from "@wasm-zoo/ghostscript";
 import * as nodeEntry from "@wasm-zoo/ghostscript/node";
 import * as hosted from "@wasm-zoo/ghostscript/self-hosted";
 import { postscript, scanPdf } from "./fixtures.mjs";
+import { japaneseProof } from "./japanese.mjs";
 
 const helpers = ["renderPage", "renderPages", "compressPdf", "grayscalePdf", "rasterizePdf",
   "postscriptToPdf", "pdfToPostscript", "extractText", "pageCount"];
@@ -85,6 +86,22 @@ test("QPDF selection feeds ordered images to Ghostscript", async () => {
   const covers = await extract(new File([pdf], "book.pdf"), { pages: "z,1" });
   const images = await gs.renderPages(covers, { dpi: 72, timeoutMs: 30_000 });
   assert.deepEqual(images.map(width), [245, 240]);
+});
+
+test("Japanese PostScript preserves the text and renders the expected glyphs", async t => {
+  const runtime = await gs.load();
+  t.after(() => runtime.dispose());
+  const pdf = await japaneseProof(runtime);
+  await verify(pdf, 1);
+  assert.equal((await runtime.extractText(pdf)).trim(), "日本語の表示確認");
+  // Correct text extraction alone cannot detect a mismatched CID font.
+  // Check the three bars, sides and two white counters of 日 at 144 dpi.
+  const bmp = Buffer.from(await runtime.renderPage(pdf, { format: "bmp", dpi: 144 }));
+  assert.equal(bmp.readUInt32LE(18), 500);
+  assert.equal(bmp.readUInt32LE(22), 168);
+  const black = (x, y) => bmp[bmp.readUInt32LE(10) + 3 * ((167 - y) * 500 + x)] < 128;
+  for (const y of [89, 105, 122]) assert.ok(black(52, y));
+  for (const y of [96, 114]) assert.ok(black(38, y) && !black(52, y) && black(66, y));
 });
 
 test("rewrite, image downsampling, grayscale, text, rasterization and PS round trip", async () => {
