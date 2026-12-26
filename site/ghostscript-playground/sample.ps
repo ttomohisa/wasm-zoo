@@ -1,0 +1,35 @@
+%!PS-Adobe-3.0
+%%Title: WASM Zoo color proof
+%%Pages: 1
+%%BoundingBox: 0 0 600 360
+%%EndComments
+<< /PageSize [600 360] >> setpagedevice
+/F { /Helvetica findfont exch scalefont setfont } bind def
+/B { /Helvetica-Bold findfont exch scalefont setfont } bind def
+/ink { 0.09 0.10 0.13 setrgbcolor } bind def
+0.97 0.96 0.93 setrgbcolor 0 0 600 360 rectfill
+ink
+11 B 36 323 moveto (WASM ZOO    /    GHOSTSCRIPT) show
+10 F 472 323 moveto (PRINT PROOF    01) show
+36 307 moveto 564 307 lineto 0.7 setlinewidth stroke
+38 B 34 254 moveto (Color and type) show
+13 F 36 230 moveto (Rendered locally from PostScript. Try grayscale or text extraction next.) show
+/swatch {
+  /label exch def
+  setrgbcolor 0 0 80 119 rectfill
+  ink 9 B 0 -17 moveto label show
+  88 0 translate
+} bind def
+gsave 36 76 translate
+0.94 0.31 0.20 (VERMILION) swatch
+0.99 0.70 0.10 (AMBER) swatch
+0.20 0.56 0.36 (JADE) swatch
+0.12 0.59 0.72 (CYAN) swatch
+0.15 0.26 0.58 (COBALT) swatch
+0.50 0.29 0.62 (VIOLET) swatch
+grestore
+ink 36 38 moveto 564 38 lineto stroke
+9 F 36 20 moveto (RGB   /   HELVETICA) show
+500 20 moveto (600 x 360 PT) show
+showpage
+%%EOF

@@ -24,30 +24,37 @@ const profileMeta = pkg.profiles?.find((entry) => entry.id === profile);
 if (!profileMeta) throw new Error(`${args.slug} package metadata does not declare ${profile}`);
 const input = path.resolve(args.input);
 const development = args.development === "true";
-let source = npm.source || {};
 if (development) {
   if (!npm.development?.version || !npm.development.licenses?.length || args.preview === "true") {
     throw new Error("A local build requires a development version and license inventory");
   }
-  const manifest = await readJson(path.join(input, "manifest.json"));
-  if (manifest.package !== args.slug || manifest.profile !== profile ||
-      manifest.upstream.version !== pkg.upstream.version ||
-      (args.slug === "qpdf" && (!manifest.runtime.workerFs || !manifest.runtime.node))) throw new Error("Incompatible local build");
-  for (const { coreJs, wasm } of npm.runtime.assets) {
-    for (const name of [coreJs, wasm]) {
-      const digest = createHash("sha256").update(await fs.readFile(path.join(input, name))).digest("hex");
-      if (digest !== manifest.files[name]?.sha256) throw new Error("Local build digest mismatch: " + name);
-    }
-  }
   npm.version = npm.development.version;
-  source = { upstreamVersion: manifest.upstream.version, builderVersion: manifest.build.builderVersion };
 }
+const source = development ? {} : npm.source || {};
 const sourceUpstreamVersion = source.upstreamVersion || pkg.upstream.version;
 const sourceBuilderVersion = source.builderVersion || pkg.zoo.builderVersion;
 const sourceReleaseTag = development ? null : source.releaseTag || pkg.release.tag;
 const sourceReleaseAsset = development ? null : source.releaseAsset || profileMeta.releaseAsset;
 
 const runtime = npm.runtime;
+// Compiled modules require a matching instantiateWasm launcher. Reject an
+// older release before a new wrapper can be packed around incompatible files.
+if (development || runtime.precompile) {
+  const manifest = await readJson(path.join(input, "manifest.json"));
+  if (manifest.package !== args.slug || manifest.profile !== profile ||
+      manifest.upstream?.version !== sourceUpstreamVersion || manifest.build?.builderVersion !== sourceBuilderVersion ||
+      (runtime.precompile && !manifest.runtime?.precompile) ||
+      (profileMeta.workerFs && !manifest.runtime?.workerFs) ||
+      (runtime.nodeEntry && !manifest.runtime?.node)) {
+    throw new Error("Incompatible build for " + npm.package + ". Check the core version and runtime features.");
+  }
+  for (const { coreJs, wasm } of runtime.assets) {
+    for (const name of [coreJs, wasm]) {
+      const digest = createHash("sha256").update(await fs.readFile(path.join(input, name))).digest("hex");
+      if (digest !== manifest.files?.[name]?.sha256) throw new Error("Build digest mismatch: " + name);
+    }
+  }
+}
 const classicScript = runtime.classicScript;
 const assets = Array.isArray(runtime.assets) ? runtime.assets : [];
 if (!classicScript || !["single", "tool-map"].includes(runtime.assetMode) || assets.length === 0) {
@@ -156,6 +163,7 @@ function generateEntry() {
       "  return loadSelfHosted({",
       "    ...options,",
       "    profile: distributionProfile,",
+      ...(runtime.precompile ? ["    precompile: !(options.coreJsUrl || options.wasmUrl),"] : []),
       "    coreJsUrl: options.coreJsUrl || assets.coreJsUrl,",
       `    wasmUrl: options.wasmUrl || assets.wasmUrl${runtime.workerScript ? "," : ""}`,
       ...(runtime.workerScript ? [
@@ -168,7 +176,13 @@ function generateEntry() {
     const operations = runtime.operations ?? [];
     if (operations.length) {
       if (!operations.every(name => /^[a-z][a-zA-Z0-9]*$/.test(name))) throw new Error("Invalid npm operation name");
-      lines.push(
+      if (runtime.sharedOperations) {
+        lines.push(
+          'import { createSharedOperations } from "./wasm-zoo.mjs";',
+          `export const { ${operations.join(", ")} } = createSharedOperations(load);`,
+          ""
+        );
+      } else lines.push(
         "function oneShot(method) {",
         "  return async (...args) => {",
         "    const runtime = await load();",
@@ -294,7 +308,7 @@ const sideEffects = [...new Set([`./${classicScript}`, ...assets.map((asset) => 
 const npmPackage = {
   name: npm.package,
   version: npm.version,
-  description: `${pkg.name} ${sourceUpstreamVersion} compiled for ${runtime.nodeEntry ? "browser and Node.js" : "browser"} WebAssembly by WASM Zoo, with Consumer API v1 and bundled runtime assets.`,
+  description: npm.description || `${pkg.name} ${sourceUpstreamVersion} compiled for ${runtime.nodeEntry ? "browser and Node.js" : "browser"} WebAssembly by WASM Zoo, with Consumer API v1 and bundled runtime assets.`,
   // Emscripten's classic .js factory exports CommonJS in Node. API entries are .mjs.
   type: runtime.nodeEntry ? "commonjs" : "module",
   ...(npm.types ? { types: "./index.d.mts" } : {}),

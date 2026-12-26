@@ -31,6 +31,7 @@ const heavy = [
   "npm-brotli-canary.yml",
   "npm-qpdf-canary.yml",
   "npm-zstd-canary.yml",
+  "build-ghostscript.yml",
   "build-qpdf.yml",
   "build-brotli.yml"
 ];
@@ -39,7 +40,7 @@ for (const [name, text] of Object.entries(texts)) {
   need(text.includes("cancel-in-progress: ${{ github.event_name == 'pull_request' }}"),
     `${name}: stale pull-request runs must cancel when a newer commit arrives`);
 }
-for (const name of ["build-qpdf.yml", "build-brotli.yml"]) {
+for (const name of ["build-qpdf.yml", "build-brotli.yml", "build-ghostscript.yml"]) {
   const paths = [...eventPaths(texts[name], "push"), ...eventPaths(texts[name], "pull_request")];
   need(!paths.some((item) => item.startsWith("site/")),
     `${name}: generated catalog/status/playground changes must not rebuild WebAssembly`);

@@ -50,7 +50,25 @@ jobs:
         run: |
           set -euo pipefail
           source builders/ghostscript/versions.env
-          gh release create "${GITHUB_REF_NAME}"             builders/ghostscript/release/*             --verify-tag             --title "WASM Zoo · Ghostscript ${GHOSTSCRIPT_VERSION} · browser build"             --notes "Unofficial upstream Ghostscript gs CLI build for browser WebAssembly. The release includes the AGPL license, exact official release source archive/build recipe, machine-readable manifests, in-toto/SLSA provenance, a CycloneDX 1.6 SBOM and SHA-256 checksums. Chromium smoke testing verifies real PDF → PNG rendering and PostScript → PDF conversion before publication."
+          notes="$RUNNER_TEMP/ghostscript-release.md"
+          cat > "$notes" <<EOF
+          Run Ghostscript ${GHOSTSCRIPT_VERSION} locally in browsers and Node.js 20+.
+          The package offers nine typed PDF and PostScript operations, a CLI,
+          cancellation and on-demand reads for large browser files. TypeScript 5.7+
+          declarations are included. This single-threaded build omits Tesseract OCR.
+
+          - [Usage and migration](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/packages/ghostscript/MIGRATION.md)
+          - [Browser measurements](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/builders/ghostscript/docs/BENCHMARKS.md)
+          - [Playground](https://ttomohisa.github.io/wasm-zoo/ghostscript-playground/)
+          - [npm package](https://www.npmjs.com/package/@wasm-zoo/ghostscript) (separate approval)
+
+          This is an unofficial build. Ghostscript is AGPL-3.0-or-later.
+          The assets include the corresponding source, build recipe, notices,
+          checksums, SLSA provenance and CycloneDX SBOM.
+          EOF
+          gh release create "$GITHUB_REF_NAME" builders/ghostscript/release/* \
+            --verify-tag --title "WASM Zoo · Ghostscript ${BUILDER_VERSION} (gs ${GHOSTSCRIPT_VERSION})" \
+            --notes-file "$notes"
       - name: Refresh Pages so the Playground stages this release
         shell: bash
         env:

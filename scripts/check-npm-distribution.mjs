@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import { createHash } from "node:crypto";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -53,6 +54,20 @@ async function createSyntheticRelease(pkg, dir) {
     await fs.mkdir(folder, { recursive: true });
     await fs.writeFile(path.join(folder, "wasm-zoo-recursive-copy-check.txt"), `${rel} recursive copy\n`);
   }
+  if (pkg.npm.runtime.precompile) {
+    const files = {};
+    for (const { coreJs, wasm } of pkg.npm.runtime.assets) {
+      for (const name of [coreJs, wasm]) {
+        files[name] = { sha256: createHash("sha256").update(await fs.readFile(path.join(dir, name))).digest("hex") };
+      }
+    }
+    await fs.writeFile(path.join(dir, "manifest.json"), JSON.stringify({
+      package: pkg.slug, profile: pkg.npm.profile, files,
+      upstream: { version: pkg.npm.source?.upstreamVersion || pkg.upstream.version },
+      build: { builderVersion: pkg.npm.source?.builderVersion || pkg.zoo.builderVersion },
+      runtime: { workerFs: true, node: true, precompile: true }
+    }));
+  }
 }
 
 const temp = await fs.mkdtemp(path.join(os.tmpdir(), "wasm-zoo-npm-contract-"));
@@ -62,16 +77,29 @@ try {
     const npm = zoo.npm;
     need(Boolean(npm), `${slug} must declare npm metadata`);
     if (!npm) continue;
+    if (slug === "qpdf" || slug === "ghostscript") {
+      need(npm.types && npm.runtime?.nodeEntry === "node.mjs", `${slug} must retain typed Node.js support`);
+    }
 
     const input = path.join(temp, slug, "release");
     const output = path.join(temp, slug, "package");
     await createSyntheticRelease(zoo, input);
-    const prep = run(process.execPath, [path.join(root, "scripts", "prepare-npm-package.mjs"), "--slug", slug, "--input", input, "--output", output]);
+    const prepare = () => run(process.execPath, [path.join(root, "scripts", "prepare-npm-package.mjs"), "--slug", slug, "--input", input, "--output", output]);
+    if (npm.runtime.precompile) {
+      const file = path.join(input, "manifest.json");
+      const manifest = await readJson(file);
+      await fs.writeFile(file, JSON.stringify({ ...manifest, runtime: { ...manifest.runtime, precompile: false } }));
+      const incompatible = prepare();
+      need(incompatible.status !== 0 && incompatible.stderr.includes("Incompatible build"), `${slug} accepted an incompatible launcher`);
+      await fs.writeFile(file, JSON.stringify(manifest));
+    }
+    const prep = prepare();
     need(prep.status === 0, `${slug} npm preparer failed: ${prep.stderr || prep.stdout}`);
     if (prep.status !== 0) continue;
 
     const pkg = await readJson(path.join(output, "package.json"));
     need(pkg.name === npm.package, `${slug} npm package name must match metadata`);
+    if (npm.description) need(pkg.description === npm.description, `${slug} must ship its reviewed npm description`);
     need(pkg.version === npm.version, `${slug} npm package version must match metadata`);
     const npmSource = npm.source || {};
     need(pkg.wasmZoo?.upstreamVersion === (npmSource.upstreamVersion || zoo.upstream.version), `${slug} npm metadata must retain the source upstream version`);
@@ -149,15 +177,15 @@ try {
     need(install.status === 0, `${slug} npm install tarball verification failed: ${install.stderr || install.stdout}`);
     if (install.status === 0) {
       const installed = path.join(installDir, "node_modules", ...npm.package.split("/"));
-      if (slug === "qpdf") {
-        need(pkg.types === "./index.d.mts", "QPDF must include TypeScript declarations");
-        for (const file of ["index.d.mts", "wasm-zoo.d.mts", "node.mjs"]) {
+      if (npm.runtime.nodeEntry) {
+        need(pkg.types === "./index.d.mts", `${slug} must include TypeScript declarations`);
+        for (const file of ["index.d.mts", "wasm-zoo.d.mts", npm.runtime.nodeEntry]) {
           const reviewed = await fs.readFile(path.join(root, "builders", slug, "runtime", file), "utf8");
-          need(await fs.readFile(path.join(installed, file), "utf8") === reviewed, `QPDF must ship ${file}`);
+          need(await fs.readFile(path.join(installed, file), "utf8") === reviewed, `${slug} must ship ${file}`);
         }
         const readme = await fs.readFile(path.join(installed, "README.md"), "utf8");
-        need(readme.includes(`QPDF ${npmSource.upstreamVersion}`) && readme.includes(npmSource.releaseTag)
-          && readme.includes("Next.js") && readme.includes("exitCode"), "QPDF README must match the pinned Release and explain browser usage");
+        need(readme.includes(`${zoo.name} ${npmSource.upstreamVersion}`) && readme.includes(npmSource.releaseTag)
+          && readme.includes("Next.js") && readme.includes("exitCode"), `${slug} README must match the pinned Release and explain browser usage`);
       }
       for (const rel of [...new Set([npm.entry, "wasm-zoo.mjs", classic, "manifest.json", "features.json", "provenance.json", "sbom.cdx.json", "LICENSE", "README.md", ...(npm.packageFiles?.required || []), ...npm.runtime.assets.flatMap((asset) => [asset.coreJs, asset.wasm])])]) {
         const stat = await fs.stat(path.join(installed, rel)).catch(() => null);

@@ -84,6 +84,7 @@ async function main() {
   await fsp.copyFile(path.join(root, "runtime", "browser-ghostscript.js"), path.join(dist, "browser-ghostscript.js"));
 
   await fsp.copyFile(path.join(root, "runtime", "wasm-zoo.mjs"), path.join(dist, "wasm-zoo.mjs"));
+  await fsp.copyFile(path.join(root, "runtime", "wasm-zoo.d.mts"), path.join(dist, "wasm-zoo.d.mts"));
   const required = ["wasm-zoo.mjs",
     "smoke-test.html",
     "browser-ghostscript.js",
@@ -95,6 +96,19 @@ async function main() {
 
   for (const name of required) {
     if (!fs.existsSync(path.join(dist, name))) throw new Error(`Missing smoke input: ${name}`);
+  }
+  const manifest = JSON.parse(await fsp.readFile(path.join(dist, "manifest.json"), "utf8"));
+  if (!manifest.runtime?.workerFs || !manifest.runtime.node || !manifest.runtime.precompile) {
+    throw new Error("Expected Node.js, WORKERFS and compiled-module support");
+  }
+  if (!Number.isInteger(manifest.runtime.initialMemory) || manifest.runtime.initialMemory > 20 * 1024 * 1024) {
+    throw new Error("Expected at most 20 MiB of initial Wasm memory");
+  }
+  for (const [name, limit] of [["gs-core.wasm", 15_500_000], ["gs-core.wasm.gz", 11_100_000]]) {
+    const { size } = await fsp.stat(path.join(dist, name));
+    if (size !== manifest.files[name]?.bytes) throw new Error("Manifest size mismatch for " + name);
+    if (size > limit) throw new Error(name + " exceeds the size budget of " + limit + " bytes");
+    console.log("[OK]", name, size, "/", limit, "bytes");
   }
 
   const browser = resolveBrowser();
