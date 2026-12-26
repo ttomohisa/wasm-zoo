@@ -2216,7 +2216,19 @@
             "THIRD-PARTY-LICENSES/INDEX.txt"
           ]
         },
-        "nextVersion": "1.0.0"
+        "nextVersion": "1.0.0",
+        "pending": {
+          "version": "1.0.0",
+          "profile": "browser-full",
+          "releaseCommit": "91195d3128e388ab3c5bf6bfee799beec44c47b8",
+          "source": {
+            "upstreamVersion": "10.08.1",
+            "builderVersion": "1.0.0",
+            "releaseTag": "ghostscript-v1.0.0",
+            "releaseAsset": "ghostscript-browser-full-10.08.1-zoo-1.0.0.zip",
+            "commit": "d473babc54891f4048a063c4d5a5893fb61d9562"
+          }
+        }
       }
     },
     {
