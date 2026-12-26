@@ -7,15 +7,21 @@ import { createServer } from "node:http";
 import os from "node:os";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
-import { chromium } from "playwright";
+import { chromium, firefox, webkit } from "playwright";
 import { load as loadQpdf } from "@wasm-zoo/qpdf";
 import { postscript, scanPdf } from "./fixtures.mjs";
 
+// Run just the on-disk File workloads in another engine. Keep the full
+// comparison, the stress test and independent rendering check separate.
+const fileOnly = process.argv[2] === "--local-file";
+const engine = fileOnly ? process.argv[3] : "chromium";
+const engines = { chromium, firefox, webkit };
+if (!Object.hasOwn(engines, engine)) throw new Error("Expected --local-file chromium, firefox or webkit.");
 const quick = process.argv.includes("--quick");
 const warmups = quick ? 2 : 5;
 const rounds = quick ? 1 : 2;
 const runsPerRound = quick ? 4 : 20;
-const contexts = quick ? 2 : 12;
+const contexts = fileOnly ? 1 : quick ? 2 : 12;
 const sha256 = data => createHash("sha256").update(data).digest("hex");
 const scan = scanPdf();
 const large = scanPdf(16 * 1024 * 1024);
@@ -160,9 +166,10 @@ async function setup({ key, task }) {
   return { first, version, tasks: Object.keys(jobs) };
 }
 
-const browser = await chromium.launch();
+const browser = await engines[engine].launch();
 const verifier = await loadQpdf();
 const report = {
+  ...(fileOnly && { engine }),
   browser: browser.version(), node: process.version, os: os.platform(), arch: os.arch(), cpu: os.cpus()[0].model,
   inputs: Object.fromEntries(Object.entries({ scan, large, book, ps }).map(([name, data]) =>
     [name, { bytes: data.length, sha256: sha256(data) }])),
@@ -233,12 +240,12 @@ async function measure() {
     for (const key of order(i)) {
       const { page, startup } = await openPage(key);
       packages[key].ghostscript = startup.version;
-      tasks = startup.tasks;
-      record("firstPng", key, startup.first);
+      tasks = fileOnly ? ["fileCount", "filePage"] : startup.tasks;
+      if (!fileOnly) record("firstPng", key, startup.first);
       await page.close();
     }
   }
-  console.log("[OK] firstPng");
+  console.log(fileOnly ? "[OK] Verified versions and PNG output in " + engine : "[OK] firstPng");
   // Browser File objects backed by the same local PDF as input-reads.mjs.
   // Keep fixture generation, writing and file selection outside the timer.
   directory = await mkdtemp(join(os.tmpdir(), "gs-bench-"));
@@ -274,8 +281,9 @@ async function measure() {
   }
   console.table(packages);
   console.table(report.results);
-  await writeFile(process.argv[2] === "--quick" ? "quick.json" : process.argv[2] || "comparison.json",
-    JSON.stringify(report, null, 2) + "\n");
+  const output = fileOnly ? "file-" + engine + (quick ? "-quick" : "") + ".json" :
+    process.argv[2] === "--quick" ? "quick.json" : process.argv[2] || "comparison.json";
+  await writeFile(output, JSON.stringify(report, null, 2) + "\n");
 }
 
 try {

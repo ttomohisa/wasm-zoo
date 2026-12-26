@@ -6,7 +6,9 @@ On a **118 MB local PDF**, the 0.8.0 build rendered the last page in
 using an existing mount. The comparison used the same 64-page file and
 the same Ghostscript options in one Chromium environment on 26 December 2026.
 
-The results depend on the operation and input.
+In [additional tests](#last-page-latency-across-browser-engines), the same
+0.8.0 build also rendered page 64 with the lowest median and p95 on Firefox
+and WebKit. The full 16-workload suite below ran in Chromium.
 
 - **File and Blob inputs.** The local build had the lowest median in all
   seven cases, in both measurement blocks. The lead over the best competing
@@ -27,7 +29,7 @@ For a document picker, pass a browser File directly to `pageCount` and
 and **View last page** controls for PNG and JPEG. Its preview uses 150 dpi.
 The measurements below use 144 dpi.
 
-## Latency in milliseconds
+## Chromium latency in milliseconds
 
 Each cell shows **median / p95**. Lower is faster. Bold identifies the
 lowest median in a row. The Zoo columns are the local 0.8.0 build and the
@@ -61,6 +63,31 @@ versus 509.90 and 526.50 ms. The first example has a much larger margin.
 The [samples](comparison-0.8.0.json) are in execution order for each
 package and workload. The first 20 and last 20 warm observations form
 the two blocks.
+
+## Last-page latency across browser engines
+
+We repeated the two 64-page File workloads in
+[Firefox](file-firefox-0.8.0.json) and [WebKit](file-webkit-0.8.0.json).
+The file, Wasm hashes, output byte lengths and trial counts matched the
+Chromium run. These are Playwright browser engines on the same Linux
+machine. Device performance and shipping Safari builds can differ.
+
+The 0.8.0 median for rendering page 64 was **45.5% lower in Chromium,
+60.1% lower in Firefox and 33.3% lower in WebKit** than the next fastest
+package, okathira. It also had the lowest p95 in each engine for that
+render. Each cell below shows median / p95 in milliseconds.
+
+| Engine | Operation | Zoo 0.8.0 | Zoo 0.7.3 | okathira | jspawn, copy | jspawn, mounted |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Firefox 155.0 | Count pages | **61.50** / 95.00 | 464.50 / 920.00 | 290.50 / 767.00 | 302.00 / 862.00 | 62.00 / 85.00 |
+| Firefox 155.0 | Last page → PNG | **145.00** / 342.00 | 593.50 / 1,030.00 | 363.00 / 822.00 | 404.00 / 932.00 | 478.00 / 971.00 |
+| WebKit 26.6 | Count pages | **64.00** / 118.00 | 363.00 / 765.00 | 201.50 / 372.00 | 212.00 / 524.00 | 80.00 / 108.00 |
+| WebKit 26.6 | Last page → PNG | **180.00** / 472.00 | 532.50 / 859.00 | 270.00 / 587.00 | 280.50 / 707.00 | 2,952.50 / 4,563.00 |
+
+Counting pages was closer. The mounted jspawn adapter had a lower p95
+than 0.8.0 on all three engines. In Firefox the difference between their
+medians was half a millisecond and the order changed between blocks.
+Treat the two Firefox page-count results as a tie in practice.
 
 ## Browser assets
 
@@ -257,3 +284,12 @@ Playwright and pass `firefox` or `webkit` to `input-reads.mjs`.
 Use `node compare.mjs --quick` for a short functional check. It writes
 `quick.json` with a smaller sample count. Use the full command for a new
 comparison. No peer files are included in the distributed Zoo package.
+
+The additional runs use `node compare.mjs --local-file firefox` and
+`node compare.mjs --local-file webkit` in the same fixture after
+`npx playwright install firefox webkit`. A preliminary context verifies
+each version and first PNG. Only page count and page 64 are timed for
+these reports. The same two blocks and 40 observations apply. These 800
+additional calls are separate from the 2,728 Chromium measurements.
+The commands write `file-firefox.json` and `file-webkit.json`.
+Append `--quick` for a shorter functional check.
