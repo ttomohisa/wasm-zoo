@@ -55,7 +55,8 @@ test("invalid user options never reach the CLI", async () => {
     gs.renderPage(pdf, { format: "jpeg", jpegQuality: 101 }), gs.renderPage(pdf, { jpegQuality: 50 }),
     gs.renderPages(pdf, { firstPage: 2, lastPage: 1 }), gs.renderPages(pdf, { firstPage: -1 }),
     gs.compressPdf(pdf, { preset: "ebook -dNOSAFER" }), gs.rasterizePdf(pdf, { dpi: 0 }),
-    gs.postscriptToPdf("file.ps"), gs.exec(["bad\0arg"]), gs.exec([1]),
+    gs.postscriptToPdf("file.ps"), gs.pageCount(pdf, []), gs.renderPage(pdf, "2"),
+    gs.exec(["bad\0arg"]), gs.exec([1]),
     gs.exec([], { files: [{ name: "/a", data: pdf }, { name: "/a", data: pdf }] }),
     gs.exec([], { outputs: [""] }), gs.exec([], { collectDirs: ["a\0b"] }),
     gs.exec([], { timeoutMs: -1 }), gs.exec([], { timeoutMs: 2147483648 }),
@@ -140,4 +141,31 @@ test("helpers reject empty or non-PDF documents and respect offsets, including t
   assert.equal(await gs.pageCount(new Blob([" ".repeat(1023), pdf])), 1);
   assert.equal(await gs.pageCount(encode("1234%PDF-1.7").subarray(4)), 1);
   assert.equal(jobs, 2);
+});
+
+test("a late download failure cannot evict a newer shared runtime", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  let loads = 0, disposals = 0, rejectExpired;
+  const helpers = createSharedOperations(async () => {
+    if (++loads === 1) return new Promise((_, reject) => { rejectExpired = reject; });
+    return createRuntime({
+      exec: async () => ({ stdout: "5\n" }),
+      dispose: () => { disposals++; }
+    }, "browser-full");
+  });
+  const controller = new AbortController();
+  const cancelled = helpers.pageCount(pdf, { signal: controller.signal });
+  controller.abort();
+  await assert.rejects(cancelled, { code: "GHOSTSCRIPT_ABORTED" });
+  t.mock.timers.tick(30_000);
+  assert.equal(await helpers.pageCount(pdf), 5);
+  rejectExpired(new Error("late network failure"));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(await helpers.pageCount(pdf), 5);
+  assert.equal(loads, 2);
+  t.mock.timers.tick(30_000);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(disposals, 1);
+  assert.equal(await helpers.pageCount(pdf), 5);
+  assert.equal(loads, 3);
 });

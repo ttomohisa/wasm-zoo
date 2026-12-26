@@ -125,7 +125,7 @@
     "upstreamVersion": "10.06.0",
     "repository": "https://github.com/okathira-dev/ghostpdl-wasm",
     "checkedAt": "2026-12-26",
-    "note": "Reports Ghostscript 10.06.0 and provides TypeScript bindings for the Emscripten factory, FS and callMain. See the builder benchmarks for a second comparison with @jspawn/ghostscript-wasm."
+    "note": "The npm factory includes types for FS and callMain. The builder comparison also covers @jspawn/ghostscript-wasm 0.0.2 (Ghostscript 9.56.0)."
   },
   "capabilityMatrix": [
     {
@@ -159,6 +159,38 @@
         "browser-full": "included"
       },
       "note": "The selected output-driver groups target common file conversion workflows."
+    },
+    {
+      "feature": "Selectable text extraction",
+      "native": "included",
+      "profiles": {
+        "browser-full": "included"
+      },
+      "note": "txtwrite reads the existing text layer. Image-only scans need separate OCR."
+    },
+    {
+      "feature": "Image-only PDF output",
+      "native": "included",
+      "profiles": {
+        "browser-full": "included"
+      },
+      "note": "pdfimage24 renders each page into a new PDF. The result no longer contains selectable text."
+    },
+    {
+      "feature": "Tesseract OCR",
+      "native": "optional",
+      "profiles": {
+        "browser-full": "excluded"
+      },
+      "note": "The single-threaded build includes neither Tesseract nor trained language data."
+    },
+    {
+      "feature": "Read-only browser File and Blob inputs",
+      "native": "na",
+      "profiles": {
+        "browser-full": "included"
+      },
+      "note": "WORKERFS reads large files on demand with a bounded read-ahead buffer. Byte arrays use MEMFS."
     },
     {
       "feature": "GhostPCL / GhostXPS frontends",

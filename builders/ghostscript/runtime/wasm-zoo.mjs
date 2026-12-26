@@ -103,6 +103,7 @@ function createOperations(exec) {
   // Only execution controls cross the helper boundary. All paths, devices and
   // PostScript code are fixed here. Arbitrary arguments belong to exec().
   async function run(input, options, args, output, name = pdfPath) {
+    if (typeof options !== "object" || Array.isArray(options)) throw new TypeError("Invalid operation options.");
     const { inputMode, onInput, timeoutMs, signal, onLog, onStdout, onStderr } = options;
     if (signal?.aborted) throw abortError();
     const size = inputSize(input);
@@ -227,7 +228,12 @@ export function createSharedOperations(load) {
     clearTimeout(expiry);
     active++;
     try {
-      pending ??= load().catch(error => { pending = undefined; throw error; });
+      if (!pending) {
+        const request = load();
+        pending = request;
+        // The original download may outlive all its callers and the idle timer.
+        request.catch(() => { if (pending === request) pending = undefined; });
+      }
       const runtime = await waitForLoad(pending, options.signal);
       return await runtime.exec(args, options);
     } finally {

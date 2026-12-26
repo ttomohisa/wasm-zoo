@@ -30,7 +30,7 @@ builder="$recipe/builders/ghostscript"
 mkdir -p "$builder"/{docker,profiles/browser-full,runtime,scripts,tests/fixtures} "$recipe/scripts" "$recipe/packages/ghostscript"
 cp "$source_archive" "$DIST/BUILDINFO.txt" "$DIST/LICENSE-Ghostscript.txt" "$tmp/$bundle/"
 cp "$ROOT"/{.dockerignore,versions.env,build.sh,README.md} "$builder/"
-cp "$ROOT/docker/Dockerfile" "$builder/docker/"
+cp "$ROOT"/docker/{Dockerfile,.gitignore} "$builder/docker/"
 cp "$ROOT/profiles/browser-full/profile.env" "$builder/profiles/browser-full/"
 cp "$ROOT"/runtime/{browser-ghostscript.js,wasm-zoo.mjs,wasm-zoo.d.mts,index.d.mts,node.mjs} "$builder/runtime/"
 cp "$ROOT"/scripts/{build-full.sh,fetch-ghostscript.sh,smoke-test.mjs,prepare-release.sh,build.ps1} "$builder/scripts/"
@@ -38,7 +38,7 @@ cp "$ROOT"/tests/{smoke-test.html,operations.test.mjs} "$builder/tests/"
 cp "$ROOT/tests/fixtures/smoke-input.pdf" "$builder/tests/fixtures/"
 cp "$ROOT"/../../scripts/{generate-build-metadata.mjs,prepare-npm-package.mjs,lib.mjs} "$recipe/scripts/"
 cp "$ROOT"/../../packages/ghostscript/{package.json,README.npm.md,MIGRATION.md} "$recipe/packages/ghostscript/"
-cp "$ROOT/../../LICENSE" "$recipe/"
+cp "$ROOT"/../../{LICENSE,VERSION} "$recipe/"
 cat > "$tmp/$bundle/REBUILD.txt" <<EOF
 Use Docker Buildx, Node.js 22 or later and a local Chromium browser.
 Run from this directory. The builder checks the archive SHA-256 before use.

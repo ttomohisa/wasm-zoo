@@ -126,7 +126,7 @@ function selectPreset(key) {
 async function sample(gs, options) {
   const ps = await (await read("./sample.ps")).blob();
   const pdf = await gs.postscriptToPdf(ps, options);
-  const image = await gs.renderPage(pdf, { ...options, dpi: 144 });
+  const image = await gs.renderPage(pdf, { ...options, dpi: 150 });
   const files = new DataTransfer();
   files.items.add(new File([pdf], "proof.pdf", { type: "application/pdf" }));
   input.files = files.files;
