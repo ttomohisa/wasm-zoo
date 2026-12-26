@@ -173,13 +173,14 @@ function order(i, group = keys) {
   const row = (n === 4 ? [0, 1, 3, 2] : [0, 1, 4, 2, 3]).map(j => group[(j + i) % n]);
   return n === 5 && Math.floor(i / n) % 2 ? row.reverse() : row;
 }
-async function openPage(key, task) {
+async function openPage(key, task, capture) {
   const page = await browser.newPage();
   page.on("crash", () => console.error("Browser page crashed", key, task ?? "firstPng"));
   await page.exposeFunction("verifyPdf", async (data, expected) => {
     const pdf = Buffer.from(data, "base64");
     assert.equal((await verifier.check(pdf)).exitCode, 0);
     assert.equal(await verifier.pageCount(pdf), expected);
+    capture?.(pdf);
   });
   await page.goto("http://127.0.0.1:" + server.address().port);
   const startup = await page.evaluate(setup, { key, task });
@@ -192,6 +193,23 @@ function record(task, key, { ms, bytes }) {
   sample.ms.push(Number(ms.toFixed(3)));
 }
 async function measure() {
+  if (process.argv[2] === "--proofs") {
+    const { compareRewrites } = await import("./rewrites.mjs");
+    const outputs = {};
+    for (const [task, input, pages] of [["compress", scan, 1], ["bookCompress", book, 12]]) {
+      const files = new Map();
+      // One copy per package. Both jspawn input modes use the same interpreter.
+      for (const key of keys) {
+        const { page } = await openPage(key, task, pdf => files.set(key, pdf));
+        await page.evaluate(task => window.measure(task), task);
+        await page.close();
+      }
+      assert.equal(files.size, keys.length);
+      outputs[task] = compareRewrites(input, pages, files);
+    }
+    console.log(JSON.stringify(outputs, null, 2));
+    return;
+  }
   if (process.argv.includes("--stress")) {
     const { page } = await openPage("candidate");
     for (const task of ["png", "jpeg", "text"]) {
