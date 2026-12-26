@@ -76,6 +76,55 @@ async function testPdfOperations(api, qpdf, makePdf, workerFs) {
   assert(await widths(decrypted) === "201,202,201", "password round trip");
 }
 
+// Serialized into Vite. Keep the CLI path for the published 0.7.x line.
+async function testGhostscript(api, helpers) {
+  const assert = (ok, label) => { if (!ok) throw new Error("Ghostscript: " + label); };
+  const gs = await api.load();
+  try {
+    const ps = new TextEncoder().encode([
+      "%!PS-Adobe-3.0", "<< /PageSize [200 120] >> setpagedevice",
+      "0 0 1 setrgbcolor 20 20 60 60 rectfill",
+      "/Helvetica findfont 12 scalefont setfont 10 10 moveto (Zoo) show showpage",
+      "<< /PageSize [210 100] >> setpagedevice showpage", "%%EOF", ""
+    ].join("\n"));
+    const result = await gs.exec([
+      "-dSAFER", "-dBATCH", "-dNOPAUSE", "-sDEVICE=pdfwrite", "-sOutputFile=/out/output.pdf", "/input.ps"
+    ], {
+      files: [{ name: "/input.ps", data: ps }], dirs: ["/out"], outputs: ["/out/output.pdf"], timeoutMs: 45000
+    });
+    const pdf = result.files.find(file => file.name === "/out/output.pdf")?.data;
+    const decode = bytes => new TextDecoder("latin1").decode(bytes);
+    assert(result.exitCode === 0 && pdf?.length > 100 && decode(pdf.slice(0, 5)) === "%PDF-" &&
+      decode(pdf.slice(-256)).includes("%%EOF"), "invalid pdfwrite output");
+    if (!helpers) return "PDF " + pdf.length + " bytes";
+
+    const modes = [];
+    const pages = await gs.renderPages(new File([pdf], "source.pdf"), {
+      inputMode: "workerfs", dpi: 72, onInput: input => modes.push(input.mode)
+    });
+    const width = bytes => new DataView(bytes.buffer, bytes.byteOffset).getUint32(16);
+    assert(modes.join() === "workerfs" && pages.length === 2 && width(pages[0]) === 200 &&
+      width(pages[1]) === 210, "WORKERFS and page order");
+    const jpeg = await gs.renderPage(pdf, { page: 2, format: "jpeg", jpegQuality: 85 });
+    assert(jpeg[0] === 255 && jpeg[1] === 216, "JPEG output");
+    const compressed = await gs.compressPdf(await gs.postscriptToPdf(ps), { preset: "screen" });
+    assert((await gs.extractText(compressed)).includes("Zoo"), "text extraction");
+    const gray = await gs.grayscalePdf(compressed);
+    const raster = await gs.rasterizePdf(gray, { dpi: 72 });
+    assert(await api.pageCount(raster) === 2, "named pageCount export");
+    assert(decode((await gs.pdfToPostscript(gray)).slice(0, 4)) === "%!PS", "PostScript output");
+
+    const failure = await gs.exec(["-dBATCH", "-dNOPAUSE", "-sDEVICE=png16m", "/missing.pdf"])
+      .then(() => null, error => error);
+    assert(failure instanceof api.GhostscriptExitError && failure.exitCode !== 0 &&
+      (failure.stdout + failure.stderr).includes("missing.pdf"), "missing input diagnostics");
+    assert(await gs.pageCount(pdf) === 2, "worker recovery");
+    return "Ghostscript CLI, nine typed operations, WORKERFS and worker recovery";
+  } finally {
+    gs.dispose();
+  }
+}
+
 const fixtures = {
   brotli: {
     expectedWasmCount: 1,
@@ -329,8 +378,23 @@ try {
   ghostscript: {
     expectedWasmCount: 1,
     resultKey: "__WASM_ZOO_NPM_SMOKE__",
+    browserTimeoutMs: 90000,
     main(packageName) {
-      return `import { load, assets } from ${JSON.stringify(packageName)};\n\nconst status = document.querySelector("#status");\nwindow.__WASM_ZOO_NPM_SMOKE__ = { phase: "loading", assets };\nlet runtime = null;\ntry {\n  runtime = await load();\n  const ps = new TextEncoder().encode("%!PS-Adobe-3.0\\nnewpath\\n72 72 moveto\\n144 72 lineto\\n144 144 lineto\\n72 144 lineto\\nclosepath\\n0 setgray fill\\nshowpage\\n");\n  const result = await runtime.exec([\n    "-dSAFER", "-dBATCH", "-dNOPAUSE",\n    "-sDEVICE=pdfwrite", "-sOutputFile=/out/output.pdf", "/input.ps"\n  ], {\n    files: [{ name: "/input.ps", data: ps }],\n    dirs: ["/out"],\n    outputs: ["/out/output.pdf"],\n    timeoutMs: 45000\n  });\n  if (result.exitCode !== 0) throw new Error("Unexpected Ghostscript exit code: " + result.exitCode);\n  const output = result.files.find((file) => file.name === "/out/output.pdf");\n  if (!output) throw new Error("Ghostscript did not return /out/output.pdf");\n  const bytes = output.data;\n  const prefix = new TextDecoder("latin1").decode(bytes.subarray(0, Math.min(bytes.length, 8)));\n  if (!prefix.startsWith("%PDF-")) throw new Error("Output does not start with %PDF-");\n  const tail = new TextDecoder("latin1").decode(bytes.subarray(Math.max(0, bytes.length - 256)));\n  if (!tail.includes("%%EOF")) throw new Error("Output PDF does not contain %%EOF near the end");\n  if (bytes.length < 100) throw new Error("Output PDF is unexpectedly small: " + bytes.length);\n  window.__WASM_ZOO_NPM_SMOKE__ = { ok: true, detail: "PDF " + bytes.length + " bytes", assets };\n  status.textContent = "PASS";\n} catch (error) {\n  window.__WASM_ZOO_NPM_SMOKE__ = { ok: false, message: error?.message || String(error), stack: error?.stack || "", assets };\n  status.textContent = "FAIL: " + (error?.message || error);\n  throw error;\n} finally {\n  runtime?.dispose();\n}\n`;
+      const helpers = !/^0\.[0-7]\./.test(version);
+      return `import * as api from ${JSON.stringify(packageName)};
+const { assets } = api;
+const status = document.querySelector("#status");
+window.__WASM_ZOO_NPM_SMOKE__ = { phase: "loading", assets };
+try {
+  const detail = await (${testGhostscript.toString()})(api, ${helpers});
+  window.__WASM_ZOO_NPM_SMOKE__ = { ok: true, detail, assets };
+  status.textContent = "PASS";
+} catch (error) {
+  window.__WASM_ZOO_NPM_SMOKE__ = { ok: false, message: error?.message || String(error), stack: error?.stack || "", assets };
+  status.textContent = "FAIL: " + (error?.message || error);
+  throw error;
+}
+`;
     }
   },
   libvips: {

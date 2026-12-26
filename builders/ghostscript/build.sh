@@ -7,6 +7,8 @@ source "$ROOT/versions.env"
 [[ -s "$ROOT/profiles/$PROFILE/profile.env" ]] || { echo "Unknown profile: $PROFILE" >&2; exit 1; }
 node --check "$ROOT/scripts/smoke-test.mjs"
 node --check "$ROOT/runtime/browser-ghostscript.js"
+node --check "$ROOT/runtime/wasm-zoo.mjs"
+node --check "$ROOT/runtime/node.mjs"
 OUT="$ROOT/dist/$PROFILE"
 rm -rf "$OUT" && mkdir -p "$OUT"
 cache_args=()
@@ -26,7 +28,7 @@ docker buildx build \
   --build-arg "GHOSTSCRIPT_REPOSITORY=$GHOSTSCRIPT_REPOSITORY" \
   --build-arg "PROFILE=$PROFILE" \
   --output "type=local,dest=$OUT" "$ROOT"
-for file in browser-ghostscript.js gs-core.js gs-core.wasm manifest.json features.json ghostscript-config.txt BUILDINFO.txt LICENSE-Ghostscript.txt smoke-test.html smoke-input.pdf; do
+for file in browser-ghostscript.js wasm-zoo.mjs wasm-zoo.d.mts gs-core.js gs-core.wasm manifest.json features.json ghostscript-config.txt BUILDINFO.txt LICENSE-Ghostscript.txt smoke-test.html smoke-input.pdf; do
   [[ -s "$OUT/$file" ]] || { echo "Missing build output: $file" >&2; exit 1; }
 done
 [[ -s "$OUT/THIRD-PARTY-LICENSES/INDEX.txt" ]] || { echo "Missing third-party license inventory" >&2; exit 1; }

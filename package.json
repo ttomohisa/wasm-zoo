@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "catalog": "node scripts/generate-catalog.mjs",
-    "check": "node scripts/validate.mjs && node scripts/check-package-onboarding.mjs && node scripts/stage-local-playground.mjs --check-registration && node scripts/check-consumer-api.mjs && node scripts/check-npm-distribution.mjs && node --test scripts/test-npm-package-set.mjs scripts/test-npm-release-follow-up.mjs && node scripts/check-upstream-automation.mjs && node --test scripts/test-candidate-orchestration.mjs && node --test scripts/test-promotion-human-handoff.mjs && node --check scripts/check-release-health.mjs && node --test scripts/test-release-health-npm.mjs && node --test scripts/test-libvips-adapter.mjs scripts/test-libvips-patch-recipe.mjs && node scripts/check-doc-sync.mjs && node --test scripts/test-browser-compatibility-batch.mjs && node --test scripts/test-threaded-browser-capabilities.mjs && node --test scripts/test-browser-compatibility-snapshot.mjs && node scripts/check-browser-compat-site.mjs && node scripts/check-zstd-release-prep.mjs",
+    "check": "node scripts/validate.mjs && node scripts/check-package-onboarding.mjs && node scripts/stage-local-playground.mjs --check-registration && node scripts/check-consumer-api.mjs && node scripts/check-npm-distribution.mjs && node --test scripts/test-npm-package-set.mjs scripts/test-npm-release-follow-up.mjs && node scripts/check-upstream-automation.mjs && node --test scripts/test-candidate-orchestration.mjs && node --test scripts/test-promotion-human-handoff.mjs && node --check scripts/check-release-health.mjs && node --test scripts/test-release-health-npm.mjs && node --test scripts/test-libvips-adapter.mjs scripts/test-libvips-patch-recipe.mjs && node scripts/check-doc-sync.mjs && node --test scripts/test-browser-compatibility-batch.mjs && node --test scripts/test-threaded-browser-capabilities.mjs && node --test scripts/test-browser-compatibility-snapshot.mjs && node scripts/check-browser-compat-site.mjs && node scripts/check-zstd-release-prep.mjs && node --test builders/ghostscript/tests/operations.test.mjs",
     "consumer:check": "node scripts/check-consumer-api.mjs",
     "check:upstream": "node scripts/check-upstream.mjs",
     "build:site": "node scripts/generate-catalog.mjs && npm run check",
@@ -41,6 +41,7 @@
     "npm:qpdf:dev": "node scripts/prepare-npm-package.mjs --slug qpdf --development true --input builders/qpdf/dist/browser-full --output artifacts/qpdf/dev && npm pack ./artifacts/qpdf/dev --pack-destination artifacts/qpdf --ignore-scripts",
     "npm:smoke:qpdf": "node scripts/smoke-npm-package.mjs --slug qpdf",
     "npm:brotli:verify-release": "node scripts/verify-npm-brotli-release.mjs",
-    "npm:smoke:brotli": "node scripts/smoke-npm-package.mjs --slug brotli"
+    "npm:smoke:brotli": "node scripts/smoke-npm-package.mjs --slug brotli",
+    "npm:ghostscript:dev": "node scripts/prepare-npm-package.mjs --slug ghostscript --development true --input builders/ghostscript/dist/browser-full --output artifacts/ghostscript/dev && npm pack ./artifacts/ghostscript/dev --pack-destination artifacts/ghostscript --ignore-scripts"
   }
 }

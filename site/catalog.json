@@ -1888,7 +1888,7 @@
       "schemaVersion": 2,
       "slug": "ghostscript",
       "name": "Ghostscript",
-      "summary": "Current upstream Ghostscript PostScript/PDF CLI compiled for browser WebAssembly with an isolated-worker MEMFS runtime.",
+      "summary": "Render PDF pages, compress PDFs and convert PostScript with Ghostscript in a browser or Node.js worker.",
       "category": "document",
       "status": "available",
       "order": 40,
@@ -1917,7 +1917,7 @@
         }
       },
       "zoo": {
-        "builderVersion": "0.7.3",
+        "builderVersion": "0.8.0",
         "toolchain": "Emscripten 6.0.7",
         "buildModel": "official-release-archive-upstream-cli",
         "reproducible": true,
@@ -1938,7 +1938,7 @@
           "simd": false,
           "sharedArrayBuffer": false,
           "worker": true,
-          "workerFs": false,
+          "workerFs": true,
           "arbitraryCli": true,
           "network": false,
           "features": [
@@ -1946,32 +1946,33 @@
             "PostScript and PDF interpretation",
             "BMP / JPEG / PNG / PS / TIFF output-driver groups",
             "pdfwrite",
-            "Emscripten MEMFS",
-            "isolated Worker per invocation"
+            "Typed PDF and PostScript operations",
+            "Emscripten MEMFS and read-only browser WORKERFS inputs",
+            "Reusable browser and Node.js workers with fresh Wasm instances"
           ],
           "externalLibraries": [
             "Ghostscript bundled third-party source set from the official 10.08.1 release archive"
           ],
-          "output": "Generic Ghostscript gs CLI for local PostScript/PDF rendering and conversion",
+          "output": "Upstream Ghostscript gs CLI with local rendering, conversion and text extraction",
           "binaryLicense": "AGPL-3.0-or-later",
           "size": "Loaded from the published release manifest",
-          "releaseAsset": "ghostscript-browser-full-10.08.1-zoo-0.7.3.zip",
+          "releaseAsset": "ghostscript-browser-full-10.08.1-zoo-0.8.0.zip",
           "playground": true,
           "playgroundPath": "./ghostscript-playground/"
         }
       ],
       "integration": {
-        "summary": "Self-host the wrapper plus gs-core.js/gs-core.wasm and run ordinary Ghostscript CLI arguments against files in MEMFS.",
+        "summary": "Run the gs CLI in a worker with an isolated filesystem and on-demand reads from large browser files.",
         "files": [
           "browser-ghostscript.js",
           "gs-core.js",
           "gs-core.wasm"
         ],
-        "example": "<script src=\"/vendor/ghostscript/browser-ghostscript.js\"></script>\n<script type=\"module\">\nconst gs = WasmZooGhostscript.loadHosted({ baseUrl: \"/vendor/ghostscript/\" });\ntry {\n  const result = await gs.exec([\n    \"-dSAFER\", \"-dBATCH\", \"-dNOPAUSE\",\n    \"-sDEVICE=png16m\", \"-r150\",\n    \"-sOutputFile=/out/page.png\", \"/input.pdf\"\n  ], {\n    files: [{ name: \"/input.pdf\", data: file }],\n    dirs: [\"/out\"],\n    outputs: [\"/out/page.png\"]\n  });\n  return result.files[0].data;\n} finally {\n  gs.dispose();\n}\n</script>",
+        "example": "<script src=\"/vendor/ghostscript/browser-ghostscript.js\"></script>\n<script type=\"module\">\nconst gs = WasmZooGhostscript.loadHosted({ baseUrl: \"/vendor/ghostscript/\" });\ntry {\n  const result = await gs.exec([\n    \"-dSAFER\", \"-dBATCH\", \"-dNOPAUSE\",\n    \"-dFirstPage=1\", \"-dLastPage=1\",\n    \"-sDEVICE=png16m\", \"-r150\",\n    \"-sOutputFile=/out/page.png\", \"/input.pdf\"\n  ], {\n    files: [{ name: \"/input.pdf\", data: file }],\n    dirs: [\"/out\"],\n    outputs: [\"/out/page.png\"]\n  });\n  console.log(result.files[0].data);\n} finally {\n  gs.dispose();\n}\n</script>",
         "notes": [
           "The current browser-full profile is single-threaded and does not require SharedArrayBuffer.",
-          "Each command runs in a fresh Worker/MEMFS instance.",
-          "The published Ghostscript Wasm binary is AGPL-3.0-or-later; review licensing before redistribution."
+          "Sequential commands can reuse compiled code. Each gets its own Wasm memory and filesystem.",
+          "The Ghostscript Wasm binary is AGPL-3.0-or-later. Review licensing before redistribution."
         ]
       },
       "comparison": [
@@ -1983,10 +1984,11 @@
         {
           "name": "WASM Zoo",
           "version": "10.08.1",
-          "note": "Current Ghostscript gs CLI with browser-oriented file-output devices and native desktop integrations removed."
+          "note": "Worker-based gs CLI with typed operations for rendering, rewriting and converting local files."
         }
       ],
       "notes": [
+        "Builder 0.8.0 adds nine typed PDF and PostScript operations, Node.js workers, cancellation, structured errors and browser WORKERFS. This build omits Tesseract OCR. Check the npm version before using the new API.",
         "@wasm-zoo/ghostscript@0.7.3 published from ghostscript-v0.7.3; Registry SHA-1 49bce50f300f91e2e8e6e9f63e5db8f091033f12 matches the three-browser-tested staged tarball.",
         "v0.7.3 promotes Ghostscript 10.08.1 after the isolated upstream candidate build and browser smoke test passed; the reviewed upstream ref/commit and release metadata move to the candidate-tested exact pins.",
         "v0.7.2 promotes Ghostscript 10.08.0 after the isolated upstream candidate build and browser smoke test passed; the reviewed upstream ref/commit and release metadata move to the candidate-tested exact pins.",
@@ -1997,10 +1999,10 @@
         "GhostPCL and GhostXPS remain outside this package even though they share the GhostPDL source tree."
       ],
       "release": {
-        "tag": "ghostscript-v0.7.3",
-        "page": "https://github.com/ttomohisa/wasm-zoo/releases/tag/ghostscript-v0.7.3",
-        "downloadBase": "https://github.com/ttomohisa/wasm-zoo/releases/download/ghostscript-v0.7.3/",
-        "sourceAsset": "ghostscript-sources-10.08.1-zoo-0.7.3.tar.gz",
+        "tag": "ghostscript-v0.8.0",
+        "page": "https://github.com/ttomohisa/wasm-zoo/releases/tag/ghostscript-v0.8.0",
+        "downloadBase": "https://github.com/ttomohisa/wasm-zoo/releases/download/ghostscript-v0.8.0/",
+        "sourceAsset": "ghostscript-sources-10.08.1-zoo-0.8.0.tar.gz",
         "checksumsAsset": "SHA256SUMS.txt"
       },
       "referenceWasm": {
@@ -2008,8 +2010,8 @@
         "packageVersion": "1.1.0",
         "upstreamVersion": "10.06.0",
         "repository": "https://github.com/okathira-dev/ghostpdl-wasm",
-        "checkedAt": "2026-08-21",
-        "note": "Reference npm package 1.1.0 is built from Ghostscript/GhostPDL 10.06.0 and exposes FS/callMain."
+        "checkedAt": "2026-12-26",
+        "note": "Reports Ghostscript 10.06.0 and provides TypeScript bindings for the Emscripten factory, FS and callMain. See the builder benchmarks for a second comparison with @jspawn/ghostscript-wasm."
       },
       "capabilityMatrix": [
         {
@@ -2074,7 +2076,7 @@
           "profiles": {
             "browser-full": "na"
           },
-          "note": "Input and output live in Emscripten MEMFS inside an isolated Worker."
+          "note": "Explicit inputs and outputs use MEMFS. Browser File and Blob inputs can also be mounted read-only through WORKERFS."
         },
         {
           "feature": "Threads / SharedArrayBuffer",
@@ -2102,6 +2104,24 @@
               "coreJs": "gs-core.js",
               "wasm": "gs-core.wasm"
             }
+          ],
+          "nodeEntry": "node.mjs",
+          "precompile": true,
+          "sharedOperations": true,
+          "errorExports": [
+            "GhostscriptError",
+            "GhostscriptExitError"
+          ],
+          "operations": [
+            "renderPage",
+            "renderPages",
+            "compressPdf",
+            "grayscalePdf",
+            "rasterizePdf",
+            "postscriptToPdf",
+            "pdfToPostscript",
+            "extractText",
+            "pageCount"
           ]
         },
         "packageFiles": {
@@ -2126,16 +2146,27 @@
           "optionalDirs": []
         },
         "docs": {
-          "description": "Unofficial WASM Zoo distribution of the Ghostscript gs CLI for browsers.",
-          "runtimeNote": "No SharedArrayBuffer or cross-origin isolation is required. Each gs command runs in an isolated Web Worker with MEMFS. The bundled Ghostscript WebAssembly binary is AGPL-3.0-or-later; review the bundled LICENSE-Ghostscript.txt and THIRD-PARTY-LICENSES/ notices before redistribution.",
-          "example": "import { load } from \"@wasm-zoo/ghostscript\";\n\nconst gs = await load();\ntry {\n  const result = await gs.exec([\n    \"-dSAFER\", \"-dBATCH\", \"-dNOPAUSE\",\n    \"-sDEVICE=png16m\", \"-r150\",\n    \"-sOutputFile=/out/page.png\", \"/input.pdf\"\n  ], {\n    files: [{ name: \"/input.pdf\", data: pdfBytes }],\n    dirs: [\"/out\"],\n    outputs: [\"/out/page.png\"]\n  });\n  console.log(result.files[0]);\n} finally {\n  gs.dispose();\n}"
+          "description": "Render, compress and convert PDFs in browser and Node.js workers with Ghostscript.",
+          "readmeTemplate": true,
+          "guides": [
+            "MIGRATION.md"
+          ],
+          "runtimeNote": "The bundled Ghostscript WebAssembly binary is AGPL-3.0-or-later. Review LICENSE-Ghostscript.txt, THIRD-PARTY-LICENSES/ and upstream licensing before redistribution.",
+          "example": "import { renderPage } from \"@wasm-zoo/ghostscript\";\n\nconst png = await renderPage(pdfBytes, { page: 1, dpi: 150 });"
         },
         "keywords": [
           "ghostscript",
           "pdf",
           "postscript",
           "document",
-          "conversion"
+          "conversion",
+          "compress-pdf",
+          "pdf-to-png",
+          "pdf-to-jpeg",
+          "extract-text",
+          "typescript",
+          "nodejs",
+          "web-worker"
         ],
         "source": {
           "upstreamVersion": "10.08.1",
@@ -2144,7 +2175,16 @@
           "releaseAsset": "ghostscript-browser-full-10.08.1-zoo-0.7.3.zip",
           "commit": "d473babc54891f4048a063c4d5a5893fb61d9562"
         },
-        "registryShasum": "49bce50f300f91e2e8e6e9f63e5db8f091033f12"
+        "registryShasum": "49bce50f300f91e2e8e6e9f63e5db8f091033f12",
+        "types": true,
+        "development": {
+          "version": "0.8.0",
+          "licenses": [
+            "LICENSE-Ghostscript.txt",
+            "THIRD-PARTY-LICENSES/INDEX.txt"
+          ]
+        },
+        "nextVersion": "0.8.0"
       }
     },
     {

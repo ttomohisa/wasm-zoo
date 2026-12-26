@@ -1,0 +1,18 @@
+{
+  "private": true,
+  "scripts": {
+    "test": "node --test node.test.mjs && tsc --noEmit && tsc --noEmit --strict --target ES2022 --module NodeNext types.mts && next build --turbopack && node smoke.mjs && next build --webpack && node smoke.mjs"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "typescript": "5.9.3",
+    "playwright": "1.63.0",
+    "@wasm-zoo/qpdf": "1.0.0"
+  }
+}

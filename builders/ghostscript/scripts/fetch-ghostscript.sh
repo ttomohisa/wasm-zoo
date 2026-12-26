@@ -6,7 +6,13 @@ set -euo pipefail
 rm -rf /src/ghostscript /src/source
 mkdir -p /src/ghostscript /src/source
 archive="/src/source/ghostscript-${GHOSTSCRIPT_VERSION}.tar.xz"
-curl -fL --retry 5 --retry-delay 2 --connect-timeout 30 "$GHOSTSCRIPT_SOURCE_URL" -o "$archive"
+# The corresponding-source bundle includes the same archive. Verify either
+# source against the pin before extracting any file.
+if [[ -f "${1:-}" ]]; then
+  cp "$1" "$archive"
+else
+  curl -fL --retry 5 --retry-delay 2 --connect-timeout 30 "$GHOSTSCRIPT_SOURCE_URL" -o "$archive"
+fi
 echo "${GHOSTSCRIPT_SOURCE_SHA256}  ${archive}" | sha256sum -c -
 tar -xJf "$archive" -C /src/ghostscript --strip-components=1
 [[ -s /src/ghostscript/configure ]] || { echo "[ERROR] release archive did not contain configure" >&2; exit 1; }

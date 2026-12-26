@@ -1,36 +1,82 @@
 # Ghostscript builder
 
-WASM Zoo builds the upstream **Ghostscript `gs` CLI 10.07.1** as a browser WebAssembly distribution.
+Build the upstream `gs` command-line interpreter for browsers and Node.js. The
+reviewed Ghostscript source archive, SHA-256, corresponding source commit and
+Emscripten toolchain are pinned in [versions.env](versions.env).
+
+For usage see the [package guide](../../packages/ghostscript/README.npm.md),
+[migration guide](../../packages/ghostscript/MIGRATION.md) and
+[measured browser comparison](docs/BENCHMARKS.md).
 
 ## Profile
 
-`browser-full` keeps the PostScript/PDF interpreter and the `BMP,JPEG,PNG,PS,TIFF` output-driver groups. It is deliberately single-threaded and runs each command in an isolated Web Worker with Emscripten MEMFS.
+`browser-full` includes PDF and PostScript interpretation, the BMP, JPEG, PNG,
+PS and TIFF output groups, bundled fonts, CMaps and ICC profiles. It runs on a
+single thread inside a worker. See [architecture](docs/ARCHITECTURE.md) for
+isolation, memory limits and the two input modes.
 
-Desktop integrations such as CUPS, D-Bus, GTK, X11, fontconfig, libpaper, libidn, pdftoraster and IJS are intentionally excluded. GhostPCL and GhostXPS are separate interpreters in the GhostPDL tree and are not part of this Ghostscript package.
+GhostPCL, GhostXPS, desktop print and display integrations and Tesseract OCR are
+outside this profile. The `txtwrite` device reads an existing text layer.
+An image-only page needs a separate OCR engine.
 
-## Build
+## Build and test
 
-Windows:
+From the repository root, use Docker with Buildx, Node.js 22+ and Chromium.
+Set `GHOSTSCRIPT_WASM_BROWSER` to the Chrome or Edge executable if automatic
+detection fails. The Windows entry point is `build-ghostscript.bat browser-full`.
 
-```text
-build-ghostscript.bat browser-full
+```sh
+node builders/ghostscript/scripts/check-repository.mjs
+node --test builders/ghostscript/tests/operations.test.mjs
+bash builders/ghostscript/build.sh browser-full
+npm run npm:ghostscript:dev
 ```
 
-Linux/macOS:
+The Docker build fetches the official release archive and verifies its digest
+before extraction. To use the archive from a corresponding-source bundle,
+copy `ghostscript-<version>.tar.xz` to `builders/ghostscript/docker/` first.
+Both paths enforce the same digest and version checks.
 
-```text
-./builders/ghostscript/build.sh browser-full
+The browser test covers the reported upstream version, PDF rendering, PostScript
+conversion, page order, extraction, large file mounting, mixed inputs, CLI errors
+and recovery. It checks the size of both the raw and gzip-compressed Wasm.
+The development command creates a private tarball in `artifacts/ghostscript/`.
+Use the local tarball for testing before the npm release.
+
+```bash
+tarballs=("$PWD"/artifacts/ghostscript/wasm-zoo-ghostscript-*.tgz)
+test "${#tarballs[@]}" -eq 1
+for browser in chromium firefox webkit; do
+  WASM_ZOO_NPM_PACKAGE_SPEC="${tarballs[0]}" npm run npm:smoke:ghostscript -- --development true --browser "$browser"
+done
+
+fixture=$(mktemp -d)
+cp -R builders/ghostscript/tests/next/. "$fixture/"
+(
+  cd "$fixture"
+  npm install --ignore-scripts --no-save --no-audit --no-fund "${tarballs[0]}"
+  npx playwright install chromium
+  npm test
+)
 ```
 
-A successful build ends with:
-
-```text
-[OK] Browser smoke test: SMOKE_TEST_PASS_Ghostscript_10.07.1_PDF_to_PNG_and_PS_to_PDF
-[OK] Ghostscript browser-full build + browser smoke test passed
-```
-
-The smoke test performs both a real PDF → PNG render and a PostScript → PDF (`pdfwrite`) conversion in Chromium.
+The fixture exercises the packed API, independent qpdf output checks, TypeScript
+in bundler and NodeNext modes, Next.js static prerendering and real browser
+rendering after both Turbopack and Webpack production builds. It needs Node.js
+22+ for the development tools. The runtime supports Node.js 20+.
 
 ## Source and licensing
 
-Ghostscript is AGPL-3.0-or-later (with commercial licensing available separately from Artifex). The binary release therefore records the Ghostscript license prominently, and the source release bundles the exact official `ghostscript-10.07.1.tar.xz` archive plus the Zoo build recipe. The binary archive also carries a conservative `THIRD-PARTY-LICENSES/` inventory collected from the exact source tree. The official archive SHA-256 is pinned in `versions.env`.
+The compiled program is AGPL-3.0-or-later. Commercial licensing is available
+separately from Artifex. Review the licensing requirements before distribution
+or network deployment. The Zoo wrapper is MIT licensed.
+
+```sh
+bash builders/ghostscript/scripts/prepare-release.sh
+(cd builders/ghostscript/release && sha256sum -c SHA256SUMS.txt)
+```
+
+This prepares local artifacts only. The binary archive includes the Ghostscript
+license, bundled third-party notices, build manifest, provenance, SBOM and
+browser entry points. The source archive includes the exact official source,
+the build and packaging scripts, runtime, profile and rebuild instructions.

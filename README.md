@@ -80,7 +80,7 @@ All eight packages retain review-only automatic candidate contracts. libvips rem
 | libarchive | 3.8.12 | 0.3.4 | `browser-full` | yes | `@wasm-zoo/libarchive@0.3.4` |
 | ImageMagick | 7.1.2-38 | 0.4.10 | `browser-full` | yes | `@wasm-zoo/imagemagick@0.4.10` |
 | libvips | 8.19.0 | 0.5.4 | `browser-core`, `browser-full` | yes | `@wasm-zoo/libvips@0.5.4` |
-| Ghostscript | 10.08.1 | 0.7.3 | `browser-full` | yes | `@wasm-zoo/ghostscript@0.7.3` |
+| Ghostscript | 10.08.1 | 0.8.0 | `browser-full` | yes | `@wasm-zoo/ghostscript@0.7.3` |
 | jq | 1.8.2 | 0.9.0 | `browser-full` | yes | `@wasm-zoo/jq@0.9.1` |
 | QPDF | 12.4.4 | 1.0.0 | `browser-full` | yes | `@wasm-zoo/qpdf@1.0.0` |
 | Zstandard | 1.6.0 | 0.3.1 | `browser-core`, `browser-full` | yes | `@wasm-zoo/zstd@0.3.1` |
@@ -507,11 +507,28 @@ jq.dispose();
 
 ## Ghostscript 10.08.1
 
-WASM Zoo v0.7.0 adds Ghostscript as the fifth available package. The build uses the official `ghostscript-10.08.1.tar.xz` release archive, verifies its pinned SHA-256 before extraction, and records the corresponding `gs10.08.1` source branch commit for provenance. The browser artifact exposes the upstream `gs` CLI rather than a reduced custom API.
+The `browser-full` build keeps the upstream `gs` CLI, PDF and PostScript interpretation,
+`pdfwrite` and the BMP, JPEG, PNG, PS and TIFF output groups. The builder verifies
+the official `ghostscript-10.08.1.tar.xz` archive against its SHA-256 pin and
+records the matching `gs10.08.1` source commit.
 
-The first `browser-full` profile is deliberately single-threaded and uses an isolated Worker plus Emscripten MEMFS. It keeps PostScript/PDF interpretation, `pdfwrite`, and BMP/JPEG/PNG/PS/TIFF file-output driver groups while disabling desktop-only CUPS, D-Bus, GTK/X11, fontconfig, libpaper, libidn, pdftoraster and IJS integrations. GhostPCL and GhostXPS remain separate from this Ghostscript `gs` artifact.
+**Builder 0.8.0** adds nine typed operations for browsers and Node.js 20+, including
+page rendering, compression, grayscale conversion, rasterization, text extraction,
+page counting and conversion between PDF and PostScript. Each job has fresh Wasm
+memory and files. A loaded worker can reuse compiled code, and compatible browsers
+can read large files on demand. This profile excludes Tesseract OCR.
 
-The Chromium smoke test performs two real document operations: PDF → PNG through `png16m`, and PostScript → PDF through `pdfwrite`.
+Try the [local development tarball](builders/ghostscript/README.md) for the new
+API. The package table above tracks the published npm version separately.
+See the [migration guide](packages/ghostscript/MIGRATION.md) and
+[browser comparison](builders/ghostscript/docs/BENCHMARKS.md).
+
+```js
+import { renderPage, compressPdf } from "@wasm-zoo/ghostscript";
+
+const thumbnail = await renderPage(pdfBytes, { page: 1, dpi: 96 });
+const rewritten = await compressPdf(pdfBytes, { preset: "ebook" });
+```
 
 On Windows:
 
@@ -522,14 +539,14 @@ build-ghostscript.bat browser-full
 On bash:
 
 ```bash
-./builders/ghostscript/build.sh browser-full
+bash builders/ghostscript/build.sh browser-full
 ```
 
 Release tag:
 
 ```bash
-git tag -a ghostscript-v0.7.3 -m "WASM Zoo Ghostscript v0.7.3"
-git push origin ghostscript-v0.7.3
+git tag -a ghostscript-v0.8.0 -m "WASM Zoo Ghostscript v0.8.0"
+git push origin ghostscript-v0.8.0
 ```
 
 ### Ghostscript browser API
@@ -542,7 +559,7 @@ const gs = WasmZooGhostscript.loadHosted({
 try {
   const result = await gs.exec([
     "-dSAFER", "-dBATCH", "-dNOPAUSE",
-    "-sDEVICE=png16m", "-r150",
+    "-sDEVICE=png16m", "-r150", "-dFirstPage=1", "-dLastPage=1",
     "-sOutputFile=/out/page.png", "/input.pdf"
   ], {
     files: [{ name: "/input.pdf", data: pdfBytes }],

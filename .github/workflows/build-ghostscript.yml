@@ -14,9 +14,12 @@ on:
       - "packages/ghostscript/**"
       - ".github/workflows/build-ghostscript.yml"
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
-  actions: write
 
 jobs:
   build:
@@ -24,6 +27,10 @@ jobs:
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
       - uses: docker/setup-buildx-action@v4
       - name: Set up Chrome
         id: chrome
@@ -40,6 +47,27 @@ jobs:
           ./build.sh browser-full
       - name: Show generated manifest
         run: cat builders/ghostscript/dist/browser-full/manifest.json
+      - name: Check packed API in Node.js, TypeScript and both Next.js bundlers
+        shell: bash
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+          GHOSTSCRIPT_WASM_BROWSER: ${{ steps.chrome.outputs.chrome-path }}
+        run: |
+          set -euo pipefail
+          npm run npm:ghostscript:dev
+          tarballs=("$PWD"/artifacts/ghostscript/wasm-zoo-ghostscript-*.tgz)
+          test "${#tarballs[@]}" -eq 1
+          test -s "${tarballs[0]}"
+          cp -R builders/ghostscript/tests/next "$RUNNER_TEMP/ghostscript-next"
+          cd "$RUNNER_TEMP/ghostscript-next"
+          npm install --no-save --ignore-scripts --no-audit --no-fund "${tarballs[0]}"
+          npm test
+      - name: Rehearse source and binary packaging
+        working-directory: builders/ghostscript
+        run: |
+          ./scripts/prepare-release.sh
+          cd release
+          sha256sum -c SHA256SUMS.txt
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
         with:
@@ -53,7 +81,19 @@ jobs:
             builders/ghostscript/dist/browser-full/sbom.cdx.json
             builders/ghostscript/dist/browser-full/ghostscript-config.txt
             builders/ghostscript/dist/browser-full/browser-ghostscript.js
+            builders/ghostscript/dist/browser-full/wasm-zoo.mjs
+            builders/ghostscript/dist/browser-full/wasm-zoo.d.mts
+            builders/ghostscript/dist/browser-full/BUILDINFO.txt
             builders/ghostscript/dist/browser-full/LICENSE-Ghostscript.txt
             builders/ghostscript/dist/browser-full/THIRD-PARTY-LICENSES/
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 14
+      - name: Upload private npm build and corresponding source
+        uses: actions/upload-artifact@v7
+        with:
+          name: wasm-zoo-ghostscript-review-${{ github.sha }}
+          path: |
+            artifacts/ghostscript/*.tgz
+            builders/ghostscript/release/*
+          if-no-files-found: error
+          retention-days: 14

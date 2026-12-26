@@ -15,20 +15,24 @@ rm -rf /out
 mkdir -p /out
 cd /src/ghostscript
 
+# mkromfs embeds a timestamp in the Wasm data segment. Use the timestamp
+# preserved by the digest-verified official source archive.
+export SOURCE_DATE_EPOCH="$(stat -c %Y base/version.mak)"
 BUILD_TRIPLET="$(./config.guess)"
 HOST_TRIPLET="$(emcc -dumpmachine)"
-OPT_FLAGS="-Os -g0 -flto -ffunction-sections -fdata-sections"
+OPT_FLAGS="-Oz -g0 -flto -ffunction-sections -fdata-sections"
 CONFIGURE_LINK_FLAGS="$OPT_FLAGS"
-FINAL_LINK_FLAGS="$OPT_FLAGS -sDEFAULT_TO_CXX=1 -sFILESYSTEM=1 -sFORCE_FILESYSTEM=1 -sEXPORTED_RUNTIME_METHODS=FS,callMain -sMODULARIZE=1 -sEXPORT_NAME=createGhostscriptCore -sINVOKE_RUN=0 -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=134217728 -sMAXIMUM_MEMORY=2147483648 -sENVIRONMENT=web,worker -sINCOMING_MODULE_JS_API=wasmBinary,print,printErr"
+FINAL_LINK_FLAGS="$OPT_FLAGS -sDEFAULT_TO_CXX=1 -sFILESYSTEM=1 -sFORCE_FILESYSTEM=1 -sEXPORTED_RUNTIME_METHODS=FS,callMain,WORKERFS -lworkerfs.js -sDYNAMIC_EXECUTION=0 -sMODULARIZE=1 -sEXPORT_NAME=createGhostscriptCore -sINVOKE_RUN=0 -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=33554432 -sMAXIMUM_MEMORY=2147483648 -sENVIRONMENT=web,worker,node -sINCOMING_MODULE_JS_API=wasmBinary,print,printErr,instantiateWasm,locateFile,thisProgram"
 
-# Keep the first Zoo profile close to a practical browser Ghostscript CLI: PDF
-# and PostScript interpretation plus common file-output devices. Desktop-only
-# integrations are explicitly removed instead of leaking host libraries into the
-# cross build.
+# Retain every selected file-output group and all bundled fonts and CMaps.
+# Tesseract requires threading and trained data, neither supplied by this
+# single-threaded profile. Text extraction uses the upstream txtwrite device.
 set +e
 emconfigure ./configure \
   --host="$HOST_TRIPLET" \
   --build="$BUILD_TRIPLET" \
+  --disable-threading \
+  --without-tesseract \
   --disable-contrib \
   --disable-cups \
   --disable-dbus \
@@ -71,7 +75,7 @@ emcc $OPT_FLAGS -sDEFAULT_TO_CXX=1 /tmp/wasm-zoo-cxx-link.o -o /tmp/wasm-zoo-cxx
 rm -f /tmp/wasm-zoo-cxx-link.cpp /tmp/wasm-zoo-cxx-link.o /tmp/wasm-zoo-cxx-link.js /tmp/wasm-zoo-cxx-link.wasm
 
 # Autoconf must probe the Emscripten compiler with conservative linker flags.
-# Browser-only JS glue settings (MODULARIZE, EXPORT_NAME, Module APIs, memory
+# Runtime JS glue settings (MODULARIZE, EXPORT_NAME, Module APIs, memory
 # policy, etc.) are final-link concerns and can make configure's tiny conftest
 # executable fail before Ghostscript itself is compiled. Inject them only after
 # configure has completed. Ghostscript keeps auxiliary/native linker flags in
@@ -99,6 +103,13 @@ PY_SET_LDFLAGS
 # already enforce the Emscripten toolchain.
 grep -E "^(CC|CCAUX|CFLAGS|LDFLAGS)[[:space:]]*=" Makefile | head -n 24 || true
 
+# Keep size optimization and LTO for the whole core. The interpreter,
+# color transforms and image filters dominate CPU samples during PDF jobs.
+# GNU make's private modifier keeps the override off their prerequisites
+# (especially the native programs used to build the ROM filesystem).
+hot_objects=(interp iscan idict iname gsalloc gdevpsds gsicc cmsgamma cmsintrp
+             cmsxform_0 cmsopt cmslut inflate deflate inffast pngwutil)
+printf '\n%s: private CFLAGS += -O3\n' "$(printf 'obj/%s.o ' "${hot_objects[@]}")" >> Makefile
 emmake make -j"$(nproc)"
 
 launcher=""
@@ -119,6 +130,7 @@ gzip -9 -n -c /out/gs-core.wasm > /out/gs-core.wasm.gz
   echo "# Ghostscript ${GHOSTSCRIPT_VERSION} / builder ${BUILDER_VERSION}"
   echo "# host=${HOST_TRIPLET} build=${BUILD_TRIPLET}"
   echo "# driver groups=${GHOSTSCRIPT_DRIVER_GROUPS}"
+  echo "# -O3 objects=${hot_objects[*]}"
   grep -E '^(CC|CFLAGS|LDFLAGS|DEVICE_DEVS|DEVICE_DEVS[0-9]+|FEATURE_DEVS|GS_LIB_DEFAULT)[[:space:]]*=' Makefile | head -n 160 || true
 } > /out/ghostscript-config.txt
 
@@ -135,22 +147,27 @@ cat > /out/features.json <<EOF_JSON
     "xps": false
   },
   "selectedDriverGroups": ["BMP", "JPEG", "PNG", "PS", "TIFF"],
-  "devicesExpected": ["png16m", "jpeg", "pdfwrite"],
+  "devicesExpected": ["png16m", "jpeg", "bmp16m", "tiff24nc", "pdfwrite", "ps2write", "pdfimage24", "txtwrite"],
+  "ocr": false,
   "runtime": {
     "threads": false,
     "sharedArrayBuffer": false,
-    "filesystem": "Emscripten MEMFS",
+    "filesystem": "Emscripten MEMFS + browser WORKERFS",
+    "workerFs": true,
+    "node": true,
     "network": false
   },
   "runtimeTested": [
     "gs --version",
     "PDF input -> png16m output",
-    "PostScript input -> pdfwrite output"
+    "PostScript input -> pdfwrite output",
+    "WORKERFS PDF page count and rendering",
+    "MEMFS text extraction and page selection"
   ],
   "notes": [
     "Ghostscript is the PostScript/PDF interpreter from the GhostPDL source tree; GhostPCL and GhostXPS frontends are not built in this profile.",
     "CUPS, D-Bus, GTK, X11, fontconfig, libpaper, libidn, pdftoraster and IJS integrations are intentionally disabled for the browser target.",
-    "Each CLI invocation runs in an isolated outer Worker with its own MEMFS instance."
+    "The worker can reuse compiled code. Every invocation gets a new interpreter, memory and filesystem."
   ]
 }
 EOF_JSON
@@ -185,13 +202,17 @@ file_json() {
     "simd": false,
     "sharedArrayBuffer": false,
     "worker": true,
+    "precompile": true,
     "network": false,
-    "filesystem": "MEMFS",
-    "initialMemory": 134217728,
+    "workerFs": true,
+    "node": true,
+    "filesystem": "MEMFS + WORKERFS",
+    "initialMemory": 33554432,
     "maximumMemory": 2147483648,
     "memoryGrowth": true
   },
   "build": {
+    "builderVersion": "$BUILDER_VERSION",
     "binaryLicense": "$PROFILE_BINARY_LICENSE",
     "arbitraryCli": true,
     "driverGroups": ["BMP", "JPEG", "PNG", "PS", "TIFF"]
@@ -225,12 +246,13 @@ Ghostscript repository: $GHOSTSCRIPT_REPOSITORY
 Emscripten version: $EMSDK_VERSION
 Emscripten commit: $EMSCRIPTEN_COMMIT
 
-Browser target:
+Browser and Node.js targets:
 - upstream gs command-line entry point
 - PostScript and PDF interpretation
 - BMP/JPEG/PNG/PS/TIFF output driver groups
-- single-threaded WebAssembly in an outer Worker
-- Emscripten MEMFS; no native filesystem/process integration
+- single-threaded WebAssembly in a Web Worker or Node.js worker thread
+- Emscripten MEMFS and read-only browser WORKERFS inputs
+- no Tesseract OCR engine or language data
 - no CUPS, D-Bus, GTK, X11, fontconfig, libpaper, libidn, pdftoraster or IJS integration
 - GhostPCL/GhostXPS are not included in this Ghostscript package
 EOF_TXT

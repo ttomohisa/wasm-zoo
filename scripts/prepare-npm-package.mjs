@@ -32,7 +32,8 @@ if (development) {
   const manifest = await readJson(path.join(input, "manifest.json"));
   if (manifest.package !== args.slug || manifest.profile !== profile ||
       manifest.upstream.version !== pkg.upstream.version ||
-      (args.slug === "qpdf" && (!manifest.runtime.workerFs || !manifest.runtime.node))) throw new Error("Incompatible local build");
+      (profileMeta.workerFs && !manifest.runtime?.workerFs) ||
+      (npm.runtime.nodeEntry && !manifest.runtime?.node)) throw new Error("Incompatible local build");
   for (const { coreJs, wasm } of npm.runtime.assets) {
     for (const name of [coreJs, wasm]) {
       const digest = createHash("sha256").update(await fs.readFile(path.join(input, name))).digest("hex");
@@ -156,6 +157,7 @@ function generateEntry() {
       "  return loadSelfHosted({",
       "    ...options,",
       "    profile: distributionProfile,",
+      ...(runtime.precompile ? ["    precompile: !(options.coreJsUrl || options.wasmUrl),"] : []),
       "    coreJsUrl: options.coreJsUrl || assets.coreJsUrl,",
       `    wasmUrl: options.wasmUrl || assets.wasmUrl${runtime.workerScript ? "," : ""}`,
       ...(runtime.workerScript ? [
@@ -168,7 +170,13 @@ function generateEntry() {
     const operations = runtime.operations ?? [];
     if (operations.length) {
       if (!operations.every(name => /^[a-z][a-zA-Z0-9]*$/.test(name))) throw new Error("Invalid npm operation name");
-      lines.push(
+      if (runtime.sharedOperations) {
+        lines.push(
+          'import { createSharedOperations } from "./wasm-zoo.mjs";',
+          `export const { ${operations.join(", ")} } = createSharedOperations(load);`,
+          ""
+        );
+      } else lines.push(
         "function oneShot(method) {",
         "  return async (...args) => {",
         "    const runtime = await load();",
