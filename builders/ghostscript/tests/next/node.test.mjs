@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
-import { check, pageCount as countWithQpdf } from "@wasm-zoo/qpdf";
+import { check, extract, pageCount as countWithQpdf } from "@wasm-zoo/qpdf";
 import api, * as gs from "@wasm-zoo/ghostscript";
 import * as nodeEntry from "@wasm-zoo/ghostscript/node";
 import * as hosted from "@wasm-zoo/ghostscript/self-hosted";
@@ -80,6 +80,13 @@ test("real PostScript, numeric page order, ranges and output formats", async () 
   assert.equal(width(await gs.renderPage(cropped, { dpi: 72 })), 144);
 });
 
+test("QPDF selection feeds ordered images to Ghostscript", async () => {
+  const pdf = await gs.postscriptToPdf(postscript(6));
+  const covers = await extract(new File([pdf], "book.pdf"), { pages: "z,1" });
+  const images = await gs.renderPages(covers, { dpi: 72, timeoutMs: 30_000 });
+  assert.deepEqual(images.map(width), [245, 240]);
+});
+
 test("rewrite, image downsampling, grayscale, text, rasterization and PS round trip", async () => {
   const input = scanPdf();
   const small = await gs.compressPdf(input, { preset: "screen" });
@@ -124,6 +131,10 @@ test("isolation, concurrency, timeouts, cancellation and diagnostics", async t =
   });
   await assert.rejects(cancelled, { name: "AbortError", code: "GHOSTSCRIPT_ABORTED" });
   assert.equal(await runtime.pageCount(blob), 2);
+  await assert.rejects(runtime.pageCount(blob, {
+    onInput() { throw new Error("Input callback failed"); }
+  }), { code: "GHOSTSCRIPT_RUNTIME", message: "Input callback failed" });
+  assert.equal(await runtime.pageCount(pdf), 2);
   runtime.dispose();
   runtime.dispose();
   await assert.rejects(runtime.pageCount(pdf), { code: "GHOSTSCRIPT_DISPOSED" });

@@ -2,12 +2,15 @@ import gs, {
   load, postscriptToPdf, compressPdf, extractText, renderPage, GhostscriptExitError,
   type GhostscriptSource, type GhostscriptBytes
 } from "@wasm-zoo/ghostscript";
+import { extract } from "@wasm-zoo/qpdf";
 import { load as selfHosted } from "@wasm-zoo/ghostscript/self-hosted";
 import { pageCount } from "@wasm-zoo/ghostscript/node";
 
 async function check(input: GhostscriptSource, signal: AbortSignal) {
   const pdf = await postscriptToPdf(input, { signal, epsCrop: true });
   const compressed: GhostscriptBytes = await compressPdf(pdf, { preset: "printer" });
+  const covers = await extract(new File([pdf], "book.pdf"), { pages: "z,1" });
+  const proofs: GhostscriptBytes[] = await gs.renderPages(covers, { dpi: 72, timeoutMs: 30_000 });
   const count: number = await pageCount(Buffer.from(compressed));
   const text: string = await extractText(new Blob([pdf]));
   const pages: Uint8Array[] = await gs.renderPages(compressed, { firstPage: 1, lastPage: count });
@@ -19,7 +22,7 @@ async function check(input: GhostscriptSource, signal: AbortSignal) {
     await runtime.pdfToPostscript(pdf, { onInput: ({ mode }) => console.log(mode) });
     const result = await runtime.exec(["--version"], { onStdout: line => line.trim() });
     const ok: 0 = result.exitCode;
-    console.log(pages, text, ok);
+    console.log(pages, proofs, text, ok);
   } catch (error) {
     if (error instanceof GhostscriptExitError) console.log(error.exitCode, error.files, error.stdout, error.stderr);
   } finally {

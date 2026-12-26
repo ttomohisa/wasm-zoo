@@ -5,6 +5,10 @@ Browser and Node.js 20+ applications use the same TypeScript API. The package in
 the Wasm binary. No native Ghostscript installation, upload service or cross-origin
 isolation is required.
 
+[Try Ghostscript in the browser](https://ttomohisa.github.io/wasm-zoo/ghostscript-playground/) ·
+[Migration from 0.7, jspawn or okathira](./MIGRATION.md) ·
+[Ghostscript CLI reference](https://ghostscript.readthedocs.io/en/latest/Use.html)
+
 **License** — The bundled Ghostscript binary is AGPL-3.0-or-later. Review the
 [upstream licensing options](https://www.ghostscript.com/licensing/) before distribution
 or network deployment. This is an unofficial distribution.
@@ -75,6 +79,23 @@ are `screen`, `ebook` (default here), `printer`, `prepress` and `default`.
 Rewriting can reduce image quality, change document features, invalidate signatures
 or increase file size. Keep the original and check the result. For structural PDF
 operations such as lossless page selection, see [@wasm-zoo/qpdf](https://www.npmjs.com/package/@wasm-zoo/qpdf).
+
+## Render selected pages with QPDF
+
+For nonconsecutive pages, install `@wasm-zoo/qpdf` separately. Select pages
+in the desired order, then pass the result straight to Ghostscript. The
+following example renders the last page and the first page in a single job.
+For a consecutive range use `renderPages` directly.
+
+```ts
+import { extract } from "@wasm-zoo/qpdf";
+import { renderPages } from "@wasm-zoo/ghostscript";
+
+export async function coverProofs(file: File) {
+  const covers = await extract(file, { pages: "z,1" });
+  return renderPages(covers, { dpi: 72, timeoutMs: 30_000 });
+}
+```
 
 ## Reuse a worker
 
