@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- promote ImageMagick 7.1.2-39 to builder 0.4.11 after the isolated upstream candidate build and browser smoke test passed, moving the reviewed source pin to exact commit `78c281cbc555634425fc09879061b6529f5201c7`;
+
 - record @wasm-zoo/ghostscript@1.0.0 publication from ghostscript-v1.0.0; verified Registry SHA-1 `ac054c02e376a053c45b24c23c269518829f29b9` against the staged tarball;
 
 - Prepare Ghostscript builder 1.0.0 with nine typed PDF and PostScript operations, Node.js workers, on-demand browser file reads, cancellation and structured errors. Add a [migration guide](packages/ghostscript/MIGRATION.md), [browser measurements](builders/ghostscript/docs/BENCHMARKS.md) and an interactive sample. The single-threaded profile omits Tesseract OCR. The published npm pin stays unchanged.
