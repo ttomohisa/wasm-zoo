@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- record @wasm-zoo/imagemagick@0.4.11 publication from imagemagick-v0.4.11; verified Registry SHA-1 `8bf32d55ebdc5a56970f017ff7440483e858187f` against the staged tarball;
+
 - promote ImageMagick 7.1.2-39 to builder 0.4.11 after the isolated upstream candidate build and browser smoke test passed, moving the reviewed source pin to exact commit `78c281cbc555634425fc09879061b6529f5201c7`;
 
 - record @wasm-zoo/ghostscript@1.0.0 publication from ghostscript-v1.0.0; verified Registry SHA-1 `ac054c02e376a053c45b24c23c269518829f29b9` against the staged tarball;

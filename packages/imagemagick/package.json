@@ -98,6 +98,7 @@
     }
   ],
   "notes": [
+    "@wasm-zoo/imagemagick@0.4.11 published from imagemagick-v0.4.11; Registry SHA-1 8bf32d55ebdc5a56970f017ff7440483e858187f matches the three-browser-tested staged tarball.",
     "v0.4.11 promotes ImageMagick 7.1.2-39 after the isolated upstream candidate build and browser smoke test passed; the reviewed upstream ref/commit and release metadata move to the candidate-tested exact pins.",
     "@wasm-zoo/imagemagick@0.4.10 published from imagemagick-v0.4.10; Registry SHA-1 d66fc81edc08ee92f164ca2d14de775a8ad35087 matches the three-browser-tested staged tarball.",
     "v0.4.10 promotes ImageMagick 7.1.2-38 after the isolated upstream candidate build and browser smoke test passed; the reviewed upstream ref/commit and release metadata move to the candidate-tested exact pins.",
@@ -217,7 +218,7 @@
   "npm": {
     "status": "published",
     "package": "@wasm-zoo/imagemagick",
-    "version": "0.4.10",
+    "version": "0.4.11",
     "profile": "browser-full",
     "entry": "index.mjs",
     "bundledAssets": true,
@@ -263,24 +264,12 @@
       "conversion"
     ],
     "source": {
-      "upstreamVersion": "7.1.2-38",
-      "builderVersion": "0.4.10",
-      "releaseTag": "imagemagick-v0.4.10",
-      "releaseAsset": "imagemagick-browser-full-7.1.2-38-zoo-0.4.10.zip",
-      "commit": "66f4398441a0cdc08324962a98b0c472f7df0cee"
+      "upstreamVersion": "7.1.2-39",
+      "builderVersion": "0.4.11",
+      "releaseTag": "imagemagick-v0.4.11",
+      "releaseAsset": "imagemagick-browser-full-7.1.2-39-zoo-0.4.11.zip",
+      "commit": "78c281cbc555634425fc09879061b6529f5201c7"
     },
-    "registryShasum": "d66fc81edc08ee92f164ca2d14de775a8ad35087",
-    "pending": {
-      "version": "0.4.11",
-      "profile": "browser-full",
-      "releaseCommit": "01ceb3f197b3a461f66a9eb5bf697861f6ac9319",
-      "source": {
-        "upstreamVersion": "7.1.2-39",
-        "builderVersion": "0.4.11",
-        "releaseTag": "imagemagick-v0.4.11",
-        "releaseAsset": "imagemagick-browser-full-7.1.2-39-zoo-0.4.11.zip",
-        "commit": "78c281cbc555634425fc09879061b6529f5201c7"
-      }
-    }
+    "registryShasum": "8bf32d55ebdc5a56970f017ff7440483e858187f"
   }
 }
