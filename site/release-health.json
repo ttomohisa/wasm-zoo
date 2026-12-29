@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-28T11:55:55.816Z",
+  "generatedAt": "2026-12-29T11:21:35.496Z",
   "repository": "ttomohisa/wasm-zoo",
   "pagesBase": "https://ttomohisa.github.io/wasm-zoo",
   "packages": [
@@ -104,7 +104,7 @@
         "package": "@wasm-zoo/imagemagick",
         "expectedVersion": "0.4.10",
         "registryVersion": "0.4.10",
-        "registryLatest": "0.4.10",
+        "registryLatest": "0.4.11",
         "registryShasum": "d66fc81edc08ee92f164ca2d14de775a8ad35087",
         "recordedShasum": "d66fc81edc08ee92f164ca2d14de775a8ad35087",
         "shasumMatch": true,
