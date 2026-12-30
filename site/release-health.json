@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-29T11:21:35.496Z",
+  "generatedAt": "2026-12-30T10:57:17.159Z",
   "repository": "ttomohisa/wasm-zoo",
   "pagesBase": "https://ttomohisa.github.io/wasm-zoo",
   "packages": [
@@ -102,25 +102,24 @@
       },
       "npm": {
         "package": "@wasm-zoo/imagemagick",
-        "expectedVersion": "0.4.10",
-        "registryVersion": "0.4.10",
+        "expectedVersion": "0.4.11",
+        "registryVersion": "0.4.11",
         "registryLatest": "0.4.11",
-        "registryShasum": "d66fc81edc08ee92f164ca2d14de775a8ad35087",
-        "recordedShasum": "d66fc81edc08ee92f164ca2d14de775a8ad35087",
+        "registryShasum": "8bf32d55ebdc5a56970f017ff7440483e858187f",
+        "recordedShasum": "8bf32d55ebdc5a56970f017ff7440483e858187f",
         "shasumMatch": true,
-        "sourceReleaseTag": "imagemagick-v0.4.10",
-        "sourceReleaseAsset": "imagemagick-browser-full-7.1.2-38-zoo-0.4.10.zip",
+        "sourceReleaseTag": "imagemagick-v0.4.11",
+        "sourceReleaseAsset": "imagemagick-browser-full-7.1.2-39-zoo-0.4.11.zip",
         "packageReleaseTag": "imagemagick-v0.4.11",
-        "sourceCurrent": false,
-        "intentionalPin": true,
-        "updatePending": true,
-        "state": "warn",
-        "label": "Pinned to imagemagick-v0.4.10",
-        "review": "separate-npm-review"
+        "sourceCurrent": true,
+        "intentionalPin": false,
+        "updatePending": false,
+        "state": "ok",
+        "label": "Published 0.4.11"
       },
       "overall": {
-        "state": "warn",
-        "label": "npm separate review"
+        "state": "ok",
+        "label": "Healthy"
       }
     },
     {
@@ -535,15 +534,15 @@
     }
   ],
   "summary": {
-    "healthy": 8,
-    "warning": 1,
+    "healthy": 9,
+    "warning": 0,
     "pending": 0,
     "error": 0,
     "supplyChainPublished": 9,
     "npmTotal": 9,
-    "npmAligned": 8,
-    "npmFollowUp": 1,
-    "npmPinned": 1,
+    "npmAligned": 9,
+    "npmFollowUp": 0,
+    "npmPinned": 0,
     "npmErrors": 0,
     "total": 9
   }
